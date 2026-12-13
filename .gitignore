@@ -10,11 +10,8 @@
 __pycache__/
 *.pyc
 
-# 分析中间产物
-data/
-
 # jieba 运行缓存
 jieba.cache
 
-# 词云产物：含笔记词汇，默认不入库；确认要公开发布时再显式添加
-v2026/12/wordcloud.html
+# 说明：词云产物（wordcloud.html）与词频数据（data/）默认入库，
+# 已确认 Reading 目录无敏感信息。换到可能敏感的目录时，生成后先确认再提交。

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>词云 · Reading</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+    background: #f6f7f9;
+    color: #1f2430;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    padding: 22px 28px 14px;
+    border-bottom: 1px solid #e3e6eb;
+    background: #fff;
+  }
+  h1 { margin: 0 0 8px; font-size: 20px; font-weight: 600; letter-spacing: .3px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; color: #6b7280; }
+  .meta b { color: #111827; font-weight: 600; }
+  main { flex: 1; display: flex; flex-direction: column; padding: 16px 20px 24px; }
+  #wrap {
+    position: relative;
+    flex: 1;
+    min-height: 420px;
+    background: #fff;
+    border: 1px solid #e3e6eb;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  #cloud { display: block; width: 100%; height: 100%; }
+  #fallback {
+    display: none;
+    position: absolute; inset: 0;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 32px;
+    font-size: 14px; line-height: 1.8; color: #b42318;
+    background: #fff8f7;
+  }
+  details {
+    margin-top: 14px;
+    background: #fff;
+    border: 1px solid #e3e6eb;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 13px;
+  }
+  summary { cursor: pointer; color: #374151; font-weight: 600; }
+  ol { margin: 12px 0 0; padding-left: 22px; columns: 4 180px; column-gap: 24px; }
+  li { margin: 3px 0; color: #374151; break-inside: avoid; }
+  li span { color: #9ca3af; }
+  footer { padding: 0 28px 18px; font-size: 12px; color: #9ca3af; }
+</style>
+</head>
+<body>
+<header>
+  <h1>词云 · Reading</h1>
+  <div class="meta">
+    <span>文件 <b>597</b> 篇</span>
+    <span>词元 <b>89685</b></span>
+    <span>去重词 <b>21295</b></span>
+    <span>展示前 <b>150</b></span>
+    <span>生成于 <b>2026-12-13 21:42</b></span>
+  </div>
+</header>
+
+<main>
+  <div id="wrap">
+    <canvas id="cloud"></canvas>
+    <div id="fallback">
+      CDN 上的词云库没能加载（多半是断网或被拦截）。<br>
+      恢复网络后刷新即可；下面的词频列表不受影响。
+    </div>
+  </div>
+
+  <details>
+    <summary>前 150 个词（按频次）</summary>
+    <ol><li>上帝 <span>350</span></li><li>罗马 <span>323</span></li><li>克里斯 <span>244</span></li><li>基督教 <span>203</span></li><li>存在 <span>201</span></li><li>database <span>187</span></li><li>伊兰 <span>186</span></li><li>模型 <span>184</span></li><li>生活 <span>161</span></li><li>函数 <span>155</span></li><li>耶和华 <span>150</span></li><li>data <span>146</span></li><li>世纪 <span>138</span></li><li>孩子 <span>136</span></li><li>社会 <span>135</span></li><li>类型 <span>135</span></li><li>世界 <span>134</span></li><li>一切 <span>133</span></li><li>代码 <span>126</span></li><li>sql <span>125</span></li><li>线程 <span>122</span></li><li>只是 <span>121</span></li><li>父亲 <span>121</span></li><li>relation <span>121</span></li><li>定义 <span>119</span></li><li>觉得 <span>117</span></li><li>自由 <span>116</span></li><li>执行 <span>113</span></li><li>宗教 <span>111</span></li><li>矩阵 <span>111</span></li><li>完全 <span>108</span></li><li>计算 <span>108</span></li><li>元素 <span>108</span></li><li>那么 <span>107</span></li><li>为了 <span>106</span></li><li>直接 <span>105</span></li><li>埃及 <span>105</span></li><li>庄园 <span>102</span></li><li>摩西 <span>102</span></li><li>基督 <span>101</span></li></ol>
+  </details>
+</main>
+
+<footer>数据由 analyze.py 生成，页面为纯静态单文件。</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/wordcloud@1.2.2/src/wordcloud2.js"></script>
+<script>
+const WORDS = [["上帝", 350], ["罗马", 323], ["克里斯", 244], ["基督教", 203], ["存在", 201], ["database", 187], ["伊兰", 186], ["模型", 184], ["生活", 161], ["函数", 155], ["耶和华", 150], ["data", 146], ["世纪", 138], ["孩子", 136], ["社会", 135], ["类型", 135], ["世界", 134], ["一切", 133], ["代码", 126], ["sql", 125], ["线程", 122], ["只是", 121], ["父亲", 121], ["relation", 121], ["定义", 119], ["觉得", 117], ["自由", 116], ["执行", 113], ["宗教", 111], ["矩阵", 111], ["完全", 108], ["计算", 108], ["元素", 108], ["那么", 107], ["为了", 106], ["直接", 105], ["埃及", 105], ["庄园", 102], ["摩西", 102], ["基督", 101], ["儿子", 100], ["劳伦斯", 100], ["行为", 99], ["核心", 98], ["思想", 95], ["对象", 95], ["信仰", 94], ["人们", 93], ["无法", 93], ["学习", 92], ["国家", 91], ["关系", 89], ["选择", 88], ["影响", 88], ["意志", 88], ["内存", 88], ["历史", 87], ["人类", 86], ["这是", 86], ["key", 85], ["主要", 84], ["帝国", 83], ["甚至", 82], ["国王", 82], ["基督徒", 82], ["统治", 81], ["运行", 81], ["操作", 81], ["教会", 80], ["发生", 79], ["母亲", 79], ["one", 79], ["政治", 79], ["传统", 79], ["提供", 78], ["文化", 77], ["位置", 77], ["奥古斯丁", 77], ["name", 77], ["pass", 77], ["query", 77], ["理解", 76], ["它们", 76], ["的话", 75], ["system", 75], ["起来", 74], ["真正", 74], ["喜欢", 74], ["哲学", 74], ["返回", 74], ["出来", 73], ["整个", 73], ["具体", 73], ["公元前", 73], ["gpu", 73], ["调用", 73], ["llvm", 73], ["记录", 72], ["time", 71], ["出现", 71], ["two", 70], ["意义", 70], ["时代", 69], ["战争", 69], ["道德", 69], ["逻辑", 69], ["chapter", 69], ["以色列", 69], ["存储", 69], ["language", 69], ["工作", 68], ["said", 68], ["西蒙", 68], ["土地", 67], ["获得", 67], ["最终", 67], ["建立", 66], ["法老", 66], ["token", 66], ["相信", 65], ["接受", 65], ["长度", 65], ["一定", 64], ["权力", 64], ["结构", 64], ["中世纪", 64], ["神父", 64], ["编译", 64], ["贵族", 62], ["快乐", 62], ["重要", 61], ["解释", 61], ["形式", 61], ["cuda", 61], ["引用", 60], ["这一", 59], ["希望", 59], ["公元", 59], ["过去", 59], ["如此", 59], ["指令", 59], ["一位", 58], ["先生", 58], ["恩典", 58], ["语言", 58], ["包括", 57], ["下面", 57], ["请求", 57], ["明白", 57], ["用于", 57]];
+
+function renderCloud() {
+  const canvas = document.getElementById('cloud');
+  const box = document.getElementById('wrap');
+  const w = Math.max(box.clientWidth, 320);
+  const h = Math.max(box.clientHeight, 360);
+  canvas.width = w;
+  canvas.height = h;
+
+  const counts = WORDS.map(d => d[1]);
+  const maxC = Math.max(...counts);
+  const minC = Math.min(...counts);
+  const logMin = Math.log(Math.max(minC, 1));
+  const logMax = Math.log(Math.max(maxC, 2));
+  const span = Math.max(logMax - logMin, 1e-6);
+
+  const base = Math.min(w, h) / 780;
+  const big = Math.max(26, 88 * base);
+  const small = Math.max(10, 15 * base);
+
+  const list = WORDS.map(([word, count]) => {
+    const t = (Math.log(Math.max(count, 1)) - logMin) / span;
+    const size = small + (big - small) * Math.pow(t, 1.15);
+    return [word, Math.round(size * 10) / 10];
+  });
+
+  WordCloud(canvas, {
+    list: list,
+    weightFactor: 1,
+    gridSize: Math.max(6, Math.round(8 * base + 4)),
+    fontFamily: '"Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif',
+    color: 'random-dark',
+    backgroundColor: 'transparent',
+    rotateRatio: 0,
+    minSize: 6,
+    drawOutOfBound: false,
+    shrinkToFit: true,
+    clearCanvas: true
+  });
+}
+
+if (typeof WordCloud === 'undefined') {
+  document.getElementById('fallback').style.display = 'flex';
+  document.getElementById('cloud').style.display = 'none';
+} else {
+  try {
+    renderCloud();
+    let timer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(timer);
+      timer = setTimeout(renderCloud, 220);
+    });
+  } catch (err) {
+    const fb = document.getElementById('fallback');
+    fb.textContent = '词云渲染失败：' + (err && err.message ? err.message : err);
+    fb.style.display = 'flex';
+    document.getElementById('cloud').style.display = 'none';
+  }
+}
+</script>
+</body>
+</html>
