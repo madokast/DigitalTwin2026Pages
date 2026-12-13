@@ -1,0 +1,37 @@
+# 停用词表 —— 每行一个词，# 开头为注释
+# 1) 中文虚词与功能词
+的 了 和 是 在 我 你 他 她 它 我们 你们 他们 这 那 这个 那个 这些 那些 这里 那里 这样 那样
+就 也 都 而 及 与 或 等 等等 被 把 将 给 让 对 对于 从 向 到 由 用 以 以及 并且 而且 但是 然而
+因为 所以 如果 虽然 即使 只要 只有 不过 然后 于是 因此 另外 此外 其 其中 该 各 每 各 某 些
+一个 一些 一样 一种 一次 一直 一起 一下 一点 一般 一边 已经 可以 可能 应该 必须 需要 能够 会 要 想
+没有 不是 就是 还有 还是 或者 而是 不是 不能 不会 不用 不要 不同 不少 不断 不再 不仅 不管
+非常 十分 特别 比较 更 最 很 太 稍微 略 大概 也许 或许 似乎 好像 其实 确实 显然 当然 必然
+上 下 前 后 中 内 外 里 间 左右 上下 之间 之后 之前 以上 以下 以内 以外
+说 做 进行 通过 根据 按照 关于 由于 作为 成为 表示 认为 知道 看到 发现 使用 利用 得到 具有
+这 那 哪 谁 什么 怎么 为什么 如何 多少 几个
+一 二 三 四 五 六 七 八 九 十 百 千 万 亿 第 个 只 些 种 类 项 条 张 件 次 遍 段 篇 本 页
+很 好 大 小 多 少 高 低 长 短 新 旧 老 早 晚 快 慢 简单 复杂 重 轻
+# 2) 笔记结构性词汇（反复出现但没有信息量）
+目录 参考 参见 参考链接 相关 相关内容 相关内容如下 如下 以下 上述 前述 见下 见上 详见
+注意 注意事项 提示 说明 备注 补充 小结 总结 概要 概述 简介 引言 前言 后记 结论
+笔记 文档 文章 内容 部分 方面 问题 情况 时候 时间 地方 东西 方法 方式 过程 结果 原因
+第一 第二 第三 首先 其次 最后 接着 同时 目前 现在 当时 以前 以后 今天 昨天 明天
+例如 比如 譬如 举例 示例 例子 比如 等等 之类 等等等
+数据 信息 系统 功能 页面 网站 网页 文件 文件夹 路径 链接 图片 表格 列表 标题 正文 段落 文字
+版本 更新 修改 新增 删除 调整 优化 支持 实现 处理 生成 输出 输入 读取 写入 打开 关闭
+我们 自己 大家 有人 别人 某些 很多 许多 更多 大量 少量
+# 3) 英文功能词
+the a an and or but if then else of to in on at by for with without from into over under
+is are was were be been being am do does did done have has had having will would can could
+should may might must shall it its this that these those there here what which who whom whose
+when where why how all any both each few more most other some such no nor not only own same
+so than too very just also as up down out about again further once i you he she they we
+my your his her their our me him them us myself yourself itself
+# 4) Markdown / 元数据残留
+md txt yaml json html css js http https www com cn org net
+aliases alias tags tag created updated date
+# 5) 补充：观察首轮结果后追加的高频虚词
+所有 全部 每个 各个 各种 某些 任何 其他 其它 之一 之间 两个 三个 几个 这种 那种 怎样 为何
+开始 一直 一起 一下 一次 一点 一般 一样 已经 就是 不是 没有 可以 需要 应该 必须 可能 能够
+会说 想做 进行 通过 根据 按照 关于 对于 由于 作为 成为 表示 认为 知道 看到 发现 使用 利用
+得到 具有 时候 地方 事情 东西 问题 方法 方式 过程 结果 原因 之后 之前 但是 而且 并且
