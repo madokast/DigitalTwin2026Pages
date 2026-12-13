@@ -4,3 +4,11 @@
 
 # 例外：示例文件必须提交
 !.env.example
+
+# Python 虚拟环境与缓存（仓库根，不入库）
+.venv/
+__pycache__/
+*.pyc
+
+# 分析中间产物
+data/*.json
