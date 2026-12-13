@@ -11,7 +11,10 @@ __pycache__/
 *.pyc
 
 # 分析中间产物
-data/*.json
+data/
+
+# jieba 运行缓存
+jieba.cache
 
 # 词云产物：含笔记词汇，默认不入库；确认要公开发布时再显式添加
 v2026/12/wordcloud.html
