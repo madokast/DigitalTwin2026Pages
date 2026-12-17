@@ -2,6 +2,7 @@
 """把 analyze.py 产出的词频 JSON 渲染成单个静态 HTML（词云）。
 
 前端库走 CDN，不下载到本地；数据内联进 HTML，不依赖任何后端。
+版式为移动端优先的响应式设计，词云容器固定宽高比 2:1。
 
 用法：
     .venv\\Scripts\\python.exe v2026/12/render.py
@@ -21,7 +22,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>词云 · {source}</title>
 <style>
-  :root {{ color-scheme: light; }}
+  :root {{ color-scheme: light; -webkit-text-size-adjust: 100%; }}
   * {{ box-sizing: border-box; }}
   html, body {{ margin: 0; padding: 0; }}
   body {{
@@ -29,60 +30,114 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     background: #f6f7f9;
     color: #1f2430;
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     flex-direction: column;
   }}
+  .inner {{ width: 100%; max-width: 1200px; margin: 0 auto; }}
+
+  /* 移动端基础样式（默认） */
   header {{
-    padding: 22px 28px 14px;
+    padding: 16px 16px 10px;
     border-bottom: 1px solid #e3e6eb;
     background: #fff;
   }}
-  h1 {{ margin: 0 0 8px; font-size: 20px; font-weight: 600; letter-spacing: .3px; }}
-  .meta {{ display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; color: #6b7280; }}
+  h1 {{
+    margin: 0 0 6px;
+    font-size: 18px;
+    line-height: 1.35;
+    font-weight: 600;
+    letter-spacing: .3px;
+    overflow-wrap: anywhere;
+  }}
+  .meta {{ display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; line-height: 1.5; color: #6b7280; }}
   .meta b {{ color: #111827; font-weight: 600; }}
-  main {{ flex: 1; display: flex; flex-direction: column; padding: 16px 20px 24px; }}
+
+  main {{
+    flex: 1;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }}
+
+  /* 词云容器：固定宽 2 : 高 1 */
   #wrap {{
     position: relative;
-    flex: 1;
-    min-height: 420px;
+    width: 100%;
+    aspect-ratio: 2 / 1;
     background: #fff;
     border: 1px solid #e3e6eb;
     border-radius: 10px;
     overflow: hidden;
   }}
-  #cloud {{ display: block; width: 100%; height: 100%; }}
+  @supports not (aspect-ratio: 2 / 1) {{
+    #wrap {{ height: 0; padding-bottom: 50%; }}
+  }}
+  #cloud {{ position: absolute; inset: 0; display: block; width: 100%; height: 100%; }}
   #fallback {{
     display: none;
     position: absolute; inset: 0;
     align-items: center; justify-content: center;
-    text-align: center; padding: 32px;
-    font-size: 14px; line-height: 1.8; color: #b42318;
+    text-align: center; padding: 24px;
+    font-size: 13px; line-height: 1.8; color: #b42318;
     background: #fff8f7;
   }}
+
   details {{
-    margin-top: 14px;
     background: #fff;
     border: 1px solid #e3e6eb;
     border-radius: 10px;
-    padding: 12px 16px;
+    padding: 10px 14px;
     font-size: 13px;
   }}
   summary {{ cursor: pointer; color: #374151; font-weight: 600; }}
-  ol {{ margin: 12px 0 0; padding-left: 22px; columns: 4 180px; column-gap: 24px; }}
+  ol {{ margin: 10px 0 0; padding-left: 20px; columns: 1; column-gap: 20px; }}
   li {{ margin: 3px 0; color: #374151; break-inside: avoid; }}
   li span {{ color: #9ca3af; }}
-  footer {{ padding: 0 28px 18px; font-size: 12px; color: #9ca3af; }}
+  footer {{
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 16px 16px;
+    font-size: 12px;
+    color: #9ca3af;
+    line-height: 1.7;
+  }}
+
+  /* 平板及以上 */
+  @media (min-width: 600px) {{
+    header {{ padding: 20px 24px 12px; }}
+    h1 {{ font-size: 20px; }}
+    .meta {{ font-size: 13px; gap: 6px 18px; }}
+    main {{ padding: 16px 24px 24px; gap: 14px; }}
+    details {{ padding: 12px 16px; }}
+    ol {{ columns: 2; column-gap: 24px; }}
+    footer {{ padding: 0 24px 18px; }}
+  }}
+  /* 桌面 */
+  @media (min-width: 900px) {{
+    ol {{ columns: 3; }}
+  }}
+  @media (min-width: 1200px) {{
+    ol {{ columns: 4; }}
+  }}
 </style>
 </head>
 <body>
 <header>
-  <h1>词云 · {source}</h1>
-  <div class="meta">
-    <span>文件 <b>{files}</b> 篇</span>
-    <span>词元 <b>{tokens}</b></span>
-    <span>去重词 <b>{unique}</b></span>
-    <span>展示前 <b>{shown}</b></span>
-    <span>生成于 <b>{generated_at}</b></span>
+  <div class="inner">
+    <h1>词云 · {source}</h1>
+    <div class="meta">
+      <span>文件 <b>{files}</b> 篇</span>
+      <span>词元 <b>{tokens}</b></span>
+      <span>去重词 <b>{unique}</b></span>
+      <span>候选 <b>{shown}</b> 词</span>
+      <span>生成于 <b>{generated_at}</b></span>
+    </div>
   </div>
 </header>
 
@@ -96,12 +151,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <details>
-    <summary>前 {shown} 个词（按频次）</summary>
+    <summary>全部 {shown} 个候选词（按频次）</summary>
     <ol>{items}</ol>
   </details>
 </main>
 
-<footer>数据由 analyze.py 生成，页面为纯静态单文件。</footer>
+<footer>数据由 analyze.py 生成，页面为纯静态单文件。小屏会按画布面积自动减少绘制词数，列表为全部候选词。</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/wordcloud@1.2.2/src/wordcloud2.js"></script>
 <script>
@@ -110,23 +165,30 @@ const WORDS = {words_json};
 function renderCloud() {{
   const canvas = document.getElementById('cloud');
   const box = document.getElementById('wrap');
-  const w = Math.max(box.clientWidth, 320);
-  const h = Math.max(box.clientHeight, 360);
+  const w = Math.max(Math.round(box.clientWidth), 200);
+  const h = Math.max(Math.round(box.clientHeight), 100);
   canvas.width = w;
   canvas.height = h;
 
-  const counts = WORDS.map(d => d[1]);
+  const area = w * h;
+
+  // 按画布面积决定画多少个词：小屏自动少画，避免挤成一团
+  const limit = Math.min(WORDS.length, Math.max(24, Math.round(area / 1600)));
+  const picked = WORDS.slice(0, limit);
+
+  const counts = picked.map(d => d[1]);
   const maxC = Math.max(...counts);
   const minC = Math.min(...counts);
   const logMin = Math.log(Math.max(minC, 1));
   const logMax = Math.log(Math.max(maxC, 2));
   const span = Math.max(logMax - logMin, 1e-6);
 
-  const base = Math.min(w, h) / 780;
-  const big = Math.max(26, 88 * base);
-  const small = Math.max(10, 15 * base);
+  // 字号按面积开方缩放，宽高比变化时保持稳定
+  const base = Math.sqrt(area) / 800;
+  const big = Math.max(22, 88 * base);
+  const small = Math.max(9, 14 * base);
 
-  const list = WORDS.map(([word, count]) => {{
+  const list = picked.map(([word, count]) => {{
     const t = (Math.log(Math.max(count, 1)) - logMin) / span;
     const size = small + (big - small) * Math.pow(t, 1.15);
     return [word, Math.round(size * 10) / 10];
@@ -135,14 +197,13 @@ function renderCloud() {{
   WordCloud(canvas, {{
     list: list,
     weightFactor: 1,
-    gridSize: Math.max(6, Math.round(8 * base + 4)),
+    gridSize: Math.max(4, Math.round(8 * base + 3)),
     fontFamily: '"Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif',
     color: 'random-dark',
     backgroundColor: 'transparent',
     rotateRatio: 0,
     minSize: 6,
     drawOutOfBound: false,
-    shrinkToFit: true,
     clearCanvas: true
   }});
 }}
@@ -194,7 +255,7 @@ def main() -> int:
         return 2
 
     items = "".join(
-        f"<li>{w} <span>{c}</span></li>" for w, c in words[:40]
+        f"<li>{w} <span>{c}</span></li>" for w, c in words
     )
     # 防止词里的 </script> 之类破坏内联数据
     words_json = json.dumps(words, ensure_ascii=False).replace("</", "<\\/")

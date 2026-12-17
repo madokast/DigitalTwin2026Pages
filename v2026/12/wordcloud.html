@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>词云 · Reading</title>
 <style>
-  :root { color-scheme: light; }
+  :root { color-scheme: light; -webkit-text-size-adjust: 100%; }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
   body {
@@ -13,60 +13,114 @@
     background: #f6f7f9;
     color: #1f2430;
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     flex-direction: column;
   }
+  .inner { width: 100%; max-width: 1200px; margin: 0 auto; }
+
+  /* 移动端基础样式（默认） */
   header {
-    padding: 22px 28px 14px;
+    padding: 16px 16px 10px;
     border-bottom: 1px solid #e3e6eb;
     background: #fff;
   }
-  h1 { margin: 0 0 8px; font-size: 20px; font-weight: 600; letter-spacing: .3px; }
-  .meta { display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; color: #6b7280; }
+  h1 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    line-height: 1.35;
+    font-weight: 600;
+    letter-spacing: .3px;
+    overflow-wrap: anywhere;
+  }
+  .meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; line-height: 1.5; color: #6b7280; }
   .meta b { color: #111827; font-weight: 600; }
-  main { flex: 1; display: flex; flex-direction: column; padding: 16px 20px 24px; }
+
+  main {
+    flex: 1;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* 词云容器：固定宽 2 : 高 1 */
   #wrap {
     position: relative;
-    flex: 1;
-    min-height: 420px;
+    width: 100%;
+    aspect-ratio: 2 / 1;
     background: #fff;
     border: 1px solid #e3e6eb;
     border-radius: 10px;
     overflow: hidden;
   }
-  #cloud { display: block; width: 100%; height: 100%; }
+  @supports not (aspect-ratio: 2 / 1) {
+    #wrap { height: 0; padding-bottom: 50%; }
+  }
+  #cloud { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
   #fallback {
     display: none;
     position: absolute; inset: 0;
     align-items: center; justify-content: center;
-    text-align: center; padding: 32px;
-    font-size: 14px; line-height: 1.8; color: #b42318;
+    text-align: center; padding: 24px;
+    font-size: 13px; line-height: 1.8; color: #b42318;
     background: #fff8f7;
   }
+
   details {
-    margin-top: 14px;
     background: #fff;
     border: 1px solid #e3e6eb;
     border-radius: 10px;
-    padding: 12px 16px;
+    padding: 10px 14px;
     font-size: 13px;
   }
   summary { cursor: pointer; color: #374151; font-weight: 600; }
-  ol { margin: 12px 0 0; padding-left: 22px; columns: 4 180px; column-gap: 24px; }
+  ol { margin: 10px 0 0; padding-left: 20px; columns: 1; column-gap: 20px; }
   li { margin: 3px 0; color: #374151; break-inside: avoid; }
   li span { color: #9ca3af; }
-  footer { padding: 0 28px 18px; font-size: 12px; color: #9ca3af; }
+  footer {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 16px 16px;
+    font-size: 12px;
+    color: #9ca3af;
+    line-height: 1.7;
+  }
+
+  /* 平板及以上 */
+  @media (min-width: 600px) {
+    header { padding: 20px 24px 12px; }
+    h1 { font-size: 20px; }
+    .meta { font-size: 13px; gap: 6px 18px; }
+    main { padding: 16px 24px 24px; gap: 14px; }
+    details { padding: 12px 16px; }
+    ol { columns: 2; column-gap: 24px; }
+    footer { padding: 0 24px 18px; }
+  }
+  /* 桌面 */
+  @media (min-width: 900px) {
+    ol { columns: 3; }
+  }
+  @media (min-width: 1200px) {
+    ol { columns: 4; }
+  }
 </style>
 </head>
 <body>
 <header>
-  <h1>词云 · Reading</h1>
-  <div class="meta">
-    <span>文件 <b>597</b> 篇</span>
-    <span>词元 <b>89685</b></span>
-    <span>去重词 <b>21295</b></span>
-    <span>展示前 <b>150</b></span>
-    <span>生成于 <b>2026-12-13 21:42</b></span>
+  <div class="inner">
+    <h1>词云 · Reading</h1>
+    <div class="meta">
+      <span>文件 <b>597</b> 篇</span>
+      <span>词元 <b>89685</b></span>
+      <span>去重词 <b>21295</b></span>
+      <span>候选 <b>150</b> 词</span>
+      <span>生成于 <b>2026-12-13 21:42</b></span>
+    </div>
   </div>
 </header>
 
@@ -80,12 +134,12 @@
   </div>
 
   <details>
-    <summary>前 150 个词（按频次）</summary>
-    <ol><li>上帝 <span>350</span></li><li>罗马 <span>323</span></li><li>克里斯 <span>244</span></li><li>基督教 <span>203</span></li><li>存在 <span>201</span></li><li>database <span>187</span></li><li>伊兰 <span>186</span></li><li>模型 <span>184</span></li><li>生活 <span>161</span></li><li>函数 <span>155</span></li><li>耶和华 <span>150</span></li><li>data <span>146</span></li><li>世纪 <span>138</span></li><li>孩子 <span>136</span></li><li>社会 <span>135</span></li><li>类型 <span>135</span></li><li>世界 <span>134</span></li><li>一切 <span>133</span></li><li>代码 <span>126</span></li><li>sql <span>125</span></li><li>线程 <span>122</span></li><li>只是 <span>121</span></li><li>父亲 <span>121</span></li><li>relation <span>121</span></li><li>定义 <span>119</span></li><li>觉得 <span>117</span></li><li>自由 <span>116</span></li><li>执行 <span>113</span></li><li>宗教 <span>111</span></li><li>矩阵 <span>111</span></li><li>完全 <span>108</span></li><li>计算 <span>108</span></li><li>元素 <span>108</span></li><li>那么 <span>107</span></li><li>为了 <span>106</span></li><li>直接 <span>105</span></li><li>埃及 <span>105</span></li><li>庄园 <span>102</span></li><li>摩西 <span>102</span></li><li>基督 <span>101</span></li></ol>
+    <summary>全部 150 个候选词（按频次）</summary>
+    <ol><li>上帝 <span>350</span></li><li>罗马 <span>323</span></li><li>克里斯 <span>244</span></li><li>基督教 <span>203</span></li><li>存在 <span>201</span></li><li>database <span>187</span></li><li>伊兰 <span>186</span></li><li>模型 <span>184</span></li><li>生活 <span>161</span></li><li>函数 <span>155</span></li><li>耶和华 <span>150</span></li><li>data <span>146</span></li><li>世纪 <span>138</span></li><li>孩子 <span>136</span></li><li>社会 <span>135</span></li><li>类型 <span>135</span></li><li>世界 <span>134</span></li><li>一切 <span>133</span></li><li>代码 <span>126</span></li><li>sql <span>125</span></li><li>线程 <span>122</span></li><li>只是 <span>121</span></li><li>父亲 <span>121</span></li><li>relation <span>121</span></li><li>定义 <span>119</span></li><li>觉得 <span>117</span></li><li>自由 <span>116</span></li><li>执行 <span>113</span></li><li>宗教 <span>111</span></li><li>矩阵 <span>111</span></li><li>完全 <span>108</span></li><li>计算 <span>108</span></li><li>元素 <span>108</span></li><li>那么 <span>107</span></li><li>为了 <span>106</span></li><li>直接 <span>105</span></li><li>埃及 <span>105</span></li><li>庄园 <span>102</span></li><li>摩西 <span>102</span></li><li>基督 <span>101</span></li><li>儿子 <span>100</span></li><li>劳伦斯 <span>100</span></li><li>行为 <span>99</span></li><li>核心 <span>98</span></li><li>思想 <span>95</span></li><li>对象 <span>95</span></li><li>信仰 <span>94</span></li><li>人们 <span>93</span></li><li>无法 <span>93</span></li><li>学习 <span>92</span></li><li>国家 <span>91</span></li><li>关系 <span>89</span></li><li>选择 <span>88</span></li><li>影响 <span>88</span></li><li>意志 <span>88</span></li><li>内存 <span>88</span></li><li>历史 <span>87</span></li><li>人类 <span>86</span></li><li>这是 <span>86</span></li><li>key <span>85</span></li><li>主要 <span>84</span></li><li>帝国 <span>83</span></li><li>甚至 <span>82</span></li><li>国王 <span>82</span></li><li>基督徒 <span>82</span></li><li>统治 <span>81</span></li><li>运行 <span>81</span></li><li>操作 <span>81</span></li><li>教会 <span>80</span></li><li>发生 <span>79</span></li><li>母亲 <span>79</span></li><li>one <span>79</span></li><li>政治 <span>79</span></li><li>传统 <span>79</span></li><li>提供 <span>78</span></li><li>文化 <span>77</span></li><li>位置 <span>77</span></li><li>奥古斯丁 <span>77</span></li><li>name <span>77</span></li><li>pass <span>77</span></li><li>query <span>77</span></li><li>理解 <span>76</span></li><li>它们 <span>76</span></li><li>的话 <span>75</span></li><li>system <span>75</span></li><li>起来 <span>74</span></li><li>真正 <span>74</span></li><li>喜欢 <span>74</span></li><li>哲学 <span>74</span></li><li>返回 <span>74</span></li><li>出来 <span>73</span></li><li>整个 <span>73</span></li><li>具体 <span>73</span></li><li>公元前 <span>73</span></li><li>gpu <span>73</span></li><li>调用 <span>73</span></li><li>llvm <span>73</span></li><li>记录 <span>72</span></li><li>time <span>71</span></li><li>出现 <span>71</span></li><li>two <span>70</span></li><li>意义 <span>70</span></li><li>时代 <span>69</span></li><li>战争 <span>69</span></li><li>道德 <span>69</span></li><li>逻辑 <span>69</span></li><li>chapter <span>69</span></li><li>以色列 <span>69</span></li><li>存储 <span>69</span></li><li>language <span>69</span></li><li>工作 <span>68</span></li><li>said <span>68</span></li><li>西蒙 <span>68</span></li><li>土地 <span>67</span></li><li>获得 <span>67</span></li><li>最终 <span>67</span></li><li>建立 <span>66</span></li><li>法老 <span>66</span></li><li>token <span>66</span></li><li>相信 <span>65</span></li><li>接受 <span>65</span></li><li>长度 <span>65</span></li><li>一定 <span>64</span></li><li>权力 <span>64</span></li><li>结构 <span>64</span></li><li>中世纪 <span>64</span></li><li>神父 <span>64</span></li><li>编译 <span>64</span></li><li>贵族 <span>62</span></li><li>快乐 <span>62</span></li><li>重要 <span>61</span></li><li>解释 <span>61</span></li><li>形式 <span>61</span></li><li>cuda <span>61</span></li><li>引用 <span>60</span></li><li>这一 <span>59</span></li><li>希望 <span>59</span></li><li>公元 <span>59</span></li><li>过去 <span>59</span></li><li>如此 <span>59</span></li><li>指令 <span>59</span></li><li>一位 <span>58</span></li><li>先生 <span>58</span></li><li>恩典 <span>58</span></li><li>语言 <span>58</span></li><li>包括 <span>57</span></li><li>下面 <span>57</span></li><li>请求 <span>57</span></li><li>明白 <span>57</span></li><li>用于 <span>57</span></li></ol>
   </details>
 </main>
 
-<footer>数据由 analyze.py 生成，页面为纯静态单文件。</footer>
+<footer>数据由 analyze.py 生成，页面为纯静态单文件。小屏会按画布面积自动减少绘制词数，列表为全部候选词。</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/wordcloud@1.2.2/src/wordcloud2.js"></script>
 <script>
@@ -94,23 +148,30 @@ const WORDS = [["上帝", 350], ["罗马", 323], ["克里斯", 244], ["基督教
 function renderCloud() {
   const canvas = document.getElementById('cloud');
   const box = document.getElementById('wrap');
-  const w = Math.max(box.clientWidth, 320);
-  const h = Math.max(box.clientHeight, 360);
+  const w = Math.max(Math.round(box.clientWidth), 200);
+  const h = Math.max(Math.round(box.clientHeight), 100);
   canvas.width = w;
   canvas.height = h;
 
-  const counts = WORDS.map(d => d[1]);
+  const area = w * h;
+
+  // 按画布面积决定画多少个词：小屏自动少画，避免挤成一团
+  const limit = Math.min(WORDS.length, Math.max(24, Math.round(area / 1600)));
+  const picked = WORDS.slice(0, limit);
+
+  const counts = picked.map(d => d[1]);
   const maxC = Math.max(...counts);
   const minC = Math.min(...counts);
   const logMin = Math.log(Math.max(minC, 1));
   const logMax = Math.log(Math.max(maxC, 2));
   const span = Math.max(logMax - logMin, 1e-6);
 
-  const base = Math.min(w, h) / 780;
-  const big = Math.max(26, 88 * base);
-  const small = Math.max(10, 15 * base);
+  // 字号按面积开方缩放，宽高比变化时保持稳定
+  const base = Math.sqrt(area) / 800;
+  const big = Math.max(22, 88 * base);
+  const small = Math.max(9, 14 * base);
 
-  const list = WORDS.map(([word, count]) => {
+  const list = picked.map(([word, count]) => {
     const t = (Math.log(Math.max(count, 1)) - logMin) / span;
     const size = small + (big - small) * Math.pow(t, 1.15);
     return [word, Math.round(size * 10) / 10];
@@ -119,14 +180,13 @@ function renderCloud() {
   WordCloud(canvas, {
     list: list,
     weightFactor: 1,
-    gridSize: Math.max(6, Math.round(8 * base + 4)),
+    gridSize: Math.max(4, Math.round(8 * base + 3)),
     fontFamily: '"Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif',
     color: 'random-dark',
     backgroundColor: 'transparent',
     rotateRatio: 0,
     minSize: 6,
     drawOutOfBound: false,
-    shrinkToFit: true,
     clearCanvas: true
   });
 }
