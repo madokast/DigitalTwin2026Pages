@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """统计笔记库某个子目录（递归）下所有文本文件的词频，输出 JSON。
 
+分词用 jieba，取词性后去掉动词与形容词，只保留名词、专名、英文词等。
+
 用法：
     .venv\\Scripts\\python.exe v2026/12/analyze.py --dir Reading --top 150
 
@@ -17,6 +19,11 @@ from datetime import datetime
 from pathlib import Path
 
 import jieba
+import jieba.posseg as pseg
+
+# 词性过滤：去掉动词（v / vd / vn / vg …）和形容词（a / ad / an / ag …），
+# 只保留名词、专名、英文词等。词性标记来自 jieba 的 ICTCLAS 风格 tagset。
+DROP_POS_PREFIXES = ("v", "a")
 
 TEXT_SUFFIXES = {".md", ".markdown", ".txt"}
 
@@ -145,7 +152,10 @@ def main() -> int:
         files += 1
         body = clean_text(raw)
         seen: set[str] = set()
-        for piece in jieba.cut(body, cut_all=False):
+        for piece, flag in pseg.cut(body):
+            # 先按词性过滤：动词、形容词一律不要
+            if flag and flag[0] in DROP_POS_PREFIXES:
+                continue
             if not is_kept(piece, stopwords):
                 continue
             word = piece.strip().lower()
