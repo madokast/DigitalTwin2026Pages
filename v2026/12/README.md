@@ -185,7 +185,45 @@
 
 ## Git Hooks（硬性约束）
 
-在保留上面两节软约定的前提下，仓库再用受版本控制的 Git Hooks 做本地硬校验。hook 入口与逻辑都在 `v2026/12/hooks/`；当前仓库已通过 `core.hooksPath=v2026/12/hooks` 启用，新克隆的工作区在仓库根目录执行一次 `python v2026/12/hooks/install_hooks.py` 即可启用（该配置只写入本机 `.git/config`，不随仓库分发）。
+在保留上面两节软约定的前提下，仓库再用受版本控制的 Git Hooks 做本地硬校验。hook 入口与逻辑都在 `v2026/12/hooks/`。**挂载是使用本约束的前提，必须先手动完成。**
+
+### 必须先挂载（Git 不会自动挂上）
+
+> **重要：`git clone` 不会自动挂载 hook。** `core.hooksPath` 只保存在当前工作区的 `.git/config` 里，不随仓库分发。新电脑、新克隆、重新检出或删除了 `.git` 的工作区，在没有挂载之前：修改后直接 `git commit` **不会**被 `pre-commit` 校验，提交成功后也**不会**触发 `post-commit` 自动推送。受版本控制的 `v2026/12/hooks/` 源码会随克隆检出，但必须手动启用才会生效。
+
+**前置条件**：已安装 Git 和可用的 Python 3（命令为 `python` 或 `python3`，有其一即可）。
+
+**挂载方法**（在仓库根目录执行；同一工作区做一次即可，长期有效、重复执行无害）：
+
+1. **推荐：运行启用脚本**（把当前仓库的本地 `core.hooksPath` 设为 `v2026/12/hooks`）：
+
+   Windows PowerShell / CMD，或已提供 `python` 命令的环境：
+
+   ```powershell
+   python v2026/12/hooks/install_hooks.py
+   ```
+
+   macOS / Linux 若没有 `python` 命令：
+
+   ```sh
+   python3 v2026/12/hooks/install_hooks.py
+   ```
+
+2. **等价的手动配置**（不运行脚本时）：
+
+   ```powershell
+   git config --local core.hooksPath v2026/12/hooks
+   ```
+
+**验证挂载是否成功**（在仓库根目录执行）：
+
+```powershell
+git config --get core.hooksPath
+```
+
+应输出 `v2026/12/hooks`。看到该输出即表示当前工作区已挂载；新克隆刚完成时执行同一命令没有输出，即表示尚未挂载。
+
+**生效范围**：只对执行过挂载的当前工作区生效，不改全局 Git 配置。每个新电脑 / 新克隆都要各自执行一次；之后 `git pull` 更新仓库不需要重新挂载。钩子逻辑更新后仍沿用同一挂载路径，也不需要重新配置。
 
 三个入口：
 
@@ -320,6 +358,12 @@
 - 要求：询问新电脑全新 `git clone` 后，若不做额外挂载动作，修改后直接 `git commit`，Git Hooks 是否会自动生效。
 - 核实：`core.hooksPath` 只存在本机 `.git/config`，不随克隆分发。用临时全新克隆实测：`core.hooksPath` 未设置、没有启用的 hook；受版本控制的 hook 源码会随仓库检出，upstream 为 `origin/main`。
 - 答复：不会自动挂载。新克隆必须手动运行一次 `python v2026/12/hooks/install_hooks.py`；在此之前 `pre-commit` 校验、`post-commit` 自动推送都不会触发。这是 Git 避免仓库代码在克隆时自动执行的安全设计。本轮只说明，未改代码。
+
+### 2026-12-18 · 第 21 轮
+
+- 要求：清理上一轮临时目录验证及此前 hook 调试留下的垃圾；在 README.md 中写清楚需要挂载并给出挂载方法。
+- 处理：删除系统临时目录中的 4 个 `dt-debug*` 调试残留（含只读 Git 对象）与工作区 `v2026/12/hooks/__pycache__`，复查 `dt-debug*`、`dt-hooks-test-*`、`dt-clone-check-*` 均无遗留；在本 README 的「Git Hooks（硬性约束）」开头新增「必须先挂载（Git 不会自动挂上）」小节，写明新克隆未挂载时不校验也不自动推送，并列出前置条件、启用脚本命令（`python` / `python3`）、等价手动配置、验证命令和生效范围；仓库根 `README.md` 同步新增「新克隆必读」挂载说明并链接到本 README。
+- 结果：临时验证残留与工作区缓存清理完毕，两个 README 均已明确「必须先手动挂载」及操作方法。本轮仅清理临时文件与更新文档，未改动功能代码。
 
 ## 目录结构
 
