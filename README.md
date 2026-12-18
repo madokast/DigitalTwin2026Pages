@@ -1,21 +1,50 @@
-# DigitalTwin2026Pages
+# Git Hooks 挂载
 
-数字孪生记录展示页面。当前有效工作目录为 [`v2026/12/`](v2026/12/README.md)，项目目标、技术方案、对话记录与完整约定见该目录的 README。
+本仓库用 Git Hooks 在提交时检查对话记录，并在提交成功后自动推送。**新电脑、新克隆不会自动挂载，首次提交前请先确认已挂载。**
 
-## 新克隆必读：必须先手动挂载 Git Hooks
+## 提交前需要确认已挂载
 
-**Git 不会随克隆自动挂载仓库里的 hook。** 新电脑、新克隆在挂载之前，修改后直接 `git commit` 不会校验对话记录，也不会自动推送。首次使用请在仓库根目录手动挂载一次（需要 Python 3）：
-
-```powershell
-python v2026/12/hooks/install_hooks.py
-```
-
-macOS / Linux 若没有 `python` 命令，改用 `python3 v2026/12/hooks/install_hooks.py`。脚本等价于手动执行 `git config --local core.hooksPath v2026/12/hooks`。
-
-验证：
+检查是否挂载的方法为：在仓库根目录执行
 
 ```powershell
 git config --get core.hooksPath
 ```
 
-看到输出 `v2026/12/hooks` 即已挂载；新克隆未挂载时没有输出。挂载只写入当前工作区的本地配置，每个新克隆执行一次即可，之后 `git pull` 不需要重新挂载。详细规则与边界见 [`v2026/12/README.md`](v2026/12/README.md) 的「Git Hooks（硬性约束）」一节。
+- 输出 `v2026/12/hooks`：已挂载，可以正常提交。
+- 没有输出：未挂载。此时 `git commit` 不会检查对话记录，也不会自动推送，请先完成下面的挂载。
+
+## 挂载的方法为：
+
+在仓库根目录执行以下任意一种即可，每个新克隆或新电脑只需挂载一次。
+
+**方法一：运行启用脚本（推荐，需要 Python 3）**
+
+Windows PowerShell / CMD：
+
+```powershell
+python v2026/12/hooks/install_hooks.py
+```
+
+如果提示找不到 `python`，改用：
+
+```powershell
+py -3 v2026/12/hooks/install_hooks.py
+```
+
+macOS / Linux：
+
+```sh
+python3 v2026/12/hooks/install_hooks.py
+```
+
+**方法二：手动配置（等价）**
+
+```powershell
+git config --local core.hooksPath v2026/12/hooks
+```
+
+挂载后，再执行一次上面的检查命令，看到输出 `v2026/12/hooks` 即成功。以后 `git pull` 不需要重新挂载。
+
+---
+
+项目说明、技术方案与完整约定见 [`v2026/12/README.md`](v2026/12/README.md)。
