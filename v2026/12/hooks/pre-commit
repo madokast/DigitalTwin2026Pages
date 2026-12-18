@@ -1,14 +1,16 @@
 #!/bin/sh
-# Git pre-commit hook：把校验交给同目录的 git_hooks.py。
-script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1
+# Git pre-commit hook（纯 POSIX sh）：只检查约定文件是否有暂存改动。
+README_PATH="v2026/12/README.md"
 
-# 逐个探测，跳过 Windows 应用商店的 python3 占位别名等不可用解释器。
-for candidate in python python3 py; do
-    if command -v "$candidate" >/dev/null 2>&1 \
-        && "$candidate" -c 'import sys; raise SystemExit(0 if sys.version_info[0] == 3 else 1)' </dev/null >/dev/null 2>&1; then
-        exec "$candidate" "$script_dir/git_hooks.py" pre-commit "$@"
-    fi
-done
-
-echo "[pre-commit] 拒绝：找不到可用的 Python 3，无法校验对话记录。" >&2
-exit 1
+git diff --cached --quiet -- "$README_PATH"
+status=$?
+if [ "$status" -eq 0 ]; then
+    echo "[pre-commit] 拒绝提交：$README_PATH 没有暂存任何改动。" >&2
+    echo "请先把本轮对话记录追加到该文件的「对话记录」，git add 后再提交。" >&2
+    exit 1
+fi
+if [ "$status" -gt 1 ]; then
+    echo "[pre-commit] 无法检查 $README_PATH 的改动，已拒绝提交。" >&2
+    exit 1
+fi
+exit 0

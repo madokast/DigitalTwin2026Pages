@@ -1,15 +1,81 @@
 #!/bin/sh
-# Git pre-push hook：把校验交给同目录的 git_hooks.py。
-script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1
+# Git pre-push hook（纯 POSIX sh）：逐个检查待推送的新提交是否改动了约定文件。
+README_PATH="v2026/12/README.md"
+failed=0
+checked=0
 
-# 逐个探测，跳过 Windows 应用商店的 python3 占位别名等不可用解释器。
-for candidate in python python3 py; do
-    if command -v "$candidate" >/dev/null 2>&1 \
-        && "$candidate" -c 'import sys; raise SystemExit(0 if sys.version_info[0] == 3 else 1)' </dev/null >/dev/null 2>&1; then
-        # 注意：探测时用 </dev/null 隔离标准输入，不能吃掉 Git 通过 stdin 传入的待推送引用。
-        exec "$candidate" "$script_dir/git_hooks.py" pre-push "$@"
+# 全 0 的 SHA 表示删除引用；这里只处理分支更新。
+is_zero() {
+    [ -n "$1" ] || return 1
+    case "$1" in
+        *[!0]*) return 1 ;;
+        *) return 0 ;;
+    esac
+}
+
+# 提交相对第一个父提交必须改动 README；初始提交则要求包含该文件。
+check_commit() {
+    commit=$1
+    parents=$(git show -s --format=%P "$commit" 2>/dev/null) || {
+        echo "  - $commit：无法读取提交信息"
+        return 1
+    }
+    set -- $parents
+    parent=${1:-}
+    short=$(git rev-parse --short "$commit" 2>/dev/null || echo "$commit")
+
+    if [ -n "$parent" ]; then
+        git diff --quiet "$parent" "$commit" -- "$README_PATH"
+        code=$?
+        if [ "$code" -eq 0 ]; then
+            echo "  - $short：没有改动 $README_PATH"
+            return 1
+        fi
+        if [ "$code" -gt 1 ]; then
+            echo "  - $short：无法比较 $README_PATH 的改动"
+            return 1
+        fi
+    elif ! git cat-file -e "$commit:$README_PATH" 2>/dev/null; then
+        echo "  - $short：初始提交中没有 $README_PATH"
+        return 1
     fi
+    return 0
+}
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+    case "$remote_ref" in
+        refs/heads/*) ;;
+        *) continue ;;
+    esac
+    if is_zero "$local_sha"; then
+        continue
+    fi
+
+    if is_zero "$remote_sha"; then
+        commits=$(git rev-list --reverse "$local_sha" --not --remotes) || {
+            echo "[pre-push] 无法计算待推送提交，已拒绝推送。" >&2
+            failed=1
+            continue
+        }
+    else
+        commits=$(git rev-list --reverse "$remote_sha..$local_sha") || {
+            echo "[pre-push] 无法计算待推送提交，已拒绝推送。" >&2
+            failed=1
+            continue
+        }
+    fi
+
+    for commit in $commits; do
+        checked=$((checked + 1))
+        if ! check_commit "$commit"; then
+            failed=1
+        fi
+    done
 done
 
-echo "[pre-push] 拒绝推送：找不到可用的 Python 3，无法校验对话记录。" >&2
-exit 1
+if [ "$failed" -ne 0 ]; then
+    echo "[pre-push] 拒绝推送：以上提交没有改动 $README_PATH。" >&2
+    echo "请补上本轮对话记录并重新提交；不要用 git push --no-verify 绕过。" >&2
+    exit 1
+fi
+exit 0

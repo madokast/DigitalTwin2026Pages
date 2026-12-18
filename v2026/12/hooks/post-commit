@@ -1,14 +1,28 @@
 #!/bin/sh
-# Git post-commit hook：把自动推送交给同目录的 git_hooks.py。
-script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1
+# Git post-commit hook（纯 POSIX sh）：提交成功后自动推送到当前分支的 upstream。
+warn() {
+    echo "[post-commit] 警告：$*" >&2
+}
 
-# 逐个探测，跳过 Windows 应用商店的 python3 占位别名等不可用解释器。
-for candidate in python python3 py; do
-    if command -v "$candidate" >/dev/null 2>&1 \
-        && "$candidate" -c 'import sys; raise SystemExit(0 if sys.version_info[0] == 3 else 1)' </dev/null >/dev/null 2>&1; then
-        exec "$candidate" "$script_dir/git_hooks.py" post-commit "$@"
-    fi
-done
+branch=$(git symbolic-ref --quiet --short HEAD) || {
+    warn "当前处于游离 HEAD，无法自动推送；本次提交仍在本地。"
+    exit 1
+}
 
-echo "[post-commit] 警告：找不到可用的 Python 3，无法自动推送；请手动执行 git push 并确认成功。" >&2
+remote=$(git config --get "branch.$branch.remote") || remote=""
+merge=$(git config --get "branch.$branch.merge") || merge=""
+if [ -z "$remote" ] || [ -z "$merge" ]; then
+    warn "当前分支 $branch 没有配置 upstream，无法自动推送。"
+    echo "请执行 git push -u origin $branch 并确认推送成功。" >&2
+    exit 1
+fi
+
+if git push --quiet "$remote" "HEAD:$merge"; then
+    short=$(git rev-parse --short HEAD 2>/dev/null || echo "未知")
+    echo "[post-commit] 已自动推送 $short 到 $remote 的 $merge。"
+    exit 0
+fi
+
+warn "提交已生成，但自动推送失败；提交仍在本地，尚未推送成功。"
+echo "请恢复网络或权限后手动执行 git push，并确认成功后再汇报。" >&2
 exit 1

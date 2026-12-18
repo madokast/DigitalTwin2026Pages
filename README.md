@@ -23,7 +23,7 @@ git config --local core.hooksPath v2026/12/hooks
 
 挂载后，再执行一次上面的检查命令，看到输出 `v2026/12/hooks` 即成功。每个新克隆或新电脑只需挂载一次，以后 `git pull` 不需要重新挂载。
 
-> 注意：挂载不需要运行 Python；但当前 hook 内部的校验逻辑使用 Python 3，提交时请确保本机有可用的 `python`、`py -3` 或 `python3`。
+> 挂载和校验都只需要 Git（Windows 上使用 Git for Windows 自带的 POSIX shell），不需要 Python。
 
 ---
 

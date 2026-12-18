@@ -1,5 +1,6 @@
-# 三个 hook 入口由 Git for Windows 自带的 sh 直接执行，必须始终保持 LF 行尾；
-# 即使本机 core.autocrlf=true、检出为 CRLF，也不影响它们被正确执行。
+# 三个 hook 入口及测试脚本由 Git for Windows 自带的 sh 直接执行，必须始终保持 LF 行尾；
+# 即使本机 core.autocrlf=true，也不会把它们检出成 CRLF。
 pre-commit text eol=lf
 pre-push text eol=lf
 post-commit text eol=lf
+test_hooks.sh text eol=lf

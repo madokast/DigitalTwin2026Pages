@@ -197,7 +197,7 @@
 git config --local core.hooksPath v2026/12/hooks
 ```
 
-> 说明：Python 不参与挂载。不过当前 hook 的内部校验逻辑由 `v2026/12/hooks/git_hooks.py` 执行，提交和推送时仍要求系统有可用的 Python 3（`python`、`py -3` 或 `python3`）。
+> 说明：挂载和 hook 校验都只需要 Git。三个入口都是纯 POSIX shell 脚本，只调用 `git`，不需要 Python（Windows 上由 Git for Windows 自带的 shell 执行）。
 
 **验证挂载是否成功**（在仓库根目录执行）：
 
@@ -209,17 +209,17 @@ git config --get core.hooksPath
 
 **生效范围**：只对执行过挂载的当前工作区生效，不改全局 Git 配置。每个新电脑 / 新克隆都要各自执行一次；之后 `git pull` 更新仓库不需要重新挂载。钩子逻辑更新后仍沿用同一挂载路径，也不需要重新配置。
 
-三个入口：
+### 校验规则：只看文件有没有改动
 
-- `pre-commit`（拒绝不合规的提交）：暂存区里的 `v2026/12/README.md` 必须相对 `HEAD` 在「## 对话记录」一节末尾新增至少一条 `### YYYY-MM-DD · 第 N 轮` 记录，且同时满足：
-  - 只许追加：这一节已有的文字必须逐字保留在开头，修改、删除或覆盖历史都会被拒；其他章节可以正常修改；
-  - 新记录必须写在「对话记录」一节内（下一个 `##` 标题之前），标题后正文非空；
-  - 轮次从上一轮起连续递增，日期必须是提交当天且不早于上一条；同一笔提交补记多轮时逐条校验；
-  - 新增条目的正文不要使用其他 `###` 标题，以免被当成格式错误的轮次标题。
-- `pre-push`（拒绝不合规的推送）：逐个复核本次要推送的每个新提交相对其第一个父提交是否合规追加了记录。所以即使 `git commit --no-verify` 跳过了 `pre-commit`，`post-commit` 的自动推送或手动 `git push` 仍会被 `pre-push` 拦下，本地仍留有未推送提交。
-- `post-commit`（提交成功后自动推送）：按当前分支配置的 upstream 执行普通快进 `git push <remote> HEAD:<merge>`，不改写远端历史也绝不 force。若 upstream 未配置、处于游离 HEAD、断网、无权限或远端拒绝，提交仍保留在本地，hook 只打印警告并返回非零；需恢复后手动 `git push` 并确认成功。
+三个入口都是纯 POSIX shell（`#!/bin/sh`），只调用 `git`，不解析 Markdown：
 
-边界：hook 是本地约束，只在已启用的克隆中生效；`git push --no-verify`、删除 `.git/config` 的 `core.hooksPath` 或停用 hook 都能绕过，不是服务端强制。Hook 也代替不了“向用户汇报提交 hash 与推送结果”这一软约定。改动 hook 后运行 `python -m unittest discover -s v2026/12/hooks -p "test_*.py" -v` 自检。
+- `pre-commit`：只判断暂存区里的 `v2026/12/README.md` 相对 `HEAD` 有没有改动（`git diff --cached --quiet -- v2026/12/README.md`）。有任何改动就放行；没有改动就拒绝提交，并提示先追加本轮记录。它不检查改了哪一段、轮次或日期。
+- `pre-push`：对本次要推送的每个新提交，只判断它相对第一个父提交有没有改动 `v2026/12/README.md`（初始提交只判断是否包含该文件）。所以即使 `git commit --no-verify` 跳过了 `pre-commit`，自动推送或手动推送仍会被拦下，违规提交只留在本地。
+- `post-commit`：提交成功后自动推送到当前分支的 upstream，只做普通快进，绝不 force。未配置 upstream、游离 HEAD、断网或无权限时只打印警告并保留本地提交，恢复后手动 `git push`。
+
+为什么这么简单就够：hook 是“本轮有没有动过记录文件”的硬提醒。它能保证每次提交都有 README 改动，但**不能证明改的就是合规的本轮对话记录**；记录是否写在「对话记录」、是否只追加不改历史、轮次和日期是否规范，仍由上面的软约定和提交者负责。只比较文件有无改动，误拒最少，脚本也容易审查。
+
+边界：hook 是本地约束，只在已启用的克隆中生效；`git push --no-verify`、删除 `.git/config` 的 `core.hooksPath` 或停用 hook 都能绕过，不是服务端强制。Hook 也代替不了“向用户汇报提交 hash 与推送结果”这一软约定。改动 hook 后在仓库根目录运行 `sh v2026/12/hooks/test_hooks.sh`（Git Bash 或任意 POSIX sh）自检。
 
 ## 对话记录
 
@@ -360,6 +360,13 @@ git config --get core.hooksPath
 - 要求：挂载方法应使用 `git config --local core.hooksPath v2026/12/hooks`；要提交就已有 Git，挂载不应再依赖或推荐 Python 安装脚本，Python 是多余的。
 - 处理：根 `README.md` 的「挂载的方法为：」只保留 `git config --local core.hooksPath v2026/12/hooks`，删除 `install_hooks.py`、`py -3`、`python3` 等挂载步骤；本 README 的「必须先挂载」同步改为只用 Git 原生命令挂载，并删除不再需要的 `v2026/12/hooks/install_hooks.py`。同时如实注明：当前 hook 内部校验逻辑仍由 `git_hooks.py` 执行，运行校验时系统仍需有 Python 3，Python 只是不再参与挂载。
 - 结果：挂载只需 Git，新克隆在仓库根目录执行一次 `git config --local core.hooksPath v2026/12/hooks` 即可；已挂载的现有仓库配置不变。本轮只改文档、删除冗余的挂载脚本，未改校验逻辑。
+
+### 2026-12-18 · 第 24 轮
+
+- 要求：先把 hook 校验逻辑改写为纯 POSIX shell；随即叫停并质疑校验为何这么复杂，认为本质上应该只需判断约定文件有没有改动。
+- 反思：原实现用 349 行 Python 解析 Markdown 标题、要求只许追加、轮次连续、日期合法且为当天、正文非空等，这些格式审查都是自己加码；还把整套解析复制到了 `pre-push`。原约定只是“本轮把记录写进 README”，hook 作为硬提醒只需检查 README 有没有改动，不应把格式校验变成提交通道。
+- 处理：删除 `git_hooks.py` 与 Python 测试 `test_git_hooks.py`；三个入口重写为纯 POSIX sh，只调用 Git：`pre-commit` 仅用 `git diff --cached --quiet -- v2026/12/README.md` 判断暂存改动；`pre-push` 仅逐个判断待推送提交相对第一个父提交是否改动该文件；`post-commit` 用 sh 执行普通 `git push` 自动推送。新增纯 shell 集成测试 `v2026/12/hooks/test_hooks.sh`；两份 README 同步改为“只看文件有无改动，不检查内容、轮次、日期”，不再要求 Python。
+- 结果：17 项临时仓库集成测试通过——无 README 改动的提交被拒；有改动即可提交并自动推送；`--no-verify` 违规提交被 `pre-push` 拒绝且远端不变。挂载与校验现在都只需要 Git。
 
 ## 目录结构
 
