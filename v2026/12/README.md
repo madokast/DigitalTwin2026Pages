@@ -191,29 +191,13 @@
 
 > **重要：`git clone` 不会自动挂载 hook。** `core.hooksPath` 只保存在当前工作区的 `.git/config` 里，不随仓库分发。新电脑、新克隆、重新检出或删除了 `.git` 的工作区，在没有挂载之前：修改后直接 `git commit` **不会**被 `pre-commit` 校验，提交成功后也**不会**触发 `post-commit` 自动推送。受版本控制的 `v2026/12/hooks/` 源码会随克隆检出，但必须手动启用才会生效。
 
-**前置条件**：已安装 Git 和可用的 Python 3（命令为 `python` 或 `python3`，有其一即可）。
+**挂载方法**：在仓库根目录执行一次即可，只需要 Git，不需要 Python 或其他工具；同一工作区长期有效、重复执行无害：
 
-**挂载方法**（在仓库根目录执行；同一工作区做一次即可，长期有效、重复执行无害）：
+```sh
+git config --local core.hooksPath v2026/12/hooks
+```
 
-1. **推荐：运行启用脚本**（把当前仓库的本地 `core.hooksPath` 设为 `v2026/12/hooks`）：
-
-   Windows PowerShell / CMD，或已提供 `python` 命令的环境：
-
-   ```powershell
-   python v2026/12/hooks/install_hooks.py
-   ```
-
-   macOS / Linux 若没有 `python` 命令：
-
-   ```sh
-   python3 v2026/12/hooks/install_hooks.py
-   ```
-
-2. **等价的手动配置**（不运行脚本时）：
-
-   ```powershell
-   git config --local core.hooksPath v2026/12/hooks
-   ```
+> 说明：Python 不参与挂载。不过当前 hook 的内部校验逻辑由 `v2026/12/hooks/git_hooks.py` 执行，提交和推送时仍要求系统有可用的 Python 3（`python`、`py -3` 或 `python3`）。
 
 **验证挂载是否成功**（在仓库根目录执行）：
 
@@ -370,6 +354,12 @@ git config --get core.hooksPath
 - 要求：指出仓库根 README 的挂载说明写得差、没有站在新使用者的角度；要求重写：以「Git Hooks 挂载」为标题，先说明提交前需要确认已挂载并给出检查方法，再给出挂载方法。
 - 处理：重写仓库根 `README.md`：顶级标题改为「Git Hooks 挂载」；先写「提交前需要确认已挂载」及 `git config --get core.hooksPath` 的两种结果（输出 `v2026/12/hooks` 为已挂载；无输出为未挂载，并说明此时提交不受检查、不会自动推送）；再写「挂载的方法为：」，给出 Windows / macOS / Linux 的启用脚本命令（含 `py -3` 备用）与等价的手动配置，并提醒挂载后再次检查、每个新克隆或新电脑一次即可；项目说明链接移到文末。
 - 结果：根 README 改为面向首次使用者的操作顺序「提交前确认 → 未挂载则执行挂载 → 再次确认」。本轮仅文档改动，未改功能代码；`v2026/12/README.md` 中的详细规则保持不变。
+
+### 2026-12-18 · 第 23 轮
+
+- 要求：挂载方法应使用 `git config --local core.hooksPath v2026/12/hooks`；要提交就已有 Git，挂载不应再依赖或推荐 Python 安装脚本，Python 是多余的。
+- 处理：根 `README.md` 的「挂载的方法为：」只保留 `git config --local core.hooksPath v2026/12/hooks`，删除 `install_hooks.py`、`py -3`、`python3` 等挂载步骤；本 README 的「必须先挂载」同步改为只用 Git 原生命令挂载，并删除不再需要的 `v2026/12/hooks/install_hooks.py`。同时如实注明：当前 hook 内部校验逻辑仍由 `git_hooks.py` 执行，运行校验时系统仍需有 Python 3，Python 只是不再参与挂载。
+- 结果：挂载只需 Git，新克隆在仓库根目录执行一次 `git config --local core.hooksPath v2026/12/hooks` 即可；已挂载的现有仓库配置不变。本轮只改文档、删除冗余的挂载脚本，未改校验逻辑。
 
 ## 目录结构
 

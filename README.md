@@ -15,35 +15,15 @@ git config --get core.hooksPath
 
 ## 挂载的方法为：
 
-在仓库根目录执行以下任意一种即可，每个新克隆或新电脑只需挂载一次。
-
-**方法一：运行启用脚本（推荐，需要 Python 3）**
-
-Windows PowerShell / CMD：
-
-```powershell
-python v2026/12/hooks/install_hooks.py
-```
-
-如果提示找不到 `python`，改用：
-
-```powershell
-py -3 v2026/12/hooks/install_hooks.py
-```
-
-macOS / Linux：
-
-```sh
-python3 v2026/12/hooks/install_hooks.py
-```
-
-**方法二：手动配置（等价）**
+在仓库根目录执行一次，只需要 Git：
 
 ```powershell
 git config --local core.hooksPath v2026/12/hooks
 ```
 
-挂载后，再执行一次上面的检查命令，看到输出 `v2026/12/hooks` 即成功。以后 `git pull` 不需要重新挂载。
+挂载后，再执行一次上面的检查命令，看到输出 `v2026/12/hooks` 即成功。每个新克隆或新电脑只需挂载一次，以后 `git pull` 不需要重新挂载。
+
+> 注意：挂载不需要运行 Python；但当前 hook 内部的校验逻辑使用 Python 3，提交时请确保本机有可用的 `python`、`py -3` 或 `python3`。
 
 ---
 
