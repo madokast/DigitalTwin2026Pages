@@ -374,6 +374,12 @@ git config --get core.hooksPath
 - 处理：将 `v2026/12/hooks/` 下 5 个受版本控制的文件整体迁移到根目录 `hooks/`（`pre-commit`、`pre-push`、`post-commit`、`.gitattributes`、`test_hooks.sh`），并把本仓库本地 `core.hooksPath` 从 `v2026/12/hooks` 更新为 `hooks`；根 `README.md`、本 README 的现行说明与测试脚本中的挂载/验证/自检路径全部同步为 `hooks`；「说明」一节改为允许根目录保留仓库级 Git Hooks。历史对话记录中的旧路径保留原样。
 - 结果：hooks 现在位于仓库根目录 `hooks/`。挂载命令为 `git config --local core.hooksPath hooks`，验证输出应为 `hooks`；当前仓库已切换到新路径。在新目录下重跑 `sh hooks/test_hooks.sh`，17 项检查全部通过。
 
+### 2026-12-18 · 第 26 轮
+
+- 要求：根 README 写得太罗嗦；挂载 Git Hooks 是常规动作，不必特殊化，只需告知需要挂载以及怎么做，不必再写检查是否挂载的方法。
+- 处理：将根 `README.md` 精简为标题、一句挂载提示和一条命令 `git config --local core.hooksPath hooks`；删除「提交前需要确认已挂载」、检查命令与结果判断、挂载后复验、运行环境说明及文末项目链接等全部附加说明。
+- 结果：根 README 仅保留 7 行，只说明新克隆或新电脑首次使用时在仓库根目录挂载一次以及具体命令。本轮仅文档改动，未改 hook 与详细规则。
+
 ## 目录结构
 
 ```
