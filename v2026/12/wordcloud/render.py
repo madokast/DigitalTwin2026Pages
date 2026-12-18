@@ -5,8 +5,8 @@
 版式为移动端优先的响应式设计，词云容器固定宽高比 2:1。
 
 用法：
-    .venv\\Scripts\\python.exe v2026/12/render.py
-    .venv\\Scripts\\python.exe v2026/12/render.py --in data/wordfreq.json --out wordcloud.html
+    .venv\\Scripts\\python.exe v2026/12/wordcloud/render.py
+    .venv\\Scripts\\python.exe v2026/12/wordcloud/render.py --in v2026/12/wordcloud/data/wordfreq.json --out v2026/12/wordcloud/wordcloud.html
 """
 from __future__ import annotations
 

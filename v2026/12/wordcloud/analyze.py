@@ -4,7 +4,7 @@
 分词用 jieba，取词性后去掉动词与形容词，只保留名词、专名、英文词等。
 
 用法：
-    .venv\\Scripts\\python.exe v2026/12/analyze.py --dir Reading --top 150
+    .venv\\Scripts\\python.exe v2026/12/wordcloud/analyze.py --dir Reading --top 150
 
 只读取 .env 里 OBSIDIAN_VAULT_PATH 指向的库，不写任何绝对路径进产物。
 """
@@ -116,10 +116,11 @@ def _force_utf8_console() -> None:
 
 def main() -> int:
     _force_utf8_console()
-    base = Path(__file__).resolve().parent
+    base = Path(__file__).resolve().parent  # v2026/12/wordcloud
+    project_root = base.parent  # v2026/12：.env 留在这一级
     ap = argparse.ArgumentParser(description="统计子目录词频并输出 JSON")
     ap.add_argument("--dir", required=True, help="相对笔记库根目录的子目录")
-    ap.add_argument("--env", default=str(base / ".env"), help=".env 路径")
+    ap.add_argument("--env", default=str(project_root / ".env"), help=".env 路径")
     ap.add_argument("--out", default=str(base / "data" / "wordfreq.json"), help="输出 JSON 路径")
     ap.add_argument("--top", type=int, default=150, help="保留前多少个词")
     args = ap.parse_args()

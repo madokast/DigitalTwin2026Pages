@@ -4,7 +4,7 @@
 
 ## 说明
 
-本仓库尚未定型，属于探索性开发阶段，因此当前约定：**以本目录（`v2026/12/`）作为项目的有效根目录**。页面、分析/渲染脚本、数据与配置放在这里；仓库根目录只保留项目说明、忽略规则与仓库级 Git Hooks（`hooks/`）这类仓库级文件。
+本仓库尚未定型，属于探索性开发阶段，因此当前约定：**以本目录（`v2026/12/`）作为项目的有效根目录**。本目录只保留 `README.md` 与环境配置（`.env`、`.env.example`）；具体项目分别放入独立子目录：`wordcloud/` 为词云，`expense_insights/` 为本轮新建、尚未填入内容的预留目录。仓库根目录只保留项目说明、忽略规则与仓库级 Git Hooks（`hooks/`）这类仓库级文件。
 
 `v2026/12/` 里的 `2026/12` 只是时间标记（年 / 月），不代表业务含义。进入新的月份时，照同样规则新建 `v2026/<月>/` 并把内容迁过去，仓库根的仓库级文件不动。
 
@@ -80,7 +80,7 @@
 - 1.6 万篇全扫也可接受，但只读选定子目录会快得多；
 - 中文分词必须带停用词，否则高频词全是"的、是、在"。
 
-环境位置：虚拟环境建在**仓库根目录的 `.venv/`**（已加入 `.gitignore`）。`v2026/12/` 只放源码、模板与产物，不夹带环境。
+环境位置：虚拟环境建在**仓库根目录的 `.venv/`**（已加入 `.gitignore`）。`v2026/12/wordcloud/` 只放源码、模板与产物，不夹带环境。
 
 ### 待定
 
@@ -132,7 +132,7 @@
 
 ## 首版实现（词云）
 
-已落地。三个文件都在本目录：
+已落地。三个文件都在 `v2026/12/wordcloud/`：
 
 | 文件 | 作用 |
 | --- | --- |
@@ -143,11 +143,11 @@
 运行方式：
 
 ```
-.venv\Scripts\python.exe v2026/12/analyze.py --dir <子目录> --top 150
-.venv\Scripts\python.exe v2026/12/render.py
+.venv\Scripts\python.exe v2026/12/wordcloud/analyze.py --dir <子目录> --top 150
+.venv\Scripts\python.exe v2026/12/wordcloud/render.py
 ```
 
-产物是 `data/wordfreq.json` 与 `wordcloud.html`。经确认 `Reading` 目录没有敏感信息，**这两个产物随代码一起入库**，可直接打开或发布；若换成可能敏感的目录，生成后先确认再提交。
+产物是 `data/wordfreq.json` 与 `wordcloud.html`，都在 `v2026/12/wordcloud/` 下。经确认 `Reading` 目录没有敏感信息，**这两个产物随代码一起入库**，可直接打开或发布；若换成可能敏感的目录，生成后先确认再提交。
 
 首跑结果（`Reading`，597 篇）：词元约 8.9 万，去重词 2.1 万，页面展示前 150。观察——Top 词里同时冒出宗教史与数据库/编程两类主题，说明这个目录本身是混装的，词云把这件事直接暴露了出来，正好印证"先看效果"的价值。
 
@@ -387,14 +387,29 @@ git config --get core.hooksPath
 - 观察：当前工作区原先未设置 `core.hooksPath`（克隆不会继承），已按根 README 执行 `git config --local core.hooksPath hooks` 挂载；本机 `.venv` 可用（已装 jieba），`.env` 指向的笔记库与 `Reading` 存在，其中仍有 597 个文本文件。入库词频数据生成于 2026-12-17 20:44：597 篇、词元 63391、去重词 15664、候选 150，Top 词同时包含宗教史与数据库/编程两类；产物内未发现本机路径。
 - 结果：本轮只拉取、通读与核对，未改功能与页面；追记本轮记录后提交并推送。
 
+### 2026-12-18 · 第 28 轮
+
+- 要求：把 `v2026/12/` 下除 `.env`、`.env.example`、`README.md` 外的文件全部移入新建的 `v2026/12/wordcloud/`，并在 `v2026/12/` 下新建 `expense_insights/`。
+- 处理：用 `git mv` 将 `analyze.py`、`render.py`、`stopwords.txt`、`wordcloud.html` 与 `data/` 移入 `wordcloud/`，被忽略的本机 `jieba.cache` 也一并移入；新建 `expense_insights/` 并以 `.gitkeep` 占位。修正 `analyze.py` 的默认 `.env` 路径（现位于上一级 `v2026/12/`）、两个脚本的用法路径，以及 README 的现行说明与目录结构；历史对话记录中的旧路径保留原样。
+- 结果：`v2026/12/` 顶层只保留环境配置、`README.md` 与两个项目子目录；词云的脚本、停用词、词频数据与页面整体迁移，修正默认路径后仍可正常运行。
+
 ## 目录结构
 
 ```
 v2026/
 └── 12/
-    ├── .env           # 本机私有配置，不入库
-    ├── .env.example   # 示例配置，入库
-    └── README.md
+    ├── .env                 # 本机私有配置，不入库
+    ├── .env.example         # 示例配置，入库
+    ├── README.md
+    ├── wordcloud/           # 词云项目：源码、停用词、数据与产物
+    │   ├── analyze.py
+    │   ├── render.py
+    │   ├── stopwords.txt
+    │   ├── wordcloud.html
+    │   └── data/
+    │       └── wordfreq.json
+    └── expense_insights/    # 新建预留目录
+        └── .gitkeep
 ```
 
-仓库根目录另有 `README.md`（项目说明）与 `.gitignore`（忽略规则）。
+仓库根目录另有 `README.md`（挂载说明）、`.gitignore`（忽略规则）与 `hooks/`（Git Hooks）。
