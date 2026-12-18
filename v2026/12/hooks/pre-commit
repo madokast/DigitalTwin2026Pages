@@ -1,0 +1,14 @@
+#!/bin/sh
+# Git pre-commit hook：把校验交给同目录的 git_hooks.py。
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1
+
+# 逐个探测，跳过 Windows 应用商店的 python3 占位别名等不可用解释器。
+for candidate in python python3 py; do
+    if command -v "$candidate" >/dev/null 2>&1 \
+        && "$candidate" -c 'import sys; raise SystemExit(0 if sys.version_info[0] == 3 else 1)' </dev/null >/dev/null 2>&1; then
+        exec "$candidate" "$script_dir/git_hooks.py" pre-commit "$@"
+    fi
+done
+
+echo "[pre-commit] 拒绝：找不到可用的 Python 3，无法校验对话记录。" >&2
+exit 1
