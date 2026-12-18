@@ -393,6 +393,13 @@ git config --get core.hooksPath
 - 处理：用 `git mv` 将 `analyze.py`、`render.py`、`stopwords.txt`、`wordcloud.html` 与 `data/` 移入 `wordcloud/`，被忽略的本机 `jieba.cache` 也一并移入；新建 `expense_insights/` 并以 `.gitkeep` 占位。修正 `analyze.py` 的默认 `.env` 路径（现位于上一级 `v2026/12/`）、两个脚本的用法路径，以及 README 的现行说明与目录结构；历史对话记录中的旧路径保留原样。
 - 结果：`v2026/12/` 顶层只保留环境配置、`README.md` 与两个项目子目录；词云的脚本、停用词、词频数据与页面整体迁移，修正默认路径后仍可正常运行。
 
+### 2026-12-18 · 第 29 轮
+
+- 要求：提醒移动后 `wordcloud/` 里的文件路径（比如 `.env`）可能要跟着改。
+- 核实：第 28 轮迁移时已一并修正——`analyze.py` 的 `.env` 默认路径取脚本所在目录的上一级（`v2026/12/.env`），停用词与 `data/` 仍取脚本所在的 `wordcloud/`；`render.py` 默认读写 `wordcloud/data/wordfreq.json` 与 `wordcloud/wordcloud.html`；README 的运行命令也已指向 `v2026/12/wordcloud/`。
+- 验证：从仓库根目录直接运行 `v2026/12/wordcloud/analyze.py --dir Reading --top 3 --out <临时文件>`，不传 `--env` 能成功读取 597 篇笔记；`render.py --out <临时文件>` 重渲染结果与入库页面一致；临时文件已删除，仓库内除历史对话记录外没有旧路径残留。
+- 结果：无需再改代码；本轮只复查并补记。
+
 ## 目录结构
 
 ```
