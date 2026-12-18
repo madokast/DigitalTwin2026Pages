@@ -1,6 +1,6 @@
 #!/bin/sh
 # 纯 POSIX shell 集成测试：在临时仓库和临时裸远端中真实触发三个 hook。
-# 用法（在仓库根目录）：sh v2026/12/hooks/test_hooks.sh
+# 用法（在仓库根目录）：sh hooks/test_hooks.sh
 set -u
 
 HOOK_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1
@@ -57,7 +57,7 @@ log_has() {
 
 # 准备：临时工作仓库与临时裸远端，先做一次不挂载 hook 的基线提交。
 mkdir -p "$WORK/v2026/12" || exit 1
-cp -R "$HOOK_DIR" "$WORK/v2026/12/hooks" || exit 1
+cp -R "$HOOK_DIR" "$WORK/hooks" || exit 1
 cat >"$WORK/v2026/12/README.md" <<'EOF'
 # 测试仓库
 
@@ -77,11 +77,11 @@ G config --local user.name "Hook Test" || exit 1
 G config --local user.email "hook-test@example.invalid" || exit 1
 G config --local core.autocrlf false || exit 1
 G config --local commit.gpgsign false || exit 1
-G add -- v2026/12/README.md v2026/12/hooks || exit 1
+G add -- v2026/12/README.md hooks || exit 1
 G commit -q -m "chore: baseline" || exit 1
 G remote add origin "$REMOTE" || exit 1
 G push -q -u origin main || exit 1
-run_ok "挂载：git config --local core.hooksPath v2026/12/hooks" G config --local core.hooksPath v2026/12/hooks
+run_ok "挂载：git config --local core.hooksPath hooks" G config --local core.hooksPath hooks
 
 # 1. 只修改其他文件、不改 README：pre-commit 拒绝。
 BEFORE=$(G rev-parse HEAD) || exit 1

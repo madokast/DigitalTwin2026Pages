@@ -4,7 +4,7 @@
 
 ## 说明
 
-本仓库尚未定型，属于探索性开发阶段，因此当前约定：**以本目录（`v2026/12/`）作为项目的有效根目录**。所有页面、脚本、数据、配置都放在这里；仓库根目录只保留项目说明、忽略规则这类仓库级文件。
+本仓库尚未定型，属于探索性开发阶段，因此当前约定：**以本目录（`v2026/12/`）作为项目的有效根目录**。页面、分析/渲染脚本、数据与配置放在这里；仓库根目录只保留项目说明、忽略规则与仓库级 Git Hooks（`hooks/`）这类仓库级文件。
 
 `v2026/12/` 里的 `2026/12` 只是时间标记（年 / 月），不代表业务含义。进入新的月份时，照同样规则新建 `v2026/<月>/` 并把内容迁过去，仓库根的仓库级文件不动。
 
@@ -185,16 +185,16 @@
 
 ## Git Hooks（硬性约束）
 
-在保留上面两节软约定的前提下，仓库再用受版本控制的 Git Hooks 做本地硬校验。hook 入口与逻辑都在 `v2026/12/hooks/`。**挂载是使用本约束的前提，必须先手动完成。**
+在保留上面两节软约定的前提下，仓库再用受版本控制的 Git Hooks 做本地硬校验。hook 入口与逻辑都在 `hooks/`。**挂载是使用本约束的前提，必须先手动完成。**
 
 ### 必须先挂载（Git 不会自动挂上）
 
-> **重要：`git clone` 不会自动挂载 hook。** `core.hooksPath` 只保存在当前工作区的 `.git/config` 里，不随仓库分发。新电脑、新克隆、重新检出或删除了 `.git` 的工作区，在没有挂载之前：修改后直接 `git commit` **不会**被 `pre-commit` 校验，提交成功后也**不会**触发 `post-commit` 自动推送。受版本控制的 `v2026/12/hooks/` 源码会随克隆检出，但必须手动启用才会生效。
+> **重要：`git clone` 不会自动挂载 hook。** `core.hooksPath` 只保存在当前工作区的 `.git/config` 里，不随仓库分发。新电脑、新克隆、重新检出或删除了 `.git` 的工作区，在没有挂载之前：修改后直接 `git commit` **不会**被 `pre-commit` 校验，提交成功后也**不会**触发 `post-commit` 自动推送。受版本控制的 `hooks/` 源码会随克隆检出，但必须手动启用才会生效。
 
 **挂载方法**：在仓库根目录执行一次即可，只需要 Git，不需要 Python 或其他工具；同一工作区长期有效、重复执行无害：
 
 ```sh
-git config --local core.hooksPath v2026/12/hooks
+git config --local core.hooksPath hooks
 ```
 
 > 说明：挂载和 hook 校验都只需要 Git。三个入口都是纯 POSIX shell 脚本，只调用 `git`，不需要 Python（Windows 上由 Git for Windows 自带的 shell 执行）。
@@ -205,7 +205,7 @@ git config --local core.hooksPath v2026/12/hooks
 git config --get core.hooksPath
 ```
 
-应输出 `v2026/12/hooks`。看到该输出即表示当前工作区已挂载；新克隆刚完成时执行同一命令没有输出，即表示尚未挂载。
+应输出 `hooks`。看到该输出即表示当前工作区已挂载；新克隆刚完成时执行同一命令没有输出，即表示尚未挂载。
 
 **生效范围**：只对执行过挂载的当前工作区生效，不改全局 Git 配置。每个新电脑 / 新克隆都要各自执行一次；之后 `git pull` 更新仓库不需要重新挂载。钩子逻辑更新后仍沿用同一挂载路径，也不需要重新配置。
 
@@ -219,7 +219,7 @@ git config --get core.hooksPath
 
 为什么这么简单就够：hook 是“本轮有没有动过记录文件”的硬提醒。它能保证每次提交都有 README 改动，但**不能证明改的就是合规的本轮对话记录**；记录是否写在「对话记录」、是否只追加不改历史、轮次和日期是否规范，仍由上面的软约定和提交者负责。只比较文件有无改动，误拒最少，脚本也容易审查。
 
-边界：hook 是本地约束，只在已启用的克隆中生效；`git push --no-verify`、删除 `.git/config` 的 `core.hooksPath` 或停用 hook 都能绕过，不是服务端强制。Hook 也代替不了“向用户汇报提交 hash 与推送结果”这一软约定。改动 hook 后在仓库根目录运行 `sh v2026/12/hooks/test_hooks.sh`（Git Bash 或任意 POSIX sh）自检。
+边界：hook 是本地约束，只在已启用的克隆中生效；`git push --no-verify`、删除 `.git/config` 的 `core.hooksPath` 或停用 hook 都能绕过，不是服务端强制。Hook 也代替不了“向用户汇报提交 hash 与推送结果”这一软约定。改动 hook 后在仓库根目录运行 `sh hooks/test_hooks.sh`（Git Bash 或任意 POSIX sh）自检。
 
 ## 对话记录
 
@@ -367,6 +367,12 @@ git config --get core.hooksPath
 - 反思：原实现用 349 行 Python 解析 Markdown 标题、要求只许追加、轮次连续、日期合法且为当天、正文非空等，这些格式审查都是自己加码；还把整套解析复制到了 `pre-push`。原约定只是“本轮把记录写进 README”，hook 作为硬提醒只需检查 README 有没有改动，不应把格式校验变成提交通道。
 - 处理：删除 `git_hooks.py` 与 Python 测试 `test_git_hooks.py`；三个入口重写为纯 POSIX sh，只调用 Git：`pre-commit` 仅用 `git diff --cached --quiet -- v2026/12/README.md` 判断暂存改动；`pre-push` 仅逐个判断待推送提交相对第一个父提交是否改动该文件；`post-commit` 用 sh 执行普通 `git push` 自动推送。新增纯 shell 集成测试 `v2026/12/hooks/test_hooks.sh`；两份 README 同步改为“只看文件有无改动，不检查内容、轮次、日期”，不再要求 Python。
 - 结果：17 项临时仓库集成测试通过——无 README 改动的提交被拒；有改动即可提交并自动推送；`--no-verify` 违规提交被 `pre-push` 拒绝且远端不变。挂载与校验现在都只需要 Git。
+
+### 2026-12-18 · 第 25 轮
+
+- 要求：把 hooks 移动到仓库根目录。
+- 处理：将 `v2026/12/hooks/` 下 5 个受版本控制的文件整体迁移到根目录 `hooks/`（`pre-commit`、`pre-push`、`post-commit`、`.gitattributes`、`test_hooks.sh`），并把本仓库本地 `core.hooksPath` 从 `v2026/12/hooks` 更新为 `hooks`；根 `README.md`、本 README 的现行说明与测试脚本中的挂载/验证/自检路径全部同步为 `hooks`；「说明」一节改为允许根目录保留仓库级 Git Hooks。历史对话记录中的旧路径保留原样。
+- 结果：hooks 现在位于仓库根目录 `hooks/`。挂载命令为 `git config --local core.hooksPath hooks`，验证输出应为 `hooks`；当前仓库已切换到新路径。在新目录下重跑 `sh hooks/test_hooks.sh`，17 项检查全部通过。
 
 ## 目录结构
 
