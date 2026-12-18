@@ -315,6 +315,12 @@
 - 处理：新增 `v2026/12/hooks/`：`pre-commit`、`pre-push`、`post-commit` 三个入口及共享逻辑 `git_hooks.py`，附 `install_hooks.py` 启用脚本与 `test_git_hooks.py` 单元/集成测试，并用 `hooks/.gitattributes` 固定三个入口的 LF 行尾；本仓库执行启用脚本，把本地 `core.hooksPath` 指向 `v2026/12/hooks`。README 新增「Git Hooks（硬性约束）」一节，原有「提交约定」「对话记录约定」正文未改；并补记第 18 轮。
 - 结果：27 项测试通过——缺记录的提交被 `pre-commit` 拒绝；合规提交自动推送到 upstream；`git commit --no-verify` 的违规提交会在 `pre-push` 被拒且远端保持不变。自本轮起，记录追加、提交、推送均由 hook 强制校验，汇报 hash 仍属软约定。
 
+### 2026-12-18 · 第 20 轮
+
+- 要求：询问新电脑全新 `git clone` 后，若不做额外挂载动作，修改后直接 `git commit`，Git Hooks 是否会自动生效。
+- 核实：`core.hooksPath` 只存在本机 `.git/config`，不随克隆分发。用临时全新克隆实测：`core.hooksPath` 未设置、没有启用的 hook；受版本控制的 hook 源码会随仓库检出，upstream 为 `origin/main`。
+- 答复：不会自动挂载。新克隆必须手动运行一次 `python v2026/12/hooks/install_hooks.py`；在此之前 `pre-commit` 校验、`post-commit` 自动推送都不会触发。这是 Git 避免仓库代码在克隆时自动执行的安全设计。本轮只说明，未改代码。
+
 ## 目录结构
 
 ```
