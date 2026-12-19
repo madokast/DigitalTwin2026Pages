@@ -15,3 +15,7 @@ jieba.cache
 
 # 说明：词云产物（wordcloud.html）与词频数据（data/）默认入库，
 # 已确认 Reading 目录无敏感信息。换到可能敏感的目录时，生成后先确认再提交。
+
+# 支出洞察的账单明细 JSON（含逐笔金额与备注，敏感，禁止提交）
+v2026/12/expense_insights/data/bills.json
+v2026/12/expense_insights/data/bills.json.tmp

@@ -4,7 +4,7 @@
 
 ## 说明
 
-本仓库尚未定型，属于探索性开发阶段，因此当前约定：**以本目录（`v2026/12/`）作为项目的有效根目录**。本目录只保留 `README.md` 与环境配置（`.env`、`.env.example`）；具体项目分别放入独立子目录：`wordcloud/` 为词云，`expense_insights/` 为账单统计（探索中）。仓库根目录只保留项目说明、忽略规则与仓库级 Git Hooks（`hooks/`）这类仓库级文件。
+本仓库尚未定型，属于探索性开发阶段，因此当前约定：**以本目录（`v2026/12/`）作为项目的有效根目录**。本目录只保留 `README.md` 与环境配置（`.env`、`.env.example`）；具体项目分别放入独立子目录：`wordcloud/` 为词云，`expense_insights/` 为账单统计（明细收集已落地，统计分析与页面待做）。仓库根目录只保留项目说明、忽略规则与仓库级 Git Hooks（`hooks/`）这类仓库级文件。
 
 `v2026/12/` 里的 `2026/12` 只是时间标记（年 / 月），不代表业务含义。进入新的月份时，照同样规则新建 `v2026/<月>/` 并把内容迁过去，仓库根的仓库级文件不动。
 
@@ -159,7 +159,7 @@
 
 ## 支出洞察（expense_insights）：账单数据探索
 
-本轮只探索了账单库格式，尚未写收集脚本与页面。数据源固定为笔记库内的 `Privacy/Bills/`，不新增环境变量；笔记库根路径仍由 `.env` 的 `OBSIDIAN_VAULT_PATH` 定位。
+数据源固定为笔记库内的 `Privacy/Bills/`，不新增环境变量；笔记库根路径仍由 `.env` 的 `OBSIDIAN_VAULT_PATH` 定位。以下先记录账单库的探索结论，再说明已落地的明细收集脚本；统计分析与页面尚未开始。
 
 - 目录：`年/月/日/bill-YYYYMMDD-<auto|diary>-<分类>-<序号>.md`，覆盖 2023-01-01 至 2027-07-05，共 55 个月、6421 条账单；根目录另有 6 个说明/视图 md，不参与统计。原 `bill_batch.py` 导入脚本已由用户删除，当前 Bills 下只有 md 文件。
 - 字段：每条账单都有统一的 5 个 frontmatter 字段 `date`、`category`、`amount`、`note`、`tags`（恒为 `bill`），无其他键；正文是来源说明，不参与统计。`note` 有 2923 条为空。文件均为 UTF-8（无 BOM）、CRLF；日期与所在目录一致，文件名与字段一致，实际出现的 12 个分类与 `categories.md` 一一对应。
@@ -170,7 +170,23 @@
 - 视图脚本：4 个 DataviewJS 视图都按 `p.amount` 原值累加，没有取绝对值；正数会正常冲减分类合计和“总支出”。“总支出”显示的是带符号净额（支出为负）。`current-month-view` 依次展示下月、本月、上月、上上月四列（当前为 2027-01 至 2026-10），用户确认展示正常，不按笔误处理。
 - 重复：`date + category + amount + note` 完全相同的组合有 322 组、794 条；同日同额同备注的多笔可能真实存在，不能盲目去重。
 
-后续拟拆两个产物：明细 JSON（含逐笔 `note` 等，加入 `.gitignore`、不提交）与统计 JSON（仅月度/分类汇总，可提交公开）。
+### 明细收集脚本（已实现）
+
+`collect_bills.py` 只在收集阶段读取笔记库的 `Privacy/Bills/`；后续分析、统计与页面只读它生成的 JSON，不再访问账单源文件。
+
+运行方式（仓库根目录）：
+
+```
+.venv\Scripts\python.exe v2026/12/expense_insights/collect_bills.py
+```
+
+默认读取上一级 `v2026/12/.env` 的 `OBSIDIAN_VAULT_PATH`，并固定读取其下的 `Privacy/Bills/`；默认输出 `v2026/12/expense_insights/data/bills.json`。可用 `--env`、`--out` 覆盖路径，脚本只依赖标准库。
+
+JSON 顶层字段：`schema_version`、`generated_at`、`source`（固定相对路径 `Privacy/Bills`）、`count`、`date_min`、`date_max`、`categories`（按 `categories.md` 顺序；未登记的分类按名称排在后面）、`origins`（auto / diary 计数）、`bills`。每条 `bills` 为 `{date, category, amount, note, origin, file}`：`amount` 是带符号数字，`origin` 是 `auto` / `diary`，`file` 是相对 `Privacy/Bills/` 的路径。
+
+脚本逐条校验文件位置与文件名、frontmatter 的 5 个字段、日期合法性及其与目录/文件名的一致性、分类与文件名的一致性、金额为合法数字、`tags` 含 `bill`。任何一条失败就整体中止，不写半成品；全部通过后原子替换输出文件。
+
+`data/bills.json` 含逐笔金额与备注，属于敏感明细，`.gitignore` 已忽略 `bills.json` 与临时文件 `bills.json.tmp`，不得提交；以后由它汇总出的纯统计 JSON 才可单独入库公开。
 
 ## 提交约定（必须遵守）
 
@@ -446,6 +462,12 @@ git config --get core.hooksPath
 - 处理：复核 `Privacy/Bills/` 根目录只有 6 个 md、全目录已无 `.py` 文件；更新「支出洞察」的目录与视图说明，删去导入脚本重跑风险并收回笔误判断。第 33 轮历史记录保留原样。
 - 结果：仅同步文档到现状；未改任何视图或账单数据。
 
+### 2026-12-19 · 第 35 轮
+
+- 要求：在 `v2026/12/expense_insights/` 写一个 Python 脚本，把 `Privacy/Bills/` 的所有明细账单收集到 `expense_insights/data/` 的 JSON 中，供后续分析、展示只依赖该 JSON；明细 JSON 敏感，必须 gitignore。
+- 处理：新增 `expense_insights/collect_bills.py`（仅标准库）：定位上一级 `.env` 的笔记库根，固定读取 `Privacy/Bills/`，输出 `expense_insights/data/bills.json`；顶层含模式版本、生成时间、相对来源、数量、日期范围、分类顺序、来源计数与 `bills`，逐笔含 `date/category/amount/note/origin/file`。`.gitignore` 加入 `bills.json` 与 `bills.json.tmp`；新建 `data/.gitkeep`、移除顶层旧 `.gitkeep`；README 更新目录结构与说明。
+- 验证：实际运行收集 6421 条（55 个月，12 个分类，auto 4752 / diary 1669），逐条与源文件比对无不一致，金额合计 86642.79，4 条冲销已为正数；JSON 内无本机绝对路径，`git check-ignore` 命中明细文件且 `git status` 不显示它；重跑结果除 `generated_at` 外一致。尚未生成统计 JSON 或页面。
+
 ## 目录结构
 
 ```
@@ -461,8 +483,11 @@ v2026/
     │   ├── wordcloud.html
     │   └── data/
     │       └── wordfreq.json
-    └── expense_insights/    # 账单统计（探索中）
-        └── .gitkeep
+    └── expense_insights/    # 账单统计
+        ├── collect_bills.py # 收集 Bills → 明细 JSON（唯一读取源账单的环节）
+        └── data/
+            ├── .gitkeep
+            └── bills.json   # 敏感明细，生成物，已忽略不入库
 ```
 
 仓库根目录另有 `README.md`（挂载说明）、`.gitignore`（忽略规则）与 `hooks/`（Git Hooks）。
