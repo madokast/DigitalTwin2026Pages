@@ -1,0 +1,868 @@
+#!/usr/bin/env python3
+"""一键更新账单洞察：收集明细 → 读取明细 JSON 分析 → 写统计 JSON 与静态 HTML。
+
+运行（仓库根目录）：
+    .venv\\Scripts\\python.exe v2026/12/expense_insights/build.py
+
+默认流程：
+    1. 读取笔记库 Privacy/Bills/，生成 data/bills.json（敏感明细，已 gitignore）；
+    2. 只从 data/bills.json 分析，生成公开汇总 data/stats.json；
+    3. 只从汇总结果生成 index.html（内联 SVG，无外部依赖）。
+
+可选参数：
+    --skip-collect       跳过第 1 步，只用现有 data/bills.json 重算
+    --as-of YYYY-MM-DD   指定“今天”/统计截止日（默认本机当天）
+"""
+from __future__ import annotations
+
+import argparse
+import calendar
+import html
+import json
+import math
+import os
+import sys
+from collections import defaultdict
+from datetime import date, datetime
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+
+from collect_bills import BillFormatError, collect_bills, read_env, write_json_atomic
+
+BASE_DIR = Path(__file__).resolve().parent
+DEFAULT_BILLS = BASE_DIR / "data" / "bills.json"
+DEFAULT_STATS = BASE_DIR / "data" / "stats.json"
+DEFAULT_HTML = BASE_DIR / "index.html"
+INCOME_CATEGORIES = ["工资", "其他收入"]
+SCHEMA_VERSION = 1
+
+
+# ---------------------------------------------------------------------------
+# 数值与月份工具（内部用整数分，避免浮点累加误差）
+# ---------------------------------------------------------------------------
+
+
+def _to_cents(value: Any) -> int:
+    amount = Decimal(str(value)) * 100
+    if amount != amount.to_integral_value():
+        raise ValueError(f"金额超过两位小数：{value!r}")
+    return int(amount)
+
+
+def _to_yuan(cents: int) -> float:
+    return round(cents / 100, 2)
+
+
+def _month(ym: str, delta: int) -> str:
+    year, month = map(int, ym.split("-"))
+    index = year * 12 + (month - 1) + delta
+    return f"{index // 12:04d}-{index % 12 + 1:02d}"
+
+
+def _days_in_month(ym: str) -> int:
+    year, month = map(int, ym.split("-"))
+    return calendar.monthrange(year, month)[1]
+
+
+def _fmt_money(value: float) -> str:
+    if value < 0:
+        return "−¥" + f"{abs(value):,.2f}"
+    return "¥" + f"{value:,.2f}"
+
+
+def _fmt_signed(value: float) -> str:
+    if value > 0:
+        return "+¥" + f"{value:,.2f}"
+    if value < 0:
+        return "−¥" + f"{abs(value):,.2f}"
+    return "¥0.00"
+
+
+# ---------------------------------------------------------------------------
+# 分析：只读 bills.json 的结构化明细
+# ---------------------------------------------------------------------------
+
+
+def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
+    """按 as_of 截断未来记录，生成月度账单与近三个月同期累计支出。"""
+    raw_bills = payload.get("bills")
+    if not isinstance(raw_bills, list):
+        raise ValueError("bills.json 缺少 bills 数组")
+
+    as_of_text = as_of.isoformat()
+    current_ym = as_of.strftime("%Y-%m")
+    income_set = set(INCOME_CATEGORIES)
+    pace_months = {
+        _month(current_ym, -2): "two_months_ago",
+        _month(current_ym, -1): "last_month",
+        current_ym: "current",
+    }
+
+    monthly: dict[str, dict[str, int]] = defaultdict(
+        lambda: {"income": 0, "expense": 0, "count": 0}
+    )
+    daily: dict[str, dict[int, int]] = defaultdict(lambda: defaultdict(int))
+    current_by_category: dict[str, list[int]] = defaultdict(lambda: [0, 0])
+    excluded_future = 0
+    included = 0
+
+    for bill in raw_bills:
+        if not isinstance(bill, dict) or not {"date", "category", "amount", "note"} <= set(bill):
+            raise ValueError("bills.json 中存在字段不完整的记录")
+        date_text = str(bill["date"])
+        category = str(bill["category"])
+        if date_text > as_of_text:
+            excluded_future += 1
+            continue
+        try:
+            date.fromisoformat(date_text)
+        except ValueError as exc:
+            raise ValueError(f"bills.json 中存在非法日期：{date_text!r}") from exc
+        cents = _to_cents(bill["amount"])
+        included += 1
+        ym = date_text[:7]
+        bucket = monthly[ym]
+        bucket["count"] += 1
+        if category in income_set:
+            bucket["income"] += cents
+        else:
+            bucket["expense"] -= cents  # 支出以正数表示；正数冲销会减少支出
+            if ym in pace_months:
+                daily[ym][int(date_text[8:10])] -= cents
+            if ym == current_ym:
+                current_by_category[category][0] -= cents
+                current_by_category[category][1] += 1
+
+    if included == 0 or not monthly:
+        raise ValueError("没有可用于统计的账单")
+
+    # 补齐从最早月份到当月的连续月份（无账单的月份记 0）
+    first_ym = min(monthly)
+    month_rows: list[dict[str, Any]] = []
+    cur = first_ym
+    while cur <= current_ym:
+        bucket = monthly.get(cur, {"income": 0, "expense": 0, "count": 0})
+        month_rows.append(
+            {
+                "month": cur,
+                "income": _to_yuan(bucket["income"]),
+                "expense": _to_yuan(bucket["expense"]),
+                "balance": _to_yuan(bucket["income"] - bucket["expense"]),
+                "count": bucket["count"],
+                "is_partial": cur == current_ym and as_of.day < _days_in_month(cur),
+            }
+        )
+        cur = _month(cur, 1)
+
+    current_row = next(row for row in month_rows if row["month"] == current_ym)
+
+    # 近三个月：把过去两个月也截到与本月相同的“第 N 天”，公平比较消费节奏
+    series: list[dict[str, Any]] = []
+    totals_cents: dict[str, int] = {}
+    roles = (
+        ("two_months_ago", "上上月", _month(current_ym, -2)),
+        ("last_month", "上月", _month(current_ym, -1)),
+        ("current", "本月", current_ym),
+    )
+    for role, label, ym in roles:
+        limit = min(as_of.day, _days_in_month(ym))
+        running = 0
+        cumulative: list[float] = []
+        for day in range(1, limit + 1):
+            running += daily[ym].get(day, 0)
+            cumulative.append(_to_yuan(running))
+        totals_cents[role] = running
+        series.append(
+            {
+                "role": role,
+                "label": label,
+                "month": ym,
+                "days": limit,
+                "cumulative": cumulative,
+                "total": _to_yuan(running),
+            }
+        )
+
+    cur_total = totals_cents["current"]
+    prev1_total = totals_cents["last_month"]
+    prev2_total = totals_cents["two_months_ago"]
+    diff1 = cur_total - prev1_total
+    diff2 = cur_total - prev2_total
+
+    if diff1 < 0 and diff2 < 0:
+        status, summary = "slower", "比前两个月都慢"
+    elif diff1 > 0 and diff2 > 0:
+        status, summary = "faster", "比前两个月都快"
+    elif diff1 == 0 and diff2 == 0:
+        status, summary = "similar", "与前两个月同期持平"
+    else:
+        status = "mixed"
+
+        def speed(diff: int) -> str:
+            return "慢" if diff < 0 else "快" if diff > 0 else "持平"
+
+        summary = f"较上月同期{speed(diff1)}，较上上月同期{speed(diff2)}"
+
+    def comparison(role: str, label: str, ym: str, base: int, diff: int) -> dict[str, Any]:
+        pct = round(diff / base * 100, 2) if base != 0 else None
+        return {
+            "role": role,
+            "label": label,
+            "month": ym,
+            "expense": _to_yuan(base),
+            "diff": _to_yuan(diff),
+            "pct": pct,
+        }
+
+    comparisons = [
+        comparison("last_month", "上月同期", _month(current_ym, -1), prev1_total, diff1),
+        comparison("two_months_ago", "上上月同期", _month(current_ym, -2), prev2_total, diff2),
+    ]
+
+    expense_by_category = [
+        {"category": category, "expense": _to_yuan(value[0]), "count": value[1]}
+        for category, value in sorted(
+            current_by_category.items(), key=lambda item: (-item[1][0], item[0])
+        )
+    ]
+
+    total_income = sum(row["income"] for row in month_rows)
+    total_expense = sum(row["expense"] for row in month_rows)
+
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "as_of": as_of_text,
+        "income_categories": list(INCOME_CATEGORIES),
+        "included_count": included,
+        "excluded_future_count": excluded_future,
+        "totals": {
+            "income": round(total_income, 2),
+            "expense": round(total_expense, 2),
+            "balance": round(total_income - total_expense, 2),
+            "count": included,
+        },
+        "months": month_rows,
+        "current_month": {
+            **current_row,
+            "as_of_day": as_of.day,
+            "days_in_month": _days_in_month(current_ym),
+            "expense_by_category": expense_by_category,
+        },
+        "pace": {
+            "cutoff_day": as_of.day,
+            "status": status,
+            "summary": summary,
+            "series": series,
+            "comparisons": comparisons,
+        },
+    }
+
+
+# ---------------------------------------------------------------------------
+# 展示：生成移动端优先的静态 HTML（内联 CSS + 内联 SVG，无 JS、无外部依赖）
+# ---------------------------------------------------------------------------
+
+
+PAGE_CSS = r"""
+:root {
+  color-scheme: light;
+  --bg: #f3f5f8;
+  --card: #ffffff;
+  --ink: #172033;
+  --muted: #647084;
+  --faint: #94a3b8;
+  --line: #e2e7ee;
+  --soft: #f7f9fc;
+  --current: #c2410c;
+  --last: #2563eb;
+  --prev2: #0f766e;
+  --neg: #b42318;
+  --pos: #047857;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.55;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.inner { width: 100%; max-width: 840px; margin: 0 auto; }
+.site-header { background: #fff; border-bottom: 1px solid var(--line); padding: 17px 16px 13px; }
+.header-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.kicker { margin: 0 0 3px; font-size: 10px; font-weight: 700; letter-spacing: .14em; color: var(--current); }
+h1 { margin: 0; font-size: 23px; line-height: 1.25; font-weight: 700; letter-spacing: .01em; }
+.header-sub { margin: 5px 0 0; font-size: 12px; color: var(--muted); }
+.updated { margin: 0; text-align: right; font-size: 11px; line-height: 1.55; color: var(--muted); white-space: nowrap; }
+.updated time { display: block; color: #475569; font-weight: 600; }
+main { flex: 1; width: 100%; max-width: 840px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; min-width: 0; box-shadow: 0 1px 2px rgba(15, 23, 42, .025); }
+.card-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.eyebrow { margin: 0 0 2px; font-size: 10px; font-weight: 700; letter-spacing: .12em; color: var(--current); }
+h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
+.range { margin: 0 0 1px; font-size: 11px; line-height: 1.5; color: var(--muted); text-align: right; }
+.period { color: var(--muted); font-size: 12px; font-weight: 500; white-space: nowrap; }
+
+/* 本月账单速览 */
+.hero { padding: 18px 16px; }
+.hero .eyebrow { margin-bottom: 3px; }
+.hero-label { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+.hero-amount { margin: 0; font-size: clamp(38px, 11.5vw, 48px); line-height: 1.15; font-weight: 750; letter-spacing: -.015em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.verdict { display: inline-flex; align-items: center; gap: 5px; margin: 4px 0 0; padding: 4px 10px 4px 8px; border-radius: 999px; font-size: 12px; line-height: 1.5; font-weight: 700; }
+.verdict .arrow { font-size: 14px; line-height: 1; font-weight: 700; }
+.verdict.slower { color: var(--pos); background: #e9f9f1; }
+.verdict.faster { color: #b45309; background: #fff7ed; }
+.verdict.mixed, .verdict.similar { color: #475569; background: #eef2f7; }
+.hero-substats { list-style: none; margin: 11px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 3px 16px; font-size: 12px; color: var(--muted); }
+.hero-substats strong { margin-left: 3px; color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.negative { color: var(--neg); }
+.cmp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 13px; }
+.cmp { background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 10px 11px; min-width: 0; }
+.cmp-title { margin: 0; color: var(--muted); font-size: 11px; }
+.cmp-value { margin: 2px 0 1px; font-size: 19px; line-height: 1.35; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cmp-value.down { color: var(--pos); }
+.cmp-value.up { color: #b45309; }
+.cmp-note { margin: 0; font-size: 11px; line-height: 1.5; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cmp-note span { display: block; }
+.cmp-pct { color: #475569; font-weight: 600; }
+
+/* 累计支出折线图 */
+.chart-svg { display: block; width: 100%; max-width: 600px; height: auto; margin: 0 auto; }
+.chart-svg text { font-family: inherit; }
+.chart-svg .grid { stroke: #edf0f4; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.chart-svg .grid-zero { stroke: #cbd5e1; }
+.chart-svg .axis-label { fill: #6b7280; font-size: 10px; font-variant-numeric: tabular-nums; }
+.chart-svg .tick { stroke: #cbd5e1; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.chart-svg .series { fill: none; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.chart-svg .dot { stroke: #fff; stroke-width: 1.3; vector-effect: non-scaling-stroke; }
+.legend { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 7px; }
+.legend li { display: flex; align-items: center; gap: 8px; font-size: 12px; min-width: 0; }
+.legend-key { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); white-space: nowrap; }
+.legend-month { color: var(--faint); font-variant-numeric: tabular-nums; }
+.legend strong { margin-left: auto; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.swatch { display: inline-block; width: 22px; height: 0; flex: none; border-top: 3px solid transparent; border-radius: 2px; }
+.swatch.current { border-top-color: var(--current); }
+.swatch.last { border-top: 3px dashed var(--last); }
+.swatch.prev2 { border-top: 3px dotted var(--prev2); }
+.footnote { margin: 10px 0 0; font-size: 11px; line-height: 1.65; color: var(--muted); }
+.data-details { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+.data-details summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--muted); }
+.data-details summary:hover { color: var(--ink); }
+.table-scroll { overflow-x: auto; margin-top: 6px; -webkit-overflow-scrolling: touch; }
+.daily-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.daily-table th, .daily-table td { padding: 4px 5px; text-align: right; border-bottom: 1px solid #eef1f5; white-space: nowrap; }
+.daily-table thead th { color: var(--muted); font-weight: 600; }
+.daily-table tbody th { font-weight: 500; color: var(--muted); }
+.daily-table th:first-child, .daily-table td:first-child { text-align: left; }
+
+/* 本月支出分类 */
+.category-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 11px; }
+.cat-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 4px; font-size: 13px; }
+.cat-name { font-weight: 600; }
+.cat-figure { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.cat-figure .share { display: inline-block; min-width: 3.7em; margin-left: 4px; color: var(--muted); font-weight: 400; font-size: 11px; text-align: right; }
+.bar-track { height: 6px; background: #edf1f5; border-radius: 999px; overflow: hidden; }
+.bar-fill { display: block; height: 100%; border-radius: inherit; background: var(--current); }
+
+/* 月账单列表 */
+.totals-line { margin: 0 0 11px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--soft); font-size: 11px; line-height: 1.7; color: var(--muted); font-variant-numeric: tabular-nums; }
+.totals-line strong { color: var(--ink); font-weight: 600; white-space: nowrap; }
+.totals-line .sep { margin: 0 4px; color: var(--faint); }
+.month-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.month-item { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; min-width: 0; }
+.month-item.is-current { border-color: #fdba74; background: #fffbf7; }
+.month-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 7px; }
+.month-name { font-size: 13px; font-weight: 700; white-space: nowrap; }
+.chip { display: inline-block; padding: 1px 6px; border-radius: 999px; background: #ffedd5; color: #9a3412; font-size: 10px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
+.month-count { margin-left: auto; color: var(--muted); font-size: 11px; white-space: nowrap; }
+.month-values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 7px 0 0; }
+.month-values div { min-width: 0; }
+.month-values dt { margin: 0; font-size: 10px; color: var(--muted); }
+.month-values dd { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.45; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.older-months { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+.older-months summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--muted); }
+.older-months summary:hover { color: var(--ink); }
+.older-range { font-weight: 400; color: var(--faint); font-variant-numeric: tabular-nums; }
+.older-months .month-grid { margin-top: 10px; }
+
+.site-footer { width: 100%; max-width: 840px; margin: 0 auto; padding: 2px 16px 28px; color: var(--muted); font-size: 11px; line-height: 1.75; }
+.site-footer .foot-inner { padding-top: 9px; border-top: 1px solid var(--line); }
+.site-footer p { margin: 4px 0; }
+.site-footer strong { color: var(--ink); font-weight: 600; }
+
+@media (min-width: 560px) {
+  .site-header { padding: 21px 24px 15px; }
+  h1 { font-size: 27px; }
+  main { padding: 18px 24px 28px; gap: 16px; }
+  .card { padding: 20px 22px; border-radius: 16px; }
+  h2 { font-size: 19px; }
+  .hero { padding: 22px 24px; }
+  .hero-label { margin-top: 7px; font-size: 13px; }
+  .hero-amount { font-size: 54px; }
+  .verdict { font-size: 13px; margin-top: 5px; }
+  .hero-substats { margin-top: 13px; font-size: 13px; }
+  .cmp-grid { gap: 12px; margin-top: 16px; }
+  .cmp { padding: 12px 14px; }
+  .cmp-value { font-size: 22px; }
+  .cmp-title, .cmp-note { font-size: 12px; }
+  .site-footer { padding: 4px 24px 34px; }
+}
+@media (min-width: 700px) {
+  .legend { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 16px; }
+  .month-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}
+@media (max-width: 359px) {
+  .cmp-grid { gap: 6px; }
+  .cmp { padding: 9px; }
+  .cmp-value { font-size: 17px; }
+  .month-values dd { font-size: 12px; }
+}
+"""
+
+
+def _esc(value: Any) -> str:
+    return html.escape(str(value), quote=True)
+
+
+def _nice_ticks(max_value: float) -> list[float]:
+    if max_value <= 0:
+        return [0.0, 1.0]
+    raw_step = max_value / 4
+    magnitude = 10 ** math.floor(math.log10(raw_step))
+    normalized = raw_step / magnitude
+    for candidate in (1.0, 2.0, 2.5, 5.0, 10.0):
+        if normalized <= candidate:
+            step = candidate * magnitude
+            break
+    else:
+        step = 10.0 * magnitude
+    top = math.ceil(max_value / step - 1e-9) * step
+    count = int(round(top / step))
+    return [round(i * step, 6) for i in range(count + 1)]
+
+
+def _day_ticks(cutoff: int) -> list[int]:
+    if cutoff <= 6:
+        return list(range(1, cutoff + 1))
+    target = (cutoff - 1) / 4
+    step = next((candidate for candidate in (1, 2, 5, 10, 15) if candidate >= target), 15)
+    ticks = list(range(1, cutoff + 1, step))
+    if ticks[-1] != cutoff:
+        ticks.append(cutoff)
+    return ticks
+
+
+CHART_STYLE = {
+    "current": {"color": "#c2410c", "width": 2.8, "dash": None},
+    "last_month": {"color": "#2563eb", "width": 2.0, "dash": "7 4"},
+    "two_months_ago": {"color": "#0f766e", "width": 2.0, "dash": "2.5 4"},
+}
+
+
+def _svg_chart(pace: dict[str, Any]) -> str:
+    series = {item["role"]: item for item in pace["series"]}
+    cutoff = int(pace["cutoff_day"])
+    width, height = 340, 228
+    left, right, top, bottom = 44, 10, 12, 28
+    plot_w = width - left - right
+    plot_h = height - top - bottom
+
+    max_value = max((max(item["cumulative"]) if item["cumulative"] else 0.0) for item in pace["series"])
+    ticks = _nice_ticks(max(max_value, 1.0))
+    y_max = ticks[-1] or 1.0
+
+    def x_at(day: float) -> float:
+        return left + plot_w * day / cutoff
+
+    def y_at(value: float) -> float:
+        return top + plot_h * (1 - value / y_max)
+
+    label_parts = []
+    for role, label in (("current", "本月"), ("last_month", "上月同期"), ("two_months_ago", "上上月同期")):
+        label_parts.append(f"{label} {series[role]['total']:,.2f} 元")
+    aria = f"近三个月累计支出折线图（每月 1 日至 {cutoff} 日）：" + "，".join(label_parts)
+
+    parts = [
+        f'<svg class="chart-svg" viewBox="0 0 {width} {height}" role="img" aria-label="{_esc(aria)}" xmlns="http://www.w3.org/2000/svg">',
+        f"<title>{_esc(aria)}</title>",
+    ]
+
+    for tick in ticks:
+        y = y_at(tick)
+        grid_class = "grid grid-zero" if tick == 0 else "grid"
+        parts.append(f'<line class="{grid_class}" x1="{left}" y1="{y:.1f}" x2="{width - right}" y2="{y:.1f}"/>')
+        label = "0" if tick == 0 else "¥" + (f"{tick:,.0f}" if tick >= 10 else f"{tick:,.1f}")
+        parts.append(f'<text class="axis-label" x="{left - 6}" y="{y + 3.5:.1f}" text-anchor="end">{label}</text>')
+
+    for day in _day_ticks(cutoff):
+        x = x_at(day)
+        parts.append(f'<line class="tick" x1="{x:.1f}" y1="{top + plot_h}" x2="{x:.1f}" y2="{top + plot_h + 3}"/>')
+        anchor = "end" if day == cutoff else "middle"
+        dx = -1 if day == cutoff else 0
+        parts.append(f'<text class="axis-label" x="{x + dx:.1f}" y="{height - 8}" text-anchor="{anchor}">{day}</text>')
+
+    # 本月曲线下方的淡色面积，强调本月走势
+    current = series["current"]
+    if current["cumulative"]:
+        area_points = [f"{x_at(0):.1f},{y_at(0):.1f}"]
+        area_points += [
+            f"{x_at(day):.1f},{y_at(value):.1f}"
+            for day, value in enumerate(current["cumulative"], start=1)
+        ]
+        area_points.append(f"{x_at(len(current['cumulative'])):.1f},{y_at(0):.1f}")
+        parts.append(
+            f'<polygon points="{" ".join(area_points)}" fill="#c2410c" fill-opacity="0.075" stroke="none"/>'
+        )
+
+    for role in ("two_months_ago", "last_month", "current"):
+        item = series[role]
+        style = CHART_STYLE[role]
+        points = [(x_at(0), y_at(0))]
+        points += [(x_at(day), y_at(value)) for day, value in enumerate(item["cumulative"], start=1)]
+        path = " ".join(("M" if index == 0 else "L") + f" {x:.1f} {y:.1f}" for index, (x, y) in enumerate(points))
+        dash = f' stroke-dasharray="{style["dash"]}"' if style["dash"] else ""
+        parts.append(f'<path class="series" d="{path}" stroke="{style["color"]}" stroke-width="{style["width"]}"{dash}/>')
+        end_x, end_y = points[-1]
+        radius = 3.2 if role == "current" else 2.4
+        parts.append(f'<circle class="dot" cx="{end_x:.1f}" cy="{end_y:.1f}" r="{radius}" fill="{style["color"]}"/>')
+
+    parts.append("</svg>")
+    return "\n".join(parts)
+
+
+def _legend_html(pace: dict[str, Any]) -> str:
+    classes = {"current": "current", "last_month": "last", "two_months_ago": "prev2"}
+    order = ("current", "last_month", "two_months_ago")
+    by_role = {item["role"]: item for item in pace["series"]}
+    items = []
+    for role in order:
+        item = by_role[role]
+        items.append(
+            "<li>"
+            f'<span class="legend-key"><span class="swatch {classes[role]}" aria-hidden="true"></span>'
+            f'{_esc(item["label"])} <span class="legend-month">{_esc(item["month"])}</span></span>'
+            f'<strong>{_fmt_money(item["total"])}</strong>'
+            "</li>"
+        )
+    return '<ul class="legend" aria-label="图例（截至统计日的累计支出）">\n' + "\n".join(items) + "\n</ul>"
+
+
+def _daily_table_html(pace: dict[str, Any]) -> str:
+    series = pace["series"]
+    header = "".join(
+        f'<th scope="col">{_esc(item["label"])} {_esc(item["month"])}</th>' for item in series
+    )
+    rows = []
+    for day_index in range(int(pace["cutoff_day"])):
+        cells = []
+        for item in series:
+            values = item["cumulative"]
+            if day_index < len(values):
+                cells.append(f"<td>{values[day_index]:,.2f}</td>")
+            else:
+                cells.append('<td aria-label="该月没有这一天">—</td>')
+        rows.append(f'<tr><th scope="row">{day_index + 1}</th>{"".join(cells)}</tr>')
+    return (
+        '<details class="data-details">\n'
+        "<summary>查看每日累计数据（单位：元）</summary>\n"
+        '<div class="table-scroll">\n'
+        '<table class="daily-table">\n'
+        f'<thead><tr><th scope="col">日</th>{header}</tr></thead>\n'
+        f"<tbody>\n{chr(10).join(rows)}\n</tbody>\n"
+        "</table>\n</div>\n</details>"
+    )
+
+
+def _category_rows(current: dict[str, Any]) -> str:
+    total = current["expense"]
+    items = [item for item in current["expense_by_category"] if item["expense"] > 0]
+    if not items or total <= 0:
+        return '<p class="footnote">本月暂无支出分类数据。</p>'
+    rows = []
+    for item in items:
+        share = item["expense"] / total * 100
+        width = max(0.0, min(100.0, share))
+        rows.append(
+            "<li>"
+            '<div class="cat-head">'
+            f'<span class="cat-name">{_esc(item["category"])}</span>'
+            f'<span class="cat-figure">{_fmt_money(item["expense"])}<span class="share">{share:.1f}%</span></span>'
+            "</div>"
+            f'<div class="bar-track" aria-hidden="true"><span class="bar-fill" style="width:{width:.1f}%"></span></div>'
+            "</li>"
+        )
+    return '<ul class="category-list">\n' + "\n".join(rows) + "\n</ul>"
+
+
+def _month_item(entry: dict[str, Any], current_month: str) -> str:
+    year, month = entry["month"].split("-")
+    current = entry["month"] == current_month
+    badges = ""
+    if current:
+        label = "本月至今" if entry["is_partial"] else "本月"
+        badges = f'<span class="chip">{label}</span>'
+    balance_class = ' class="negative"' if entry["balance"] < 0 else ""
+    return (
+        f'<li class="month-item{" is-current" if current else ""}">'
+        '<div class="month-meta">'
+        f'<span class="month-name">{year} 年 {int(month)} 月</span>{badges}'
+        f'<span class="month-count">{entry["count"]} 笔</span>'
+        "</div>"
+        '<dl class="month-values">'
+        f'<div><dt>收入</dt><dd>{_fmt_money(entry["income"])}</dd></div>'
+        f'<div><dt>支出</dt><dd>{_fmt_money(entry["expense"])}</dd></div>'
+        f'<div><dt>结余</dt><dd{balance_class}>{_fmt_money(entry["balance"])}</dd></div>'
+        "</dl>"
+        "</li>"
+    )
+
+
+def _display_datetime(value: str) -> str:
+    try:
+        return datetime.fromisoformat(value).strftime("%Y-%m-%d %H:%M")
+    except ValueError:
+        return value
+
+
+def render_html(stats: dict[str, Any]) -> str:
+    current = stats["current_month"]
+    pace = stats["pace"]
+    months = stats["months"]
+    totals = stats["totals"]
+    as_of = stats["as_of"]
+    generated_display = _display_datetime(stats["generated_at"])
+    current_ym = current["month"]
+    year, month = current_ym.split("-")
+    month_title = f"{year} 年 {int(month)} 月"
+    cutoff = int(pace["cutoff_day"])
+
+    arrow = {"slower": "↓", "faster": "↑", "similar": "→"}.get(pace["status"], "↔")
+
+    comparison_cards = []
+    for comp in pace["comparisons"]:
+        diff = comp["diff"]
+        direction = "down" if diff < 0 else "up" if diff > 0 else "flat"
+        if diff < 0:
+            pct_phrase = f"少 {abs(comp['pct']):.1f}%" if comp["pct"] is not None else ""
+        elif diff > 0:
+            pct_phrase = f"多 {abs(comp['pct']):.1f}%" if comp["pct"] is not None else ""
+        else:
+            pct_phrase = "持平"
+        pct_html = f'<span class="cmp-pct">{pct_phrase}</span>' if pct_phrase else ""
+        comparison_cards.append(
+            '<div class="cmp">'
+            f'<p class="cmp-title">较{_esc(comp["label"])}</p>'
+            f'<p class="cmp-value {direction}">{_fmt_signed(diff)}</p>'
+            f'<p class="cmp-note"><span>{_esc(comp["label"])} {_fmt_money(comp["expense"])}</span>{pct_html}</p>'
+            "</div>"
+        )
+
+    recent = months[-12:][::-1]
+    older = months[:-12][::-1]
+    recent_html = "\n".join(_month_item(entry, current_ym) for entry in recent)
+    older_html = ""
+    if older:
+        older_html = (
+            '<details class="older-months">'
+            f'<summary>更早的 {len(older)} 个月<span class="older-range">（{_esc(older[-1]["month"])} 至 {_esc(older[0]["month"])}）</span></summary>'
+            '<ol class="month-grid">\n'
+            + "\n".join(_month_item(entry, current_ym) for entry in older)
+            + "\n</ol></details>"
+        )
+
+    page = f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="截至 {_esc(as_of)} 的账单洞察：本月账单、近三个月累计支出对比与月度账单。">
+<title>账单洞察 · {_esc(month_title)}</title>
+<style>{PAGE_CSS}</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="inner header-row">
+    <div>
+      <p class="kicker">EXPENSE INSIGHTS</p>
+      <h1>账单洞察</h1>
+      <p class="header-sub">截至 {_esc(as_of)} · {len(months)} 个月 · {stats['included_count']:,} 笔</p>
+    </div>
+    <p class="updated">更新于<time datetime="{_esc(stats['generated_at'])}">{_esc(generated_display)}</time></p>
+  </div>
+</header>
+<main>
+  <section class="card hero" aria-labelledby="current-bill-title">
+    <p class="eyebrow">本月账单</p>
+    <h2 id="current-bill-title">{_esc(month_title)} <span class="period">· 截至 {cutoff} 日</span></h2>
+    <p class="hero-label">本月支出</p>
+    <p class="hero-amount">{_fmt_money(current['expense'])}</p>
+    <p class="verdict {_esc(pace['status'])}"><span class="arrow" aria-hidden="true">{arrow}</span>{_esc(pace['summary'])}</p>
+    <ul class="hero-substats">
+      <li>收入 <strong>{_fmt_money(current['income'])}</strong></li>
+      <li>结余 <strong{(' class="negative"' if current['balance'] < 0 else '')}>{_fmt_money(current['balance'])}</strong></li>
+      <li>本月至今 <strong>{current['count']} 笔</strong></li>
+    </ul>
+    <div class="cmp-grid">
+      {''.join(comparison_cards)}
+    </div>
+  </section>
+
+  <section class="card chart-card" aria-labelledby="chart-heading">
+    <div class="card-head">
+      <div>
+        <p class="eyebrow">消费节奏</p>
+        <h2 id="chart-heading">近三个月累计支出</h2>
+      </div>
+      <p class="range">每月 1–{cutoff} 日</p>
+    </div>
+    {_svg_chart(pace)}
+    {_legend_html(pace)}
+    <p class="footnote">三条线都取每月 1 日至 {cutoff} 日的累计支出。同样的天数内，线越低、越平，花得越慢。</p>
+    {_daily_table_html(pace)}
+  </section>
+
+  <section class="card" aria-labelledby="category-heading">
+    <div class="card-head">
+      <div>
+        <p class="eyebrow">分类</p>
+        <h2 id="category-heading">本月支出分类</h2>
+      </div>
+      <p class="range">占本月支出</p>
+    </div>
+    {_category_rows(current)}
+    <p class="footnote">本月为截至 {cutoff} 日的不完整账单；收入尚未记录的月份会显示为 ¥0.00。</p>
+  </section>
+
+  <section class="card" aria-labelledby="months-heading">
+    <div class="card-head">
+      <div>
+        <p class="eyebrow">历史记录</p>
+        <h2 id="months-heading">月账单</h2>
+      </div>
+      <p class="range">{_esc(months[0]['month'])} 至 {_esc(months[-1]['month'])}</p>
+    </div>
+    <p class="totals-line">已纳入 {len(months)} 个月合计：收入 <strong>{_fmt_money(totals['income'])}</strong><span class="sep">·</span>支出 <strong>{_fmt_money(totals['expense'])}</strong><span class="sep">·</span>结余 <strong{(' class="negative"' if totals['balance'] < 0 else '')}>{_fmt_money(totals['balance'])}</strong></p>
+    <ol class="month-grid">
+{recent_html}
+    </ol>
+    {older_html}
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="foot-inner">
+    <p><strong>口径</strong>　收入 = 工资 + 其他收入；支出 = 其余分类带符号金额之和取反（正数报销、退款会冲减支出）；结余 = 收入 − 支出。</p>
+    <p>统计截至 {_esc(as_of)}；已排除 {stats['excluded_future_count']} 条晚于该日期的未来记录；金额单位为元。“本月”是截至统计日的不完整月份。</p>
+    <p>更新于 {_esc(generated_display)} · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
+  </div>
+</footer>
+</body>
+</html>
+"""
+    return page
+
+
+# ---------------------------------------------------------------------------
+# 入口
+# ---------------------------------------------------------------------------
+
+
+def _write_text_atomic(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    try:
+        tmp.write_text(text, encoding="utf-8", newline="\n")
+        os.replace(tmp, path)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
+
+
+def _parse_as_of(value: str) -> date:
+    try:
+        return date.fromisoformat(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("日期格式应为 YYYY-MM-DD") from exc
+
+
+def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
+    ap = argparse.ArgumentParser(description="收集账单 → 分析 → 更新统计 JSON 与静态 HTML")
+    ap.add_argument("--env", default=str(BASE_DIR.parent / ".env"), help=".env 路径（提供 OBSIDIAN_VAULT_PATH）")
+    ap.add_argument("--bills", default=str(DEFAULT_BILLS), help="明细 JSON 路径（默认 data/bills.json）")
+    ap.add_argument("--stats", default=str(DEFAULT_STATS), help="统计 JSON 路径（默认 data/stats.json）")
+    ap.add_argument("--html", default=str(DEFAULT_HTML), help="输出 HTML 路径（默认 index.html）")
+    ap.add_argument("--as-of", type=_parse_as_of, default=date.today(), help="统计截止日 YYYY-MM-DD（默认今天）")
+    ap.add_argument("--skip-collect", action="store_true", help="跳过收集，仅用现有明细 JSON 重算")
+    args = ap.parse_args()
+
+    bills_path = Path(args.bills)
+    stats_path = Path(args.stats)
+    html_path = Path(args.html)
+
+    if not args.skip_collect:
+        env = read_env(Path(args.env))
+        vault_raw = env.get("OBSIDIAN_VAULT_PATH", "")
+        if not vault_raw:
+            print("错误：.env 里没有 OBSIDIAN_VAULT_PATH", file=sys.stderr)
+            return 2
+        bills_root = Path(vault_raw).expanduser() / "Privacy" / "Bills"
+        if not bills_root.is_dir():
+            print("错误：笔记库下找不到 Privacy/Bills/", file=sys.stderr)
+            return 2
+        try:
+            payload = collect_bills(bills_root)
+            write_json_atomic(bills_path, payload)
+        except (BillFormatError, OSError) as exc:
+            print(f"错误：收集账单失败：{exc}", file=sys.stderr)
+            return 1
+        print(f"1/3 已收集明细：{payload['count']} 条 → {bills_path}")
+    elif not bills_path.is_file():
+        print(f"错误：找不到明细 JSON：{bills_path}（请先不带 --skip-collect 运行一次）", file=sys.stderr)
+        return 2
+
+    try:
+        detail = json.loads(bills_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"错误：读取明细 JSON 失败：{exc}", file=sys.stderr)
+        return 1
+
+    try:
+        stats = analyze_bills(detail, args.as_of)
+    except ValueError as exc:
+        print(f"错误：分析失败：{exc}", file=sys.stderr)
+        return 1
+    try:
+        write_json_atomic(stats_path, stats)
+        html_text = render_html(stats)
+        _write_text_atomic(html_path, html_text)
+    except OSError as exc:
+        print(f"错误：写出结果失败：{exc}", file=sys.stderr)
+        return 1
+
+    cur = stats["current_month"]
+    comps = []
+    for item in stats["pace"]["comparisons"]:
+        suffix = f"（{item['pct']:+.2f}%）" if item["pct"] is not None else ""
+        comps.append(f"较{item['label']}{_fmt_signed(item['diff'])}{suffix}")
+    print(f"2/3 已分析：截至 {stats['as_of']}，纳入 {stats['included_count']} 条，排除未来 {stats['excluded_future_count']} 条")
+    print(f"    本月支出 {_fmt_money(cur['expense'])}，{stats['pace']['summary']}（{'；'.join(comps)}）")
+    print(f"3/3 已更新：{stats_path}、{html_path}（{len(html_text.encode('utf-8'))} 字节）")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -4,7 +4,7 @@
 
 ## 说明
 
-本仓库尚未定型，属于探索性开发阶段，因此当前约定：**以本目录（`v2026/12/`）作为项目的有效根目录**。本目录只保留 `README.md` 与环境配置（`.env`、`.env.example`）；具体项目分别放入独立子目录：`wordcloud/` 为词云，`expense_insights/` 为账单统计（明细收集已落地，统计分析与页面待做）。仓库根目录只保留项目说明、忽略规则与仓库级 Git Hooks（`hooks/`）这类仓库级文件。
+本仓库尚未定型，属于探索性开发阶段，因此当前约定：**以本目录（`v2026/12/`）作为项目的有效根目录**。本目录只保留 `README.md` 与环境配置（`.env`、`.env.example`）；具体项目分别放入独立子目录：`wordcloud/` 为词云，`expense_insights/` 为账单统计（明细收集、统计与静态页面已落地）。仓库根目录只保留项目说明、忽略规则与仓库级 Git Hooks（`hooks/`）这类仓库级文件。
 
 `v2026/12/` 里的 `2026/12` 只是时间标记（年 / 月），不代表业务含义。进入新的月份时，照同样规则新建 `v2026/<月>/` 并把内容迁过去，仓库根的仓库级文件不动。
 
@@ -159,7 +159,7 @@
 
 ## 支出洞察（expense_insights）：账单数据探索
 
-数据源固定为笔记库内的 `Privacy/Bills/`，不新增环境变量；笔记库根路径仍由 `.env` 的 `OBSIDIAN_VAULT_PATH` 定位。以下先记录账单库的探索结论，再说明已落地的明细收集脚本；统计分析与页面尚未开始。
+数据源固定为笔记库内的 `Privacy/Bills/`，不新增环境变量；笔记库根路径仍由 `.env` 的 `OBSIDIAN_VAULT_PATH` 定位。以下先记录账单库的探索结论，再说明已落地的明细收集与一键统计页面。
 
 - 目录：`年/月/日/bill-YYYYMMDD-<auto|diary>-<分类>-<序号>.md`，覆盖 2023-01-01 至 2027-07-05，共 55 个月、6421 条账单；根目录另有 6 个说明/视图 md，不参与统计。原 `bill_batch.py` 导入脚本已由用户删除，当前 Bills 下只有 md 文件。
 - 字段：每条账单都有统一的 5 个 frontmatter 字段 `date`、`category`、`amount`、`note`、`tags`（恒为 `bill`），无其他键；正文是来源说明，不参与统计。`note` 有 2923 条为空。文件均为 UTF-8（无 BOM）、CRLF；日期与所在目录一致，文件名与字段一致，实际出现的 12 个分类与 `categories.md` 一一对应。
@@ -189,6 +189,37 @@ JSON 顶层字段：`schema_version`、`generated_at`、`count`、`date_min`、`
 脚本逐条校验文件位置与文件名、frontmatter 的 5 个字段、日期合法性及其与目录/文件名的一致性、分类与文件名的一致性、金额为合法数字、`tags` 含 `bill`。任何一条失败就整体中止，不写半成品；全部通过后原子替换输出文件。
 
 `data/bills.json` 含逐笔金额与备注，属于敏感明细，`.gitignore` 已忽略 `bills.json` 与临时文件 `bills.json.tmp`，不得提交；以后由它汇总出的纯统计 JSON 才可单独入库公开。
+
+### 统计与静态页面（已实现）
+
+一键入口是 `expense_insights/build.py`（仅标准库）：
+
+```
+.venv\Scripts\python.exe v2026/12/expense_insights/build.py
+```
+
+流程：调用收集逻辑重写 `data/bills.json` → **只读该明细 JSON** 分析 → 写公开统计 `data/stats.json` → 生成 `expense_insights/index.html`（内联 CSS 与内联 SVG，无 JS、无外部依赖，可直接静态托管到 GitHub Pages）。`--skip-collect` 可跳过重新读源；`--as-of YYYY-MM-DD` 可指定统计截止日（默认当天）。
+
+口径：
+
+- 只纳入 `date <= 统计日` 的记录；截至 2026-12-19 纳入 6401 条、排除 20 条未来记录（其中 18 条在 2027 年）。`2026-12` 标为部分月（截至 19 日）。
+- 收入 = `工资` + `其他收入`；支出 = 其余分类带符号金额求和后取反（正数报销、退款冲减支出）；结余 = 收入 − 支出。金额单位为元。
+- 月账单覆盖 2023-01 至 2026-12 共 48 个连续月，逐月给出 `income`、`expense`、`balance`、`count`、`is_partial`；`totals` 为全部纳入月份的合计。
+
+`data/stats.json` 结构：
+
+- 顶层：`schema_version`、`generated_at`、`as_of`、`income_categories`、`included_count`、`excluded_future_count`、`totals`（含 `count`）、`months`、`current_month`、`pace`。
+- `current_month`：当月行加 `as_of_day`、`days_in_month`，以及按净支出降序的 `expense_by_category`（`category` / `expense` / `count`）。
+- `pace`：`cutoff_day`（19）、`status`（`slower` / `faster` / `similar` / `mixed`）、`summary`、`series`、`comparisons`。`series` 按“上上月 → 上月 → 本月”给出 `role`、`label`、`month`、`days`、`cumulative`（每月 1 日至当日的逐日累计支出）与 `total`；前两个月也截到与本月同一个日序号，保证同期可比。`comparisons` 给出 `expense`、`diff`（本月 − 对比月；负数表示本月更少、更慢）与 `pct`。
+
+首版结果（统计日 2026-12-19）：本月支出 4784.20，上上月同期 7673.73，上月同期 5838.26；判断为 **比前两个月都慢**（较上月同期 −1054.06 / −18.05%，较上上月同期 −2889.53 / −37.65%）。页面由以下几块组成（移动端单列，≥700px 时月账单两列）：
+
+- 本月账单速览：支出、快/慢标签、收入 / 结余 / 笔数、两个同期对比；
+- 近三个月累计支出折线图：内联 SVG，三条线用颜色 + 线型区分，可展开每日累计数据表；
+- 本月支出分类：占比横条；
+- 月账单：近 12 个月卡片（当前月标“本月至今”），更早 36 个月折叠；含纳入月份合计与口径脚注。
+
+页面只含汇总，不含逐笔明细或备注；`data/stats.json` 与 `index.html` 入库公开，`data/bills.json` 仍被 gitignore 忽略。已用无头 Edge 截图核对 390px 移动端（并检查 320px 无页面级横向溢出）与 1366px 桌面端。
 
 ## 提交约定（必须遵守）
 
@@ -476,6 +507,13 @@ git config --get core.hooksPath
 - 处理：逐字段审视明细 JSON，删除每条账单的 `origin`（auto / diary）与 `file`（源文件相对路径），并删除顶层 `origins`（来源计数）和固定 `source`；保留 `date`、`category`、`amount`、`note`，以及顶层的 `schema_version`、`generated_at`、`count`、`date_min`、`date_max`、`categories`。同步修改 `collect_bills.py`（文件名正则同步调整）与 README 说明，重新生成 `data/bills.json`。
 - 验证：重新生成后 6421 条，每条仅 `date/category/amount/note` 四个字段；顶层不再含 `origin(s)`、`file`、`source`，金额合计仍为 86642.79，逐条与源数据一致；敏感 JSON 仍被 gitignore 忽略，未进版本库。
 
+### 2026-12-19 · 第 37 轮
+
+- 要求：尝试账单统计并输出静态 HTML（类似词云，可在 GitHub Pages 查看）；运行一个 py 完成收集、分析、更新 HTML 一条龙；必须有月账单，以及本月和过去 2 个月的支出累计折线图，用来判断本月消费比前两个月快还是慢；HTML 移动端优先。
+- 处理：新增 `expense_insights/build.py` 一键入口：重新收集明细 → 只读 `data/bills.json` 分析 → 写 `data/stats.json` → 生成 `expense_insights/index.html`（内联 CSS/SVG，无 JS、无外链）。口径：只计 `date <= 统计日`（默认当天），收入 = `工资` + `其他收入`，支出 = 其余分类带符号净额取反，结余 = 收入 − 支出；累计折线把前两个月截到与本月同一日序号（1–19 日）。页面含本月账单速览与同期对比、三月累计支出折线图（可展开每日累计表）、本月支出分类横条、48 个月账单卡片（近 12 个月直接展示、更早 36 个月折叠）。
+- 验证：执行 `build.py --as-of 2026-12-19` 成功——纳入 6401 条、排除未来 20 条；本月支出 4784.20，较上月同期 −1054.06 / −18.05%、较上上月同期 −2889.53 / −37.65%，判定 `slower`（比前两个月都慢）；`stats.json` 的 48 个月与 3 条累计序列均与独立复算一致。用无头 Edge 与 iframe 模拟检查：390px 移动端首屏截图正常，320px 无页面级横向溢出，820px 平板与 1366px 桌面布局正常；HTML 无 `<script>`、无逐笔明细或备注。
+- 结果：`data/stats.json` 与 `index.html` 生成并入库公开；`data/bills.json` 继续被 gitignore 忽略；`collect_bills.py` 未改动。
+
 ## 目录结构
 
 ```
@@ -493,9 +531,12 @@ v2026/
     │       └── wordfreq.json
     └── expense_insights/    # 账单统计
         ├── collect_bills.py # 收集 Bills → 明细 JSON（唯一读取源账单的环节）
+        ├── build.py         # 一键：收集 → 分析 → stats.json + index.html
+        ├── index.html       # 静态账单洞察页（移动端优先，内联 SVG，入库公开）
         └── data/
             ├── .gitkeep
-            └── bills.json   # 敏感明细，生成物，已忽略不入库
+            ├── bills.json   # 敏感明细，生成物，已忽略不入库
+            └── stats.json   # 公开汇总，生成物，入库
 ```
 
 仓库根目录另有 `README.md`（挂载说明）、`.gitignore`（忽略规则）与 `hooks/`（Git Hooks）。

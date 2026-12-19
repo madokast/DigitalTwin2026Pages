@@ -1,0 +1,559 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-19T12:48:42+08:00",
+  "as_of": "2026-12-19",
+  "income_categories": [
+    "工资",
+    "其他收入"
+  ],
+  "included_count": 6401,
+  "excluded_future_count": 20,
+  "totals": {
+    "income": 833469.18,
+    "expense": 736991.89,
+    "balance": 96477.29,
+    "count": 6401
+  },
+  "months": [
+    {
+      "month": "2023-01",
+      "income": 20826.5,
+      "expense": 9491.39,
+      "balance": 11335.11,
+      "count": 6,
+      "is_partial": false
+    },
+    {
+      "month": "2023-02",
+      "income": 18726.65,
+      "expense": 12622.0,
+      "balance": 6104.65,
+      "count": 13,
+      "is_partial": false
+    },
+    {
+      "month": "2023-03",
+      "income": 18001.63,
+      "expense": 33192.07,
+      "balance": -15190.44,
+      "count": 57,
+      "is_partial": false
+    },
+    {
+      "month": "2023-04",
+      "income": 19150.73,
+      "expense": 17180.9,
+      "balance": 1969.83,
+      "count": 45,
+      "is_partial": false
+    },
+    {
+      "month": "2023-05",
+      "income": 18471.63,
+      "expense": 19283.87,
+      "balance": -812.24,
+      "count": 55,
+      "is_partial": false
+    },
+    {
+      "month": "2023-06",
+      "income": 18190.74,
+      "expense": 18003.73,
+      "balance": 187.01,
+      "count": 44,
+      "is_partial": false
+    },
+    {
+      "month": "2023-07",
+      "income": 19069.28,
+      "expense": 20264.77,
+      "balance": -1195.49,
+      "count": 163,
+      "is_partial": false
+    },
+    {
+      "month": "2023-08",
+      "income": 16609.34,
+      "expense": 15993.0,
+      "balance": 616.34,
+      "count": 142,
+      "is_partial": false
+    },
+    {
+      "month": "2023-09",
+      "income": 16444.56,
+      "expense": 16448.65,
+      "balance": -4.09,
+      "count": 91,
+      "is_partial": false
+    },
+    {
+      "month": "2023-10",
+      "income": 16911.41,
+      "expense": 15319.94,
+      "balance": 1591.47,
+      "count": 106,
+      "is_partial": false
+    },
+    {
+      "month": "2023-11",
+      "income": 15369.42,
+      "expense": 14445.09,
+      "balance": 924.33,
+      "count": 111,
+      "is_partial": false
+    },
+    {
+      "month": "2023-12",
+      "income": 15080.61,
+      "expense": 14918.43,
+      "balance": 162.18,
+      "count": 84,
+      "is_partial": false
+    },
+    {
+      "month": "2024-01",
+      "income": 18232.9,
+      "expense": 15162.85,
+      "balance": 3070.05,
+      "count": 103,
+      "is_partial": false
+    },
+    {
+      "month": "2024-02",
+      "income": 19216.96,
+      "expense": 17260.21,
+      "balance": 1956.75,
+      "count": 98,
+      "is_partial": false
+    },
+    {
+      "month": "2024-03",
+      "income": 19849.45,
+      "expense": 19690.18,
+      "balance": 159.27,
+      "count": 139,
+      "is_partial": false
+    },
+    {
+      "month": "2024-04",
+      "income": 17774.36,
+      "expense": 17684.06,
+      "balance": 90.3,
+      "count": 206,
+      "is_partial": false
+    },
+    {
+      "month": "2024-05",
+      "income": 17643.87,
+      "expense": 17339.74,
+      "balance": 304.13,
+      "count": 234,
+      "is_partial": false
+    },
+    {
+      "month": "2024-06",
+      "income": 17644.95,
+      "expense": 17624.29,
+      "balance": 20.66,
+      "count": 270,
+      "is_partial": false
+    },
+    {
+      "month": "2024-07",
+      "income": 17017.37,
+      "expense": 17175.26,
+      "balance": -157.89,
+      "count": 298,
+      "is_partial": false
+    },
+    {
+      "month": "2024-08",
+      "income": 16770.62,
+      "expense": 27986.09,
+      "balance": -11215.47,
+      "count": 145,
+      "is_partial": false
+    },
+    {
+      "month": "2024-09",
+      "income": 16770.61,
+      "expense": 17420.73,
+      "balance": -650.12,
+      "count": 150,
+      "is_partial": false
+    },
+    {
+      "month": "2024-10",
+      "income": 18560.62,
+      "expense": 18081.33,
+      "balance": 479.29,
+      "count": 163,
+      "is_partial": false
+    },
+    {
+      "month": "2024-11",
+      "income": 17942.12,
+      "expense": 16352.59,
+      "balance": 1589.53,
+      "count": 176,
+      "is_partial": false
+    },
+    {
+      "month": "2024-12",
+      "income": 16502.11,
+      "expense": 15810.32,
+      "balance": 691.79,
+      "count": 144,
+      "is_partial": false
+    },
+    {
+      "month": "2025-01",
+      "income": 18020.38,
+      "expense": 17784.82,
+      "balance": 235.56,
+      "count": 138,
+      "is_partial": false
+    },
+    {
+      "month": "2025-02",
+      "income": 17741.63,
+      "expense": 14062.62,
+      "balance": 3679.01,
+      "count": 98,
+      "is_partial": false
+    },
+    {
+      "month": "2025-03",
+      "income": 17108.62,
+      "expense": 13059.04,
+      "balance": 4049.58,
+      "count": 98,
+      "is_partial": false
+    },
+    {
+      "month": "2025-04",
+      "income": 17101.63,
+      "expense": 12336.47,
+      "balance": 4765.16,
+      "count": 88,
+      "is_partial": false
+    },
+    {
+      "month": "2025-05",
+      "income": 18741.58,
+      "expense": 13042.6,
+      "balance": 5698.98,
+      "count": 152,
+      "is_partial": false
+    },
+    {
+      "month": "2025-06",
+      "income": 17448.37,
+      "expense": 12836.79,
+      "balance": 4611.58,
+      "count": 120,
+      "is_partial": false
+    },
+    {
+      "month": "2025-07",
+      "income": 16818.36,
+      "expense": 11029.39,
+      "balance": 5788.97,
+      "count": 134,
+      "is_partial": false
+    },
+    {
+      "month": "2025-08",
+      "income": 16457.82,
+      "expense": 14934.89,
+      "balance": 1522.93,
+      "count": 150,
+      "is_partial": false
+    },
+    {
+      "month": "2025-09",
+      "income": 16757.83,
+      "expense": 11274.25,
+      "balance": 5483.58,
+      "count": 114,
+      "is_partial": false
+    },
+    {
+      "month": "2025-10",
+      "income": 16557.82,
+      "expense": 12882.61,
+      "balance": 3675.21,
+      "count": 112,
+      "is_partial": false
+    },
+    {
+      "month": "2025-11",
+      "income": 16787.82,
+      "expense": 10322.47,
+      "balance": 6465.35,
+      "count": 119,
+      "is_partial": false
+    },
+    {
+      "month": "2025-12",
+      "income": 19787.83,
+      "expense": 13563.89,
+      "balance": 6223.94,
+      "count": 132,
+      "is_partial": false
+    },
+    {
+      "month": "2026-01",
+      "income": 18006.38,
+      "expense": 12638.64,
+      "balance": 5367.74,
+      "count": 171,
+      "is_partial": false
+    },
+    {
+      "month": "2026-02",
+      "income": 18976.37,
+      "expense": 11598.68,
+      "balance": 7377.69,
+      "count": 113,
+      "is_partial": false
+    },
+    {
+      "month": "2026-03",
+      "income": 17033.38,
+      "expense": 13940.45,
+      "balance": 3092.93,
+      "count": 157,
+      "is_partial": false
+    },
+    {
+      "month": "2026-04",
+      "income": 17036.37,
+      "expense": 12752.25,
+      "balance": 4284.12,
+      "count": 143,
+      "is_partial": false
+    },
+    {
+      "month": "2026-05",
+      "income": 17496.61,
+      "expense": 14310.1,
+      "balance": 3186.51,
+      "count": 157,
+      "is_partial": false
+    },
+    {
+      "month": "2026-06",
+      "income": 16487.83,
+      "expense": 14747.36,
+      "balance": 1740.47,
+      "count": 171,
+      "is_partial": false
+    },
+    {
+      "month": "2026-07",
+      "income": 17657.82,
+      "expense": 13098.23,
+      "balance": 4559.59,
+      "count": 168,
+      "is_partial": false
+    },
+    {
+      "month": "2026-08",
+      "income": 16757.82,
+      "expense": 16212.27,
+      "balance": 545.55,
+      "count": 172,
+      "is_partial": false
+    },
+    {
+      "month": "2026-09",
+      "income": 18102.83,
+      "expense": 13834.19,
+      "balance": 4268.64,
+      "count": 188,
+      "is_partial": false
+    },
+    {
+      "month": "2026-10",
+      "income": 21702.82,
+      "expense": 13891.84,
+      "balance": 7810.98,
+      "count": 203,
+      "is_partial": false
+    },
+    {
+      "month": "2026-11",
+      "income": 18102.82,
+      "expense": 13302.35,
+      "balance": 4800.47,
+      "count": 177,
+      "is_partial": false
+    },
+    {
+      "month": "2026-12",
+      "income": 0.0,
+      "expense": 4784.2,
+      "balance": -4784.2,
+      "count": 83,
+      "is_partial": true
+    }
+  ],
+  "current_month": {
+    "month": "2026-12",
+    "income": 0.0,
+    "expense": 4784.2,
+    "balance": -4784.2,
+    "count": 83,
+    "is_partial": true,
+    "as_of_day": 19,
+    "days_in_month": 31,
+    "expense_by_category": [
+      {
+        "category": "小月",
+        "expense": 3039.38,
+        "count": 14
+      },
+      {
+        "category": "三餐",
+        "expense": 1180.16,
+        "count": 56
+      },
+      {
+        "category": "购物",
+        "expense": 393.9,
+        "count": 5
+      },
+      {
+        "category": "娱乐",
+        "expense": 78.0,
+        "count": 3
+      },
+      {
+        "category": "学费",
+        "expense": 67.07,
+        "count": 1
+      },
+      {
+        "category": "医疗",
+        "expense": 18.9,
+        "count": 1
+      },
+      {
+        "category": "交通",
+        "expense": 6.79,
+        "count": 3
+      }
+    ]
+  },
+  "pace": {
+    "cutoff_day": 19,
+    "status": "slower",
+    "summary": "比前两个月都慢",
+    "series": [
+      {
+        "role": "two_months_ago",
+        "label": "上上月",
+        "month": "2026-10",
+        "days": 19,
+        "cumulative": [
+          1530.65,
+          3114.7,
+          3376.7,
+          3376.7,
+          4616.7,
+          4730.59,
+          5171.57,
+          5265.32,
+          5398.97,
+          6055.87,
+          6181.07,
+          6279.6,
+          6389.36,
+          6440.06,
+          6565.19,
+          6651.18,
+          6713.74,
+          7597.73,
+          7673.73
+        ],
+        "total": 7673.73
+      },
+      {
+        "role": "last_month",
+        "label": "上月",
+        "month": "2026-11",
+        "days": 19,
+        "cumulative": [
+          865.77,
+          1002.67,
+          1255.17,
+          1481.94,
+          2335.04,
+          2506.28,
+          3635.08,
+          3807.79,
+          4147.07,
+          4345.81,
+          4361.31,
+          4466.01,
+          4581.51,
+          4927.16,
+          5029.5,
+          5349.0,
+          5409.9,
+          5792.33,
+          5838.26
+        ],
+        "total": 5838.26
+      },
+      {
+        "role": "current",
+        "label": "本月",
+        "month": "2026-12",
+        "days": 19,
+        "cumulative": [
+          144.82,
+          184.77,
+          287.35,
+          405.32,
+          1727.49,
+          1973.79,
+          2903.63,
+          3012.27,
+          3187.67,
+          3393.77,
+          3414.3,
+          3465.09,
+          3697.5,
+          4552.2,
+          4579.7,
+          4584.2,
+          4584.2,
+          4784.2,
+          4784.2
+        ],
+        "total": 4784.2
+      }
+    ],
+    "comparisons": [
+      {
+        "role": "last_month",
+        "label": "上月同期",
+        "month": "2026-11",
+        "expense": 5838.26,
+        "diff": -1054.06,
+        "pct": -18.05
+      },
+      {
+        "role": "two_months_ago",
+        "label": "上上月同期",
+        "month": "2026-10",
+        "expense": 7673.73,
+        "diff": -2889.53,
+        "pct": -37.65
+      }
+    ]
+  }
+}
