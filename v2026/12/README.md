@@ -217,7 +217,7 @@ JSON 顶层字段：`schema_version`、`generated_at`、`count`、`date_min`、`
 
 - 12 月账单速览：支出、快/慢标签、收入 / 结余 / 笔数、与 11 月、10 月的同期对比；
 - 近三个月累计支出折线图：内联 SVG，三条线用颜色 + 线型区分；11 月、10 月画到各自月末，12 月画到统计日 19 日，并用竖虚线标出同期对比位置；可展开每日累计数据表（含前两个完整月与 12 月截至日）；
-- 近三个月支出分类：12 月、11 月、10 月三根**实心**横条（橙、蓝、青绿，颜色与累计折线图一致，不用虚线），条长 = 该分类占当月总支出的比例；大排序按 12 月支出从高到低，组内小排序为 12 月 → 11 月 → 10 月（12 月为 0 的分类排最后）；
+- 近三个月支出分类：12 月、11 月、10 月三根**实心**横条（橙、蓝、青绿，颜色与累计折线图一致，不用虚线），条长 = 该分类占当月总支出的比例；条尾不显示百分比数字，只用长度表达比例；大排序按 12 月支出从高到低，组内小排序为 12 月 → 11 月 → 10 月（12 月为 0 的分类排最后）；
 - 月账单：近 12 个月卡片（12 月标“12 月至今”），更早 36 个月折叠；含纳入月份合计与口径脚注。
 
 页面所有相对月份文案（本月、上月、上上月）都按实际数据渲染为具体月份名（当前为 12 月、11 月、10 月）；`stats.json` 的 `label` 与 `summary` 也返回具体月份名。页面只含汇总，不含逐笔明细或备注；`data/stats.json` 与 `index.html` 入库公开，`data/bills.json` 仍被 gitignore 忽略。已用无头 Edge 截图核对 390px 移动端（并检查 320px 无页面级横向溢出）与 1366px 桌面端。
@@ -536,6 +536,13 @@ git config --get core.hooksPath
 - 处理：`build.py` 新增 `_month_label()` 把 `YYYY-MM` 转成 `M 月`；`pace.series[].label`、`pace.comparisons[].label`、`pace.summary`、`category_comparison.months[].label` 全部改为具体月份名。HTML 中的标题/副标题、快慢标签、对比卡、折线图图例与 aria、每日数据表表头、分类图例与行标签、月账单“12 月至今”标签、脚注、meta description 与 CLI 输出全部同步；`stats.json` 与渲染后 HTML 中已无“本月 / 上月 / 上上月”文案。顺带把 359px 以下的月账单金额列缩小到 11.5px / 间距 2px，修掉 320px 下 4px 的轻微溢出。
 - 验证：重跑 `build.py --as-of 2026-12-19` 成功；`summary` 现为“比 11 月、10 月同期都慢”，系列 label 为 `10 月 / 11 月 / 12 月`，分类月份按 `12 月 → 11 月 → 10 月`。390px 顶部与分类截图、1366px 桌面端截图检查正常；320px 复测 `htmlScroll == clientWidth == 305`、无页面级溢出元素；数值与占比未变。HTML 仍无脚本、外链或逐笔明细。
 - 结果：公开 `data/stats.json` 与 `index.html` 已重新生成；敏感 `data/bills.json` 仍被 gitignore 忽略。
+
+### 2026-12-19 · 第 41 轮
+
+- 要求：近三个月支出分类中每条末尾的百分比数字意义不大，删除比例数字。
+- 处理：`_category_comparison_html` 去掉每行 `<span class="cat-share">…%</span>` 的输出；分类行 CSS 网格由 4 列改为 3 列（月份标签 / 实心条 / 金额），并删除 `.cat-share` 规则。条长仍按 `share_pct` 渲染；`data/stats.json` 继续保留 `share_pct` 供计算与后续分析。
+- 验证：重跑 `build.py --as-of 2026-12-19` 成功；分类区 27 个 `.cat-fill` 的宽度仍按比例，HTML 中已无 `cat-share`；金额、颜色、排序均未变；390px 分类截图正常，320px 复测 `htmlScroll == clientWidth == 305`、无页面级溢出。
+- 结果：`index.html` 已更新；`data/stats.json` 仅 `generated_at` 随重建变化，分类与占比数据未改；敏感 `data/bills.json` 仍被 gitignore 忽略。
 
 ## 目录结构
 

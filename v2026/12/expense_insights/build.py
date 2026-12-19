@@ -445,7 +445,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .cat-group + .cat-group { border-top: 1px solid #eef1f5; padding-top: 12px; }
 .cat-name { display: block; margin: 0 0 5px; font-size: 13px; font-weight: 700; line-height: 1.4; }
 .cat-rows { display: flex; flex-direction: column; gap: 5px; }
-.cat-row { display: grid; grid-template-columns: 3.1em minmax(0, 1fr) auto 3.7em; align-items: center; column-gap: 6px; min-width: 0; }
+.cat-row { display: grid; grid-template-columns: 3.1em minmax(0, 1fr) auto; align-items: center; column-gap: 6px; min-width: 0; }
 .cat-month { font-size: 11px; line-height: 1.3; font-weight: 600; white-space: nowrap; }
 .cat-row.current .cat-month { color: var(--current); }
 .cat-row.last .cat-month { color: var(--last); }
@@ -456,7 +456,6 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .cat-fill.last { background: var(--last); }
 .cat-fill.prev2 { background: var(--prev2); }
 .cat-amount { font-size: 12px; font-weight: 600; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.cat-share { font-size: 10.5px; color: var(--muted); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* 月账单列表 */
 .totals-line { margin: 0 0 11px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--soft); font-size: 11px; line-height: 1.7; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -723,7 +722,6 @@ def _category_comparison_html(comparison: dict[str, Any]) -> str:
                 f'<span class="cat-month">{_esc(month["label"])}</span>'
                 f'<span class="cat-track" aria-hidden="true"><span class="cat-fill {classes[role]}" style="width:{width:.2f}%"></span></span>'
                 f'<span class="cat-amount">{_fmt_money(item["expense"][role])}</span>'
-                f'<span class="cat-share">{share:.1f}%</span>'
                 "</div>"
             )
         groups.append(
