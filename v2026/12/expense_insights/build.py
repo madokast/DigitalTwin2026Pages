@@ -523,13 +523,16 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .category-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .cat-group { min-width: 0; }
 .cat-group + .cat-group { border-top: 1px solid #eef1f5; padding-top: 12px; }
-.cat-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 3px; padding: 5px 0; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.cat-toggle:hover .cat-name { color: var(--current); }
-.cat-toggle:focus-visible { outline: 2px solid var(--last); outline-offset: 2px; border-radius: 5px; }
+.cat-disclosure > summary { display: block; list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cat-disclosure > summary::-webkit-details-marker { display: none; }
+.cat-disclosure > summary::marker { content: ""; }
+.cat-disclosure > summary:hover .cat-name { color: var(--current); }
+.cat-disclosure > summary:focus-visible { outline: 2px solid var(--last); outline-offset: 2px; border-radius: 5px; }
+.cat-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 3px; padding: 5px 0; color: var(--ink); text-align: left; }
 .cat-name { display: block; margin: 0; font-size: 13px; font-weight: 700; line-height: 1.4; }
 .cat-chevron { flex: none; width: 18px; text-align: center; font-size: 14px; line-height: 1; color: var(--muted); }
 .cat-chevron::before { content: "▾"; display: inline-block; transition: transform .2s ease, color .2s ease; }
-.cat-group.is-open .cat-chevron::before { transform: rotate(180deg); color: var(--current); }
+.cat-disclosure[open] .cat-chevron::before { transform: rotate(180deg); color: var(--current); }
 .cat-rows { display: flex; flex-direction: column; gap: 5px; }
 .cat-row { display: grid; grid-template-columns: 3.1em minmax(0, 1fr) auto; align-items: center; column-gap: 6px; min-width: 0; }
 .cat-month { font-size: 11px; line-height: 1.3; font-weight: 600; white-space: nowrap; }
@@ -545,8 +548,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .cat-solid { border-radius: 999px; background: currentColor; }
 .cat-amount { font-size: 12px; font-weight: 600; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .cat-detail { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
-.cat-detail[hidden] { display: none; }
-.cat-detail:not([hidden]) { animation: cat-detail-down .24s ease-out; }
+.cat-disclosure[open] .cat-detail { animation: cat-detail-down .24s ease-out; }
 .cat-detail-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .cat-detail-title { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 @keyframes cat-detail-down {
@@ -610,26 +612,9 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
   .month-values dd { font-size: 11.5px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cat-detail:not([hidden]) { animation: none; }
+  .cat-disclosure[open] .cat-detail { animation: none; }
   .cat-chevron::before { transition: none; }
 }
-"""
-
-CATEGORY_TOGGLE_JS = r"""
-(function () {
-  var buttons = document.querySelectorAll(".cat-toggle");
-  Array.prototype.forEach.call(buttons, function (button) {
-    button.addEventListener("click", function () {
-      var panel = document.getElementById(button.getAttribute("aria-controls"));
-      if (!panel) return;
-      var willOpen = button.getAttribute("aria-expanded") !== "true";
-      button.setAttribute("aria-expanded", willOpen ? "true" : "false");
-      var group = button.closest(".cat-group");
-      if (group) group.classList.toggle("is-open", willOpen);
-      panel.hidden = !willOpen;
-    });
-  });
-})();
 """
 
 
@@ -909,14 +894,14 @@ def _category_comparison_html(comparison: dict[str, Any]) -> str:
             dash_width = max(0.0, min(100.0, float(item["long_dash_pct"][role])))
             solid_width = max(0.0, min(100.0, float(item["short_solid_pct"][role])))
             rows.append(
-                f'<div class="cat-row {classes[role]}">'
+                f'<span class="cat-row {classes[role]}">'
                 f'<span class="cat-month">{_esc(month["label"])}</span>'
                 f'<span class="cat-track" aria-hidden="true">'
                 f'<span class="cat-dash {classes[role]}" style="width:{dash_width:.2f}%"></span>'
                 f'<span class="cat-solid {classes[role]}" style="width:{solid_width:.2f}%"></span>'
                 f'</span>'
                 f'<span class="cat-amount">{_fmt_money(item["expense"][role])}</span>'
-                "</div>"
+                "</span>"
             )
         chart_id = f"cat-chart-{index}"
         chart_series = []
@@ -934,7 +919,7 @@ def _category_comparison_html(comparison: dict[str, Any]) -> str:
             )
         chart_pace = {"cutoff_day": cutoff, "series": chart_series}
         detail = (
-            f'<div class="cat-detail" id="{chart_id}" hidden>'
+            f'<div class="cat-detail" id="{chart_id}">'
             '<div class="cat-detail-head">'
             "<div>"
             f'<p class="eyebrow">消费节奏 · {_esc(item["category"])}</p>'
@@ -949,17 +934,21 @@ def _category_comparison_html(comparison: dict[str, Any]) -> str:
             "</div>"
         )
         category_name = _esc(item["category"])
+        # 用原生 details/summary 展开折叠：不依赖 JS，整个分类区（标题 + 进度条）都可点击/键盘触发。
         groups.append(
             '<li class="cat-group">'
-            f'<button type="button" class="cat-toggle" aria-expanded="false" aria-controls="{chart_id}" '
-            f'aria-label="{category_name}，展开或折叠累计支出图">'
+            '<details class="cat-disclosure">'
+            '<summary class="cat-summary">'
+            '<span class="cat-toggle">'
             f'<span class="cat-name">{category_name}</span>'
             '<span class="cat-chevron" aria-hidden="true"></span>'
-            "</button>"
-            '<div class="cat-rows">'
+            "</span>"
+            '<span class="cat-rows">'
             + "".join(rows)
-            + "</div>"
+            + "</span>"
+            "</summary>"
             + detail
+            + "</details>"
             + "</li>"
         )
 
@@ -1146,7 +1135,6 @@ def render_html(stats: dict[str, Any]) -> str:
     <p>更新于 {_esc(generated_display)} · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
   </div>
 </footer>
-<script>{CATEGORY_TOGGLE_JS}</script>
 </body>
 </html>
 """

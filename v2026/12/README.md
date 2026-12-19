@@ -198,7 +198,7 @@ JSON 顶层字段：`schema_version`、`generated_at`、`count`、`date_min`、`
 .venv\Scripts\python.exe v2026/12/expense_insights/build.py
 ```
 
-流程：调用收集逻辑重写 `data/bills.json` → **只读该明细 JSON** 分析 → 写公开统计 `data/stats.json` → 生成 `expense_insights/index.html`（内联 CSS、内联 SVG 与一段原生 JS；JS 仅用于分类累计图的展开/折叠，无外部依赖，可直接静态托管到 GitHub Pages）。`--skip-collect` 可跳过重新读源；`--as-of YYYY-MM-DD` 可指定统计截止日（默认当天）。
+流程：调用收集逻辑重写 `data/bills.json` → **只读该明细 JSON** 分析 → 写公开统计 `data/stats.json` → 生成 `expense_insights/index.html`（内联 CSS 与内联 SVG，无 JS、无外部依赖，可直接静态托管到 GitHub Pages）。`--skip-collect` 可跳过重新读源；`--as-of YYYY-MM-DD` 可指定统计截止日（默认当天）。
 
 口径：
 
@@ -222,7 +222,7 @@ JSON 顶层字段：`schema_version`、`generated_at`、`count`、`date_min`、`
 - 近三个月累计支出折线图：内联 SVG，三条线都画到各自月末并用颜色 + 线型区分；12 月统计日（19 日）及之前为实线并在下方保留浅橙色面积，之后为虚线（已记录的未来账单）且不填充；竖虚线标出同期对比点；可展开每日累计数据表（三个月整月）；
 - 近三个月支出分类：每个分类三行（12 月 → 11 月 → 10 月），同色的**长虚线**表示整月占比，**短实线**叠在其上，表示各月 1 日至统计截点（19 日；该月没有这一天则取全月）累计占整月总支出的比例；颜色与累计折线图一致，长度就是比例，条尾不显示百分比数字。本区三个月都按整月口径，其中 12 月累计到月末、包含已记录的未来账单（分类金额合计 9985.36）；月账单的 12 月同为整月口径，累计折线图 12 月统计日后为虚线，顶部速览仍截至 19 日。分子为负按 0，对应分母 ≤ 0 时该线长度为 0（如 11 月世界的截至日累计为 −520 元，短实线为 0，保留长虚线）。大排序按整月口径的 12 月支出从高到低：小月 → 住房 → 世界 → 三餐 → 购物 → 医疗，组内小排序为 12 月 → 11 月 → 10 月；三个月支出都低于 300 元的分类不展示（当前展示以上 6 个）；
 - 月账单：近 12 个月卡片，12 月按整月口径并标“含未来记录”（收入 17832.83、支出 9985.36、结余 7847.47、90 笔），更早 36 个月折叠；含纳入月份合计（含 12 月未来账单）与口径脚注。
-- **分类累计图（点击展开/折叠）**：点击分类标题（含右侧箭头）在进度条下方展开该分类的累计支出图，再次点击折叠；6 个分类可独立展开。图与页面主图共用 `_svg_chart` / `_legend_html` / `_chart_footnote_html`，同样是三色线型、12 月实线+面积并由 19 日起转虚线、统计日竖线、全月图例、同文脚注和每日累计数据表，y 轴按分类自适应；按钮带 `aria-expanded` / `aria-controls`，内联原生 JS 切换面板 `hidden`，展开有下滑淡入动画并遵循“减少动态效果”设置。世界 11 月累计为 −520 元，故其分类图 y 轴包含负区（−¥1,000 至 ¥2,000）。面板默认折叠，无外部脚本。
+- **分类累计图（点击展开/折叠）**：每个分类用浏览器原生 `<details class="cat-disclosure"><summary>` 包裹，标题与三行进度条都在 `summary` 里，点击该区域任意位置（或键盘 Enter/Space）即可在进度条下方展开该分类的累计支出图，再次点击折叠；6 个分类可独立展开。不依赖任何 JS，页面无 `<script>`。图与页面主图共用 `_svg_chart` / `_legend_html` / `_chart_footnote_html`，同样是三色线型、12 月实线+面积并由 19 日起转虚线、统计日竖线、全月图例、同文脚注和每日累计数据表，y 轴按分类自适应。CSS 用 `[open]` 旋转箭头并做下滑淡入，支持 `prefers-reduced-motion`；世界 11 月累计为 −520 元，故其分类图 y 轴包含负区（−¥1,000 至 ¥2,000）。默认全部折叠。
 
 页面所有相对月份文案（本月、上月、上上月）都按实际数据渲染为具体月份名（当前为 12 月、11 月、10 月）；`stats.json` 的 `label` 与 `summary` 也返回具体月份名。页面只含汇总，不含逐笔明细或备注；`data/stats.json` 与 `index.html` 入库公开，`data/bills.json` 仍被 gitignore 忽略。已用无头 Edge 截图核对 390px 移动端（并检查 320px 无页面级横向溢出）与 1366px 桌面端。
 
@@ -608,6 +608,14 @@ git config --get core.hooksPath
 - 处理：`build.py` 新增 `category_daily_full` 并写入 `category_comparison.categories[].cumulative`（9 个分类 × 3 个月整月逐日累计数组，当前月含未来账单）。分类标题改为 `<button class="cat-toggle">`，每组新增默认 `hidden` 的 `.cat-detail` 面板，展开后含分类名、同款标题、SVG、图例、脚注与每日累计表；内联原生 JS 切换 `aria-expanded` / `is-open` / `hidden`，CSS 做下滑淡入和箭头旋转并支持 `prefers-reduced-motion`。`_svg_chart` 增加可选 `subject` 与负区间 y 轴刻度/标签；主图 SVG 字符串保持逐字节不变。
 - 验证：`build.py --as-of 2026-12-19` 成功；9 × 3 条 `cumulative` 与 bills 独立复算一致，末值等于 `expense`，第 19 项等于 `expense_to_cutoff`；世界 11 月最小值 −520 在其图中正确显示为负区间 −¥1,000–¥2,000。Edge iframe 390px 实测：初始 6 个面板全 hidden；点第 1 个后 `aria-expanded=true`、面板可见；再点后隐藏；第三次点击重新展开；展开面板含 1 个 SVG、金额图例 3,066.05 / 5,577.42 / 5,899.68、31 行每日数据表。390px 展开截图正常，390/320px 展开状态无横向溢出。主图 SVG 与上一轮完全一致，其他统计未变。
 - 结果：`data/stats.json`、`index.html` 更新并入库；`data/bills.json` 仍被 gitignore 忽略。
+
+### 2026-12-19 · 第 51 轮
+
+- 反馈：用户点击分类只见手型光标，没有展开反应。
+- 排查：核对 GitHub Pages 现网 `index.html` 与本地文件的 SHA-256 完全一致，内联脚本确实存在；本地 iframe 的脚本触发可展开，但手写 JS 按钮在用户浏览环境不可靠（可能被脚本拦截、扩展或缓存影响）。因此改为完全去掉 JS 依赖的原生交互。
+- 处理：移除 `<button>`、`hidden` 面板、`aria-expanded/controls` 与整段内联脚本；每个分类改为原生 `<details class="cat-disclosure"><summary class="cat-summary">…标题+进度条…</summary><div class="cat-detail">…图表…</div></details>`。CSS 用 `.cat-disclosure > summary` 做整块可点区域（含标题与三行进度条），隐藏默认三角并用 `[open]` 旋转自绘箭头、触发下滑淡入动画与 `prefers-reduced-motion`。`build.py` 输出不再包含任何 `<script>`。
+- 验证：重跑 `build.py --as-of 2026-12-19` 成功；HTML 0 个 `<script>` / `<button>`，6 个 `details.cat-disclosure` 初始均不带 `open`。390px iframe 命中测试：`summary` 盒子内 `elementFromPoint` 命中 `span.cat-toggle` 且位于 `summary` 内；对该命中元素依次派发 mousedown/mouseup/click 后 `initial.open false → opened true → closed false → reopened true`，可见面板计数 `0 → 1 → 0 → 1`，展开面板含 1 个 SVG、3 条图例、31 行每日表；390/320px 展开状态均无页面级横向溢出。数据与其他统计未变，仅 `generated_at` 更新。
+- 结果：`index.html` 与 `README.md` 更新并入库；`data/bills.json` 仍被 gitignore 忽略。该交互不依赖 JavaScript，刷新新版本后点击分类区域即可展开。
 
 ## 目录结构
 

@@ -117,13 +117,16 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .category-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .cat-group { min-width: 0; }
 .cat-group + .cat-group { border-top: 1px solid #eef1f5; padding-top: 12px; }
-.cat-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 3px; padding: 5px 0; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.cat-toggle:hover .cat-name { color: var(--current); }
-.cat-toggle:focus-visible { outline: 2px solid var(--last); outline-offset: 2px; border-radius: 5px; }
+.cat-disclosure > summary { display: block; list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cat-disclosure > summary::-webkit-details-marker { display: none; }
+.cat-disclosure > summary::marker { content: ""; }
+.cat-disclosure > summary:hover .cat-name { color: var(--current); }
+.cat-disclosure > summary:focus-visible { outline: 2px solid var(--last); outline-offset: 2px; border-radius: 5px; }
+.cat-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 3px; padding: 5px 0; color: var(--ink); text-align: left; }
 .cat-name { display: block; margin: 0; font-size: 13px; font-weight: 700; line-height: 1.4; }
 .cat-chevron { flex: none; width: 18px; text-align: center; font-size: 14px; line-height: 1; color: var(--muted); }
 .cat-chevron::before { content: "▾"; display: inline-block; transition: transform .2s ease, color .2s ease; }
-.cat-group.is-open .cat-chevron::before { transform: rotate(180deg); color: var(--current); }
+.cat-disclosure[open] .cat-chevron::before { transform: rotate(180deg); color: var(--current); }
 .cat-rows { display: flex; flex-direction: column; gap: 5px; }
 .cat-row { display: grid; grid-template-columns: 3.1em minmax(0, 1fr) auto; align-items: center; column-gap: 6px; min-width: 0; }
 .cat-month { font-size: 11px; line-height: 1.3; font-weight: 600; white-space: nowrap; }
@@ -139,8 +142,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .cat-solid { border-radius: 999px; background: currentColor; }
 .cat-amount { font-size: 12px; font-weight: 600; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .cat-detail { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
-.cat-detail[hidden] { display: none; }
-.cat-detail:not([hidden]) { animation: cat-detail-down .24s ease-out; }
+.cat-disclosure[open] .cat-detail { animation: cat-detail-down .24s ease-out; }
 .cat-detail-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .cat-detail-title { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 @keyframes cat-detail-down {
@@ -204,7 +206,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
   .month-values dd { font-size: 11.5px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cat-detail:not([hidden]) { animation: none; }
+  .cat-disclosure[open] .cat-detail { animation: none; }
   .cat-chevron::before { transition: none; }
 }
 </style>
@@ -217,7 +219,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
       <h1>账单洞察</h1>
       <p class="header-sub">截至 2026-12-19 · 48 个月 · 6,403 笔</p>
     </div>
-    <p class="updated">更新于<time datetime="2026-12-19T21:58:04+08:00">2026-12-19 21:58</time></p>
+    <p class="updated">更新于<time datetime="2026-12-19T22:36:35+08:00">2026-12-19 22:36</time></p>
   </div>
 </header>
 <main>
@@ -342,7 +344,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
     </div>
     <ul class="cat-legend" aria-label="分类条形图图例（组内顺序：12 月、11 月、10 月）"><li class="cat-legend-item"><span class="cat-legend-mark current" aria-hidden="true"></span>12 月</li><li class="cat-legend-item"><span class="cat-legend-mark last" aria-hidden="true"></span>11 月</li><li class="cat-legend-item"><span class="cat-legend-mark prev2" aria-hidden="true"></span>10 月</li></ul>
 <ol class="category-list" aria-label="支出分类（点击分类标题展开或折叠其累计支出图；长虚线为整月占比，短实线为截至统计日的累计进度；按 12 月整月支出从高到低排序；三个月支出都低于 300 元的分类不展示）">
-<li class="cat-group"><button type="button" class="cat-toggle" aria-expanded="false" aria-controls="cat-chart-0" aria-label="小月，展开或折叠累计支出图"><span class="cat-name">小月</span><span class="cat-chevron" aria-hidden="true"></span></button><div class="cat-rows"><div class="cat-row current"><span class="cat-month">12 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash current" style="width:30.71%"></span><span class="cat-solid current" style="width:30.71%"></span></span><span class="cat-amount">¥3,066.05</span></div><div class="cat-row last"><span class="cat-month">11 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash last" style="width:41.93%"></span><span class="cat-solid last" style="width:27.00%"></span></span><span class="cat-amount">¥5,577.42</span></div><div class="cat-row prev2"><span class="cat-month">10 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash prev2" style="width:42.47%"></span><span class="cat-solid prev2" style="width:37.40%"></span></span><span class="cat-amount">¥5,899.68</span></div></div><div class="cat-detail" id="cat-chart-0" hidden><div class="cat-detail-head"><div><p class="eyebrow">消费节奏 · 小月</p><h3 class="cat-detail-title">近三个月累计支出</h3></div><p class="range">每月 1 日至月末</p></div><svg class="chart-svg" viewBox="0 0 340 228" role="img" aria-label="小月 · 近三个月累计支出折线图（三个月均为整月；12 月在 19 日之后为虚线，表示已记录的未来账单）：12 月截至 19 日 3,066.05 元、全月 3,066.05 元；11 月全月 5,577.42 元；10 月全月 5,899.68 元" xmlns="http://www.w3.org/2000/svg">
+<li class="cat-group"><details class="cat-disclosure"><summary class="cat-summary"><span class="cat-toggle"><span class="cat-name">小月</span><span class="cat-chevron" aria-hidden="true"></span></span><span class="cat-rows"><span class="cat-row current"><span class="cat-month">12 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash current" style="width:30.71%"></span><span class="cat-solid current" style="width:30.71%"></span></span><span class="cat-amount">¥3,066.05</span></span><span class="cat-row last"><span class="cat-month">11 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash last" style="width:41.93%"></span><span class="cat-solid last" style="width:27.00%"></span></span><span class="cat-amount">¥5,577.42</span></span><span class="cat-row prev2"><span class="cat-month">10 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash prev2" style="width:42.47%"></span><span class="cat-solid prev2" style="width:37.40%"></span></span><span class="cat-amount">¥5,899.68</span></span></span></summary><div class="cat-detail" id="cat-chart-0"><div class="cat-detail-head"><div><p class="eyebrow">消费节奏 · 小月</p><h3 class="cat-detail-title">近三个月累计支出</h3></div><p class="range">每月 1 日至月末</p></div><svg class="chart-svg" viewBox="0 0 340 228" role="img" aria-label="小月 · 近三个月累计支出折线图（三个月均为整月；12 月在 19 日之后为虚线，表示已记录的未来账单）：12 月截至 19 日 3,066.05 元、全月 3,066.05 元；11 月全月 5,577.42 元；10 月全月 5,899.68 元" xmlns="http://www.w3.org/2000/svg">
 <title>小月 · 近三个月累计支出折线图（三个月均为整月；12 月在 19 日之后为虚线，表示已记录的未来账单）：12 月截至 19 日 3,066.05 元、全月 3,066.05 元；11 月全月 5,577.42 元；10 月全月 5,899.68 元</title>
 <line class="grid grid-zero" x1="44" y1="200.0" x2="330" y2="200.0"/>
 <text class="axis-label" x="38" y="203.5" text-anchor="end">0</text>
@@ -421,8 +423,8 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 </tbody>
 </table>
 </div>
-</details></div></li>
-<li class="cat-group"><button type="button" class="cat-toggle" aria-expanded="false" aria-controls="cat-chart-1" aria-label="住房，展开或折叠累计支出图"><span class="cat-name">住房</span><span class="cat-chevron" aria-hidden="true"></span></button><div class="cat-rows"><div class="cat-row current"><span class="cat-month">12 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash current" style="width:27.04%"></span><span class="cat-solid current" style="width:0.00%"></span></span><span class="cat-amount">¥2,700.00</span></div><div class="cat-row last"><span class="cat-month">11 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash last" style="width:20.21%"></span><span class="cat-solid last" style="width:0.00%"></span></span><span class="cat-amount">¥2,689.00</span></div><div class="cat-row prev2"><span class="cat-month">10 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash prev2" style="width:19.54%"></span><span class="cat-solid prev2" style="width:0.00%"></span></span><span class="cat-amount">¥2,714.00</span></div></div><div class="cat-detail" id="cat-chart-1" hidden><div class="cat-detail-head"><div><p class="eyebrow">消费节奏 · 住房</p><h3 class="cat-detail-title">近三个月累计支出</h3></div><p class="range">每月 1 日至月末</p></div><svg class="chart-svg" viewBox="0 0 340 228" role="img" aria-label="住房 · 近三个月累计支出折线图（三个月均为整月；12 月在 19 日之后为虚线，表示已记录的未来账单）：12 月截至 19 日 0.00 元、全月 2,700.00 元；11 月全月 2,689.00 元；10 月全月 2,714.00 元" xmlns="http://www.w3.org/2000/svg">
+</details></div></details></li>
+<li class="cat-group"><details class="cat-disclosure"><summary class="cat-summary"><span class="cat-toggle"><span class="cat-name">住房</span><span class="cat-chevron" aria-hidden="true"></span></span><span class="cat-rows"><span class="cat-row current"><span class="cat-month">12 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash current" style="width:27.04%"></span><span class="cat-solid current" style="width:0.00%"></span></span><span class="cat-amount">¥2,700.00</span></span><span class="cat-row last"><span class="cat-month">11 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash last" style="width:20.21%"></span><span class="cat-solid last" style="width:0.00%"></span></span><span class="cat-amount">¥2,689.00</span></span><span class="cat-row prev2"><span class="cat-month">10 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash prev2" style="width:19.54%"></span><span class="cat-solid prev2" style="width:0.00%"></span></span><span class="cat-amount">¥2,714.00</span></span></span></summary><div class="cat-detail" id="cat-chart-1"><div class="cat-detail-head"><div><p class="eyebrow">消费节奏 · 住房</p><h3 class="cat-detail-title">近三个月累计支出</h3></div><p class="range">每月 1 日至月末</p></div><svg class="chart-svg" viewBox="0 0 340 228" role="img" aria-label="住房 · 近三个月累计支出折线图（三个月均为整月；12 月在 19 日之后为虚线，表示已记录的未来账单）：12 月截至 19 日 0.00 元、全月 2,700.00 元；11 月全月 2,689.00 元；10 月全月 2,714.00 元" xmlns="http://www.w3.org/2000/svg">
 <title>住房 · 近三个月累计支出折线图（三个月均为整月；12 月在 19 日之后为虚线，表示已记录的未来账单）：12 月截至 19 日 0.00 元、全月 2,700.00 元；11 月全月 2,689.00 元；10 月全月 2,714.00 元</title>
 <line class="grid grid-zero" x1="44" y1="200.0" x2="330" y2="200.0"/>
 <text class="axis-label" x="38" y="203.5" text-anchor="end">0</text>
@@ -501,8 +503,8 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 </tbody>
 </table>
 </div>
-</details></div></li>
-<li class="cat-group"><button type="button" class="cat-toggle" aria-expanded="false" aria-controls="cat-chart-2" aria-label="世界，展开或折叠累计支出图"><span class="cat-name">世界</span><span class="cat-chevron" aria-hidden="true"></span></button><div class="cat-rows"><div class="cat-row current"><span class="cat-month">12 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash current" style="width:20.03%"></span><span class="cat-solid current" style="width:0.00%"></span></span><span class="cat-amount">¥2,000.00</span></div><div class="cat-row last"><span class="cat-month">11 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash last" style="width:8.64%"></span><span class="cat-solid last" style="width:0.00%"></span></span><span class="cat-amount">¥1,149.29</span></div><div class="cat-row prev2"><span class="cat-month">10 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash prev2" style="width:11.26%"></span><span class="cat-solid prev2" style="width:1.41%"></span></span><span class="cat-amount">¥1,564.40</span></div></div><div class="cat-detail" id="cat-chart-2" hidden><div class="cat-detail-head"><div><p class="eyebrow">消费节奏 · 世界</p><h3 class="cat-detail-title">近三个月累计支出</h3></div><p class="range">每月 1 日至月末</p></div><svg class="chart-svg" viewBox="0 0 340 228" role="img" aria-label="世界 · 近三个月累计支出折线图（三个月均为整月；12 月在 19 日之后为虚线，表示已记录的未来账单）：12 月截至 19 日 0.00 元、全月 2,000.00 元；11 月全月 1,149.29 元；10 月全月 1,564.40 元" xmlns="http://www.w3.org/2000/svg">
+</details></div></details></li>
+<li class="cat-group"><details class="cat-disclosure"><summary class="cat-summary"><span class="cat-toggle"><span class="cat-name">世界</span><span class="cat-chevron" aria-hidden="true"></span></span><span class="cat-rows"><span class="cat-row current"><span class="cat-month">12 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash current" style="width:20.03%"></span><span class="cat-solid current" style="width:0.00%"></span></span><span class="cat-amount">¥2,000.00</span></span><span class="cat-row last"><span class="cat-month">11 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash last" style="width:8.64%"></span><span class="cat-solid last" style="width:0.00%"></span></span><span class="cat-amount">¥1,149.29</span></span><span class="cat-row prev2"><span class="cat-month">10 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash prev2" style="width:11.26%"></span><span class="cat-solid prev2" style="width:1.41%"></span></span><span class="cat-amount">¥1,564.40</span></span></span></summary><div class="cat-detail" id="cat-chart-2"><div class="cat-detail-head"><div><p class="eyebrow">消费节奏 · 世界</p><h3 class="cat-detail-title">近三个月累计支出</h3></div><p class="range">每月 1 日至月末</p></div><svg class="chart-svg" viewBox="0 0 340 228" role="img" aria-label="世界 · 近三个月累计支出折线图（三个月均为整月；12 月在 19 日之后为虚线，表示已记录的未来账单）：12 月截至 19 日 0.00 元、全月 2,000.00 元；11 月全月 1,149.29 元；10 月全月 1,564.40 元" xmlns="http://www.w3.org/2000/svg">
 <title>世界 · 近三个月累计支出折线图（三个月均为整月；12 月在 19 日之后为虚线，表示已记录的未来账单）：12 月截至 19 日 0.00 元、全月 2,000.00 元；11 月全月 1,149.29 元；10 月全月 1,564.40 元</title>
 <line class="grid" x1="52" y1="200.0" x2="330" y2="200.0"/>
 <text class="axis-label" x="46" y="203.5" text-anchor="end">−¥1,000</text>
@@ -581,8 +583,8 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 </tbody>
 </table>
 </div>
-</details></div></li>
-<li class="cat-group"><button type="button" class="cat-toggle" aria-expanded="false" aria-controls="cat-chart-3" aria-label="三餐，展开或折叠累计支出图"><span class="cat-name">三餐</span><span class="cat-chevron" aria-hidden="true"></span></button><div class="cat-rows"><div class="cat-row current"><span class="cat-month">12 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash current" style="width:11.82%"></span><span class="cat-solid current" style="width:11.82%"></span></span><span class="cat-amount">¥1,180.16</span></div><div class="cat-row last"><span class="cat-month">11 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash last" style="width:21.17%"></span><span class="cat-solid last" style="width:13.79%"></span></span><span class="cat-amount">¥2,816.69</span></div><div class="cat-row prev2"><span class="cat-month">10 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash prev2" style="width:17.85%"></span><span class="cat-solid prev2" style="width:10.81%"></span></span><span class="cat-amount">¥2,479.22</span></div></div><div class="cat-detail" id="cat-chart-3" hidden><div class="cat-detail-head"><div><p class="eyebrow">消费节奏 · 三餐</p><h3 class="cat-detail-title">近三个月累计支出</h3></div><p class="range">每月 1 日至月末</p></div><svg class="chart-svg" viewBox="0 0 340 228" role="img" aria-label="三餐 · 近三个月累计支出折线图（三个月均为整月；12 月在 19 日之后为虚线，表示已记录的未来账单）：12 月截至 19 日 1,180.16 元、全月 1,180.16 元；11 月全月 2,816.69 元；10 月全月 2,479.22 元" xmlns="http://www.w3.org/2000/svg">
+</details></div></details></li>
+<li class="cat-group"><details class="cat-disclosure"><summary class="cat-summary"><span class="cat-toggle"><span class="cat-name">三餐</span><span class="cat-chevron" aria-hidden="true"></span></span><span class="cat-rows"><span class="cat-row current"><span class="cat-month">12 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash current" style="width:11.82%"></span><span class="cat-solid current" style="width:11.82%"></span></span><span class="cat-amount">¥1,180.16</span></span><span class="cat-row last"><span class="cat-month">11 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash last" style="width:21.17%"></span><span class="cat-solid last" style="width:13.79%"></span></span><span class="cat-amount">¥2,816.69</span></span><span class="cat-row prev2"><span class="cat-month">10 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash prev2" style="width:17.85%"></span><span class="cat-solid prev2" style="width:10.81%"></span></span><span class="cat-amount">¥2,479.22</span></span></span></summary><div class="cat-detail" id="cat-chart-3"><div class="cat-detail-head"><div><p class="eyebrow">消费节奏 · 三餐</p><h3 class="cat-detail-title">近三个月累计支出</h3></div><p class="range">每月 1 日至月末</p></div><svg class="chart-svg" viewBox="0 0 340 228" role="img" aria-label="三餐 · 近三个月累计支出折线图（三个月均为整月；12 月在 19 日之后为虚线，表示已记录的未来账单）：12 月截至 19 日 1,180.16 元、全月 1,180.16 元；11 月全月 2,816.69 元；10 月全月 2,479.22 元" xmlns="http://www.w3.org/2000/svg">
 <title>三餐 · 近三个月累计支出折线图（三个月均为整月；12 月在 19 日之后为虚线，表示已记录的未来账单）：12 月截至 19 日 1,180.16 元、全月 1,180.16 元；11 月全月 2,816.69 元；10 月全月 2,479.22 元</title>
 <line class="grid grid-zero" x1="44" y1="200.0" x2="330" y2="200.0"/>
 <text class="axis-label" x="38" y="203.5" text-anchor="end">0</text>
@@ -661,8 +663,8 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 </tbody>
 </table>
 </div>
-</details></div></li>
-<li class="cat-group"><button type="button" class="cat-toggle" aria-expanded="false" aria-controls="cat-chart-4" aria-label="购物，展开或折叠累计支出图"><span class="cat-name">购物</span><span class="cat-chevron" aria-hidden="true"></span></button><div class="cat-rows"><div class="cat-row current"><span class="cat-month">12 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash current" style="width:5.15%"></span><span class="cat-solid current" style="width:5.15%"></span></span><span class="cat-amount">¥513.89</span></div><div class="cat-row last"><span class="cat-month">11 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash last" style="width:3.00%"></span><span class="cat-solid last" style="width:3.00%"></span></span><span class="cat-amount">¥398.58</span></div><div class="cat-row prev2"><span class="cat-month">10 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash prev2" style="width:2.65%"></span><span class="cat-solid prev2" style="width:2.42%"></span></span><span class="cat-amount">¥368.80</span></div></div><div class="cat-detail" id="cat-chart-4" hidden><div class="cat-detail-head"><div><p class="eyebrow">消费节奏 · 购物</p><h3 class="cat-detail-title">近三个月累计支出</h3></div><p class="range">每月 1 日至月末</p></div><svg class="chart-svg" viewBox="0 0 340 228" role="img" aria-label="购物 · 近三个月累计支出折线图（三个月均为整月；12 月在 19 日之后为虚线，表示已记录的未来账单）：12 月截至 19 日 513.89 元、全月 513.89 元；11 月全月 398.58 元；10 月全月 368.80 元" xmlns="http://www.w3.org/2000/svg">
+</details></div></details></li>
+<li class="cat-group"><details class="cat-disclosure"><summary class="cat-summary"><span class="cat-toggle"><span class="cat-name">购物</span><span class="cat-chevron" aria-hidden="true"></span></span><span class="cat-rows"><span class="cat-row current"><span class="cat-month">12 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash current" style="width:5.15%"></span><span class="cat-solid current" style="width:5.15%"></span></span><span class="cat-amount">¥513.89</span></span><span class="cat-row last"><span class="cat-month">11 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash last" style="width:3.00%"></span><span class="cat-solid last" style="width:3.00%"></span></span><span class="cat-amount">¥398.58</span></span><span class="cat-row prev2"><span class="cat-month">10 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash prev2" style="width:2.65%"></span><span class="cat-solid prev2" style="width:2.42%"></span></span><span class="cat-amount">¥368.80</span></span></span></summary><div class="cat-detail" id="cat-chart-4"><div class="cat-detail-head"><div><p class="eyebrow">消费节奏 · 购物</p><h3 class="cat-detail-title">近三个月累计支出</h3></div><p class="range">每月 1 日至月末</p></div><svg class="chart-svg" viewBox="0 0 340 228" role="img" aria-label="购物 · 近三个月累计支出折线图（三个月均为整月；12 月在 19 日之后为虚线，表示已记录的未来账单）：12 月截至 19 日 513.89 元、全月 513.89 元；11 月全月 398.58 元；10 月全月 368.80 元" xmlns="http://www.w3.org/2000/svg">
 <title>购物 · 近三个月累计支出折线图（三个月均为整月；12 月在 19 日之后为虚线，表示已记录的未来账单）：12 月截至 19 日 513.89 元、全月 513.89 元；11 月全月 398.58 元；10 月全月 368.80 元</title>
 <line class="grid grid-zero" x1="44" y1="200.0" x2="330" y2="200.0"/>
 <text class="axis-label" x="38" y="203.5" text-anchor="end">0</text>
@@ -741,8 +743,8 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 </tbody>
 </table>
 </div>
-</details></div></li>
-<li class="cat-group"><button type="button" class="cat-toggle" aria-expanded="false" aria-controls="cat-chart-5" aria-label="医疗，展开或折叠累计支出图"><span class="cat-name">医疗</span><span class="cat-chevron" aria-hidden="true"></span></button><div class="cat-rows"><div class="cat-row current"><span class="cat-month">12 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash current" style="width:3.74%"></span><span class="cat-solid current" style="width:0.19%"></span></span><span class="cat-amount">¥373.40</span></div><div class="cat-row last"><span class="cat-month">11 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash last" style="width:3.27%"></span><span class="cat-solid last" style="width:3.13%"></span></span><span class="cat-amount">¥435.30</span></div><div class="cat-row prev2"><span class="cat-month">10 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash prev2" style="width:4.67%"></span><span class="cat-solid prev2" style="width:2.78%"></span></span><span class="cat-amount">¥649.24</span></div></div><div class="cat-detail" id="cat-chart-5" hidden><div class="cat-detail-head"><div><p class="eyebrow">消费节奏 · 医疗</p><h3 class="cat-detail-title">近三个月累计支出</h3></div><p class="range">每月 1 日至月末</p></div><svg class="chart-svg" viewBox="0 0 340 228" role="img" aria-label="医疗 · 近三个月累计支出折线图（三个月均为整月；12 月在 19 日之后为虚线，表示已记录的未来账单）：12 月截至 19 日 18.90 元、全月 373.40 元；11 月全月 435.30 元；10 月全月 649.24 元" xmlns="http://www.w3.org/2000/svg">
+</details></div></details></li>
+<li class="cat-group"><details class="cat-disclosure"><summary class="cat-summary"><span class="cat-toggle"><span class="cat-name">医疗</span><span class="cat-chevron" aria-hidden="true"></span></span><span class="cat-rows"><span class="cat-row current"><span class="cat-month">12 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash current" style="width:3.74%"></span><span class="cat-solid current" style="width:0.19%"></span></span><span class="cat-amount">¥373.40</span></span><span class="cat-row last"><span class="cat-month">11 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash last" style="width:3.27%"></span><span class="cat-solid last" style="width:3.13%"></span></span><span class="cat-amount">¥435.30</span></span><span class="cat-row prev2"><span class="cat-month">10 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash prev2" style="width:4.67%"></span><span class="cat-solid prev2" style="width:2.78%"></span></span><span class="cat-amount">¥649.24</span></span></span></summary><div class="cat-detail" id="cat-chart-5"><div class="cat-detail-head"><div><p class="eyebrow">消费节奏 · 医疗</p><h3 class="cat-detail-title">近三个月累计支出</h3></div><p class="range">每月 1 日至月末</p></div><svg class="chart-svg" viewBox="0 0 340 228" role="img" aria-label="医疗 · 近三个月累计支出折线图（三个月均为整月；12 月在 19 日之后为虚线，表示已记录的未来账单）：12 月截至 19 日 18.90 元、全月 373.40 元；11 月全月 435.30 元；10 月全月 649.24 元" xmlns="http://www.w3.org/2000/svg">
 <title>医疗 · 近三个月累计支出折线图（三个月均为整月；12 月在 19 日之后为虚线，表示已记录的未来账单）：12 月截至 19 日 18.90 元、全月 373.40 元；11 月全月 435.30 元；10 月全月 649.24 元</title>
 <line class="grid grid-zero" x1="44" y1="200.0" x2="330" y2="200.0"/>
 <text class="axis-label" x="38" y="203.5" text-anchor="end">0</text>
@@ -823,7 +825,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 </tbody>
 </table>
 </div>
-</details></div></li>
+</details></div></details></li>
 </ol>
     <p class="footnote">长虚线 = 该分类整月支出占当月整月总支出的比例；短实线 = 各月 1 日至统计截点（19 日；该月没有这一天则取全月）的分类累计占当月整月总支出的比例，叠在长虚线上。分子为负按 0，对应分母 ≤ 0 时该线长度为 0；颜色与该月累计折线一致。分类按 12 月整月支出从高到低，组内顺序为 12 月 → 11 月 → 10 月；本区、月账单与累计折线图的 12 月 都含已记录未来账单（折线图统计日后为虚线），顶部速览仍截至 19 日。三个月支出都低于 300 元的分类不展示。</p>
   </section>
@@ -896,24 +898,8 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
   <div class="foot-inner">
     <p><strong>口径</strong>　收入 = 工资 + 其他收入；支出 = 其余分类带符号金额之和取反（正数报销、退款会冲减支出）；结余 = 收入 − 支出。</p>
     <p>顶部速览截至 2026-12-19（已排除晚于该日的 23 条未来记录）；累计折线图、“月账单”与“支出分类”的 12 月按整月口径，包含当月已记录的未来账单（折线图在统计日后为虚线）。金额单位为元。</p>
-    <p>更新于 2026-12-19 21:58 · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
+    <p>更新于 2026-12-19 22:36 · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
   </div>
 </footer>
-<script>
-(function () {
-  var buttons = document.querySelectorAll(".cat-toggle");
-  Array.prototype.forEach.call(buttons, function (button) {
-    button.addEventListener("click", function () {
-      var panel = document.getElementById(button.getAttribute("aria-controls"));
-      if (!panel) return;
-      var willOpen = button.getAttribute("aria-expanded") !== "true";
-      button.setAttribute("aria-expanded", willOpen ? "true" : "false");
-      var group = button.closest(".cat-group");
-      if (group) group.classList.toggle("is-open", willOpen);
-      panel.hidden = !willOpen;
-    });
-  });
-})();
-</script>
 </body>
 </html>
