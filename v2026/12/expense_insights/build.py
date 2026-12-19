@@ -112,6 +112,8 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
     current_by_category: dict[str, list[int]] = defaultdict(lambda: [0, 0])
     category_by_month: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
     current_full_category: dict[str, int] = defaultdict(int)
+    current_full_income = 0
+    current_full_count = 0
     excluded_future = 0
     included = 0
 
@@ -126,9 +128,13 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
             raise ValueError(f"bills.json 中存在非法日期：{date_text!r}") from exc
         cents = _to_cents(bill["amount"])
         ym = date_text[:7]
-        if ym == current_ym and category not in income_set:
-            # 分类对比的“当月”按整月口径：包含统计日之后、仍在本月的已记录账单。
-            current_full_category[category] -= cents
+        if ym == current_ym:
+            # 月账单的当月按整月口径：包含统计日之后、仍在本月的已记录账单。
+            current_full_count += 1
+            if category in income_set:
+                current_full_income += cents
+            else:
+                current_full_category[category] -= cents
         if date_text > as_of_text:
             excluded_future += 1
             continue
@@ -168,6 +174,18 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
         cur = _month(cur, 1)
 
     current_row = next(row for row in month_rows if row["month"] == current_ym)
+    # 月账单列表的当前月改用整月口径（含已记录的未来账单）；顶部速览仍用 current_row（截至统计日）。
+    full_current_income = current_full_income
+    full_current_expense = sum(current_full_category.values())
+    month_rows[-1] = {
+        "month": current_ym,
+        "income": _to_yuan(full_current_income),
+        "expense": _to_yuan(full_current_expense),
+        "balance": _to_yuan(full_current_income - full_current_expense),
+        "count": current_full_count,
+        "is_partial": False,
+        "includes_future": True,
+    }
 
     # 近三个月：图上的累计线画全——前两个月到月末，本月到统计日；
     # 同期快慢对比仍取三条线在第 as_of.day 天的值。
@@ -304,6 +322,7 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
 
     total_income = sum(row["income"] for row in month_rows)
     total_expense = sum(row["expense"] for row in month_rows)
+    total_count = sum(row["count"] for row in month_rows)
 
     return {
         "schema_version": SCHEMA_VERSION,
@@ -316,7 +335,7 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
             "income": round(total_income, 2),
             "expense": round(total_expense, 2),
             "balance": round(total_income - total_expense, 2),
-            "count": included,
+            "count": total_count,
         },
         "months": month_rows,
         "current_month": {
@@ -758,7 +777,10 @@ def _month_item(entry: dict[str, Any], current_month: str) -> str:
     current = entry["month"] == current_month
     badges = ""
     if current:
-        label = f"{int(month)} 月至今" if entry["is_partial"] else f"{int(month)} 月"
+        if entry.get("includes_future"):
+            label = "含未来记录"
+        else:
+            label = f"{int(month)} 月至今" if entry["is_partial"] else f"{int(month)} 月"
         badges = f'<span class="chip">{label}</span>'
     balance_class = ' class="negative"' if entry["balance"] < 0 else ""
     return (
@@ -899,7 +921,7 @@ def render_html(stats: dict[str, Any]) -> str:
       <p class="range">占各月支出</p>
     </div>
     {_category_comparison_html(category_comparison)}
-    <p class="footnote">条长 = 该分类金额 ÷ 当月总支出（各月分别计算），颜色与累计支出折线图一致。分类按 {month_short}支出从高到低，组内顺序为 {month_short} → {prev1_short} → {prev2_short}；本区三个月都按整月口径，其中 {month_short}累计到月末（含已记录的未来账单），其他模块仍截至 {cutoff} 日。三个月支出都低于 {CATEGORY_DISPLAY_MIN_YUAN} 元的分类不展示。</p>
+    <p class="footnote">条长 = 该分类金额 ÷ 当月总支出（各月分别计算），颜色与累计支出折线图一致。分类按 {month_short}支出从高到低，组内顺序为 {month_short} → {prev1_short} → {prev2_short}；本区与月账单的 {month_short}都按整月口径（含已记录的未来账单），顶部速览与累计折线图仍截至 {cutoff} 日。三个月支出都低于 {CATEGORY_DISPLAY_MIN_YUAN} 元的分类不展示。</p>
   </section>
 
   <section class="card" aria-labelledby="months-heading">
@@ -910,17 +932,18 @@ def render_html(stats: dict[str, Any]) -> str:
       </div>
       <p class="range">{_esc(months[0]['month'])} 至 {_esc(months[-1]['month'])}</p>
     </div>
-    <p class="totals-line">已纳入 {len(months)} 个月合计：收入 <strong>{_fmt_money(totals['income'])}</strong><span class="sep">·</span>支出 <strong>{_fmt_money(totals['expense'])}</strong><span class="sep">·</span>结余 <strong{(' class="negative"' if totals['balance'] < 0 else '')}>{_fmt_money(totals['balance'])}</strong></p>
+    <p class="totals-line">已纳入 {len(months)} 个月合计（{month_short}按整月口径）：收入 <strong>{_fmt_money(totals['income'])}</strong><span class="sep">·</span>支出 <strong>{_fmt_money(totals['expense'])}</strong><span class="sep">·</span>结余 <strong{(' class="negative"' if totals['balance'] < 0 else '')}>{_fmt_money(totals['balance'])}</strong></p>
     <ol class="month-grid">
 {recent_html}
     </ol>
     {older_html}
+    <p class="footnote">{month_short}按整月口径，包含统计日后已记录的未来账单（收入、支出、结余与笔数）；顶部速览与累计折线图仍截至 {cutoff} 日。</p>
   </section>
 </main>
 <footer class="site-footer">
   <div class="foot-inner">
     <p><strong>口径</strong>　收入 = 工资 + 其他收入；支出 = 其余分类带符号金额之和取反（正数报销、退款会冲减支出）；结余 = 收入 − 支出。</p>
-    <p>统计截至 {_esc(as_of)}；已排除 {stats['excluded_future_count']} 条晚于该日期的未来记录；金额单位为元。{month_short}为截至统计日的不完整月份。</p>
+    <p>顶部速览与累计折线图截至 {_esc(as_of)}（已排除晚于该日的 {stats['excluded_future_count']} 条未来记录）；“月账单”与“支出分类”的 {month_short}按整月口径，包含当月已记录的未来账单。金额单位为元。</p>
     <p>更新于 {_esc(generated_display)} · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
   </div>
 </footer>

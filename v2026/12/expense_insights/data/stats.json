@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-19T15:57:35+08:00",
+  "generated_at": "2026-12-19T16:31:36+08:00",
   "as_of": "2026-12-19",
   "income_categories": [
     "工资",
@@ -9,10 +9,10 @@
   "included_count": 6403,
   "excluded_future_count": 23,
   "totals": {
-    "income": 833469.18,
-    "expense": 737138.55,
-    "balance": 96330.63,
-    "count": 6403
+    "income": 851302.01,
+    "expense": 742193.05,
+    "balance": 109108.96,
+    "count": 6408
   },
   "months": [
     {
@@ -393,11 +393,12 @@
     },
     {
       "month": "2026-12",
-      "income": 0.0,
-      "expense": 4930.86,
-      "balance": -4930.86,
-      "count": 85,
-      "is_partial": true
+      "income": 17832.83,
+      "expense": 9985.36,
+      "balance": 7847.47,
+      "count": 90,
+      "is_partial": false,
+      "includes_future": true
     }
   ],
   "current_month": {
