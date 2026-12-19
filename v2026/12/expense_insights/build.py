@@ -129,6 +129,7 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
     category_by_month: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
     category_cutoff_by_month: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
     current_full_category: dict[str, int] = defaultdict(int)
+    current_full_daily: dict[int, int] = defaultdict(int)
     current_full_income = 0
     current_full_count = 0
     excluded_future = 0
@@ -152,6 +153,7 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
                 current_full_income += cents
             else:
                 current_full_category[category] -= cents
+                current_full_daily[int(date_text[8:10])] -= cents
         if date_text > as_of_text:
             excluded_future += 1
             continue
@@ -207,7 +209,7 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
         "includes_future": True,
     }
 
-    # 近三个月：图上的累计线画全——前两个月到月末，本月到统计日；
+    # 近三个月：三条累计线都画到各自月末（当前月含已记录未来账单，绘制时段用虚线）；
     # 同期快慢对比仍取三条线在第 as_of.day 天的值。
     series: list[dict[str, Any]] = []
     same_period_cents: dict[str, int] = {}
@@ -224,12 +226,12 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
     for role, label, ym in roles:
         month_days = _days_in_month(ym)
         cutoff = min(as_of.day, month_days)
-        plotted_days = cutoff if role == "current" else month_days
+        day_source = current_full_daily if role == "current" else daily[ym]
         running = 0
         cumulative: list[float] = []
         same_period_value = 0
-        for day in range(1, plotted_days + 1):
-            running += daily[ym].get(day, 0)
+        for day in range(1, month_days + 1):
+            running += day_source.get(day, 0)
             cumulative.append(_to_yuan(running))
             if day == cutoff:
                 same_period_value = running
@@ -239,7 +241,7 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
                 "role": role,
                 "label": label,
                 "month": ym,
-                "days": plotted_days,
+                "days": month_days,
                 "month_days": month_days,
                 "cumulative": cumulative,
                 "total": _to_yuan(running),
@@ -474,6 +476,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .chart-svg .cutoff-label { fill: #64748b; font-size: 9px; font-weight: 600; }
 .chart-svg .series { fill: none; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .chart-svg .dot { stroke: #fff; stroke-width: 1.3; vector-effect: non-scaling-stroke; }
+.chart-svg .dot.future { stroke: #c2410c; stroke-width: 1.6; }
 .legend { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 7px; }
 .legend li { display: flex; align-items: center; gap: 8px; font-size: 12px; min-width: 0; }
 .legend-key { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); white-space: nowrap; }
@@ -605,7 +608,7 @@ def _day_ticks(month_days: int) -> list[int]:
 
 
 CHART_STYLE = {
-    "current": {"color": "#c2410c", "width": 2.8, "dash": None},
+    "current": {"color": "#c2410c", "width": 2.8, "dash": None, "future_dash": "6 4"},
     "last_month": {"color": "#2563eb", "width": 2.0, "dash": "7 4"},
     "two_months_ago": {"color": "#0f766e", "width": 2.0, "dash": "2.5 4"},
 }
@@ -632,10 +635,11 @@ def _svg_chart(pace: dict[str, Any], month_days: int) -> str:
     current_label = series["current"]["label"]
     last_label = series["last_month"]["label"]
     prev2_label = series["two_months_ago"]["label"]
+    current_item = series["current"]
     aria = (
-        f"近三个月累计支出折线图（{last_label}、{prev2_label}为全月，{current_label}截至 {cutoff} 日）："
-        f"{current_label} {series['current']['total']:,.2f} 元，"
-        f"{last_label}全月 {series['last_month']['total']:,.2f} 元，"
+        f"近三个月累计支出折线图（三个月均为整月；{current_label}在 {cutoff} 日之后为虚线，表示已记录的未来账单）："
+        f"{current_label}截至 {cutoff} 日 {current_item['same_period_total']:,.2f} 元、全月 {current_item['total']:,.2f} 元；"
+        f"{last_label}全月 {series['last_month']['total']:,.2f} 元；"
         f"{prev2_label}全月 {series['two_months_ago']['total']:,.2f} 元"
     )
 
@@ -669,30 +673,39 @@ def _svg_chart(pace: dict[str, Any], month_days: int) -> str:
         f'<text class="cutoff-label" x="{cutoff_label_x:.1f}" y="{top + 10}" text-anchor="{cutoff_anchor}">统计日 {cutoff}</text>'
     )
 
-    # 当前月份曲线下方的淡色面积，强调当月走势
-    current = series["current"]
-    if current["cumulative"]:
-        area_points = [f"{x_at(0):.1f},{y_at(0):.1f}"]
-        area_points += [
-            f"{x_at(day):.1f},{y_at(value):.1f}"
-            for day, value in enumerate(current["cumulative"], start=1)
-        ]
-        area_points.append(f"{x_at(len(current['cumulative'])):.1f},{y_at(0):.1f}")
-        parts.append(
-            f'<polygon points="{" ".join(area_points)}" fill="#c2410c" fill-opacity="0.075" stroke="none"/>'
+    def _path(points: list[tuple[float, float]]) -> str:
+        return " ".join(
+            ("M" if index == 0 else "L") + f" {x:.1f} {y:.1f}"
+            for index, (x, y) in enumerate(points)
         )
 
-    for role in ("two_months_ago", "last_month", "current"):
+    for role in ("two_months_ago", "last_month"):
         item = series[role]
         style = CHART_STYLE[role]
         points = [(x_at(0), y_at(0))]
         points += [(x_at(day), y_at(value)) for day, value in enumerate(item["cumulative"], start=1)]
-        path = " ".join(("M" if index == 0 else "L") + f" {x:.1f} {y:.1f}" for index, (x, y) in enumerate(points))
         dash = f' stroke-dasharray="{style["dash"]}"' if style["dash"] else ""
-        parts.append(f'<path class="series" d="{path}" stroke="{style["color"]}" stroke-width="{style["width"]}"{dash}/>')
+        parts.append(f'<path class="series" d="{_path(points)}" stroke="{style["color"]}" stroke-width="{style["width"]}"{dash}/>')
         end_x, end_y = points[-1]
-        radius = 3.2 if role == "current" else 2.4
-        parts.append(f'<circle class="dot" cx="{end_x:.1f}" cy="{end_y:.1f}" r="{radius}" fill="{style["color"]}"/>')
+        parts.append(f'<circle class="dot" cx="{end_x:.1f}" cy="{end_y:.1f}" r="2.4" fill="{style["color"]}"/>')
+
+    # 当前月：统计日前实线、统计日后（含已记录未来账单）虚线；不绘制曲线下方的面积填充
+    style = CHART_STYLE["current"]
+    points = [(x_at(0), y_at(0))]
+    points += [(x_at(day), y_at(value)) for day, value in enumerate(current_item["cumulative"], start=1)]
+    actual_days = min(cutoff, len(current_item["cumulative"]))
+    solid_points = points[: actual_days + 1]
+    parts.append(f'<path class="series" d="{_path(solid_points)}" stroke="{style["color"]}" stroke-width="{style["width"]}"/>')
+    actual_x, actual_y = solid_points[-1]
+    parts.append(f'<circle class="dot" cx="{actual_x:.1f}" cy="{actual_y:.1f}" r="3.2" fill="{style["color"]}"/>')
+    if actual_days < len(current_item["cumulative"]):
+        future_points = points[actual_days:]
+        parts.append(
+            f'<path class="series" d="{_path(future_points)}" stroke="{style["color"]}" '
+            f'stroke-width="{style["width"]}" stroke-dasharray="{style["future_dash"]}"/>'
+        )
+        future_x, future_y = future_points[-1]
+        parts.append(f'<circle class="dot future" cx="{future_x:.1f}" cy="{future_y:.1f}" r="2.6" fill="#ffffff"/>')
 
     parts.append("</svg>")
     return "\n".join(parts)
@@ -701,7 +714,6 @@ def _svg_chart(pace: dict[str, Any], month_days: int) -> str:
 def _legend_html(pace: dict[str, Any]) -> str:
     classes = {"current": "current", "last_month": "last", "two_months_ago": "prev2"}
     order = ("current", "last_month", "two_months_ago")
-    cutoff = int(pace["cutoff_day"])
     by_role = {item["role"]: item for item in pace["series"]}
     current_label = by_role["current"]["label"]
     last_label = by_role["last_month"]["label"]
@@ -709,7 +721,7 @@ def _legend_html(pace: dict[str, Any]) -> str:
     items = []
     for role in order:
         item = by_role[role]
-        scope = f"至 {cutoff} 日" if role == "current" else "全月"
+        scope = "全月"
         items.append(
             "<li>"
             f'<span class="legend-key"><span class="swatch {classes[role]}" aria-hidden="true"></span>'
@@ -718,7 +730,7 @@ def _legend_html(pace: dict[str, Any]) -> str:
             "</li>"
         )
     return (
-        f'<ul class="legend" aria-label="图例（{last_label}、{prev2_label}为全月累计，{current_label}截至统计日）">\n'
+        f'<ul class="legend" aria-label="图例（三个月均为整月累计；{current_label}统计日后为虚线，表示已记录的未来账单）">\n'
         + "\n".join(items)
         + "\n</ul>"
     )
@@ -947,7 +959,7 @@ def render_html(stats: dict[str, Any]) -> str:
     </div>
     {_svg_chart(pace, month_days)}
     {_legend_html(pace)}
-    <p class="footnote">{prev1_short}、{prev2_short}画完整自然月，{month_short}只画到统计日（{cutoff} 日），不补造未来数据；竖虚线处是同期对比点。同样的天数内，线越低、越平，花得越慢。</p>
+    <p class="footnote">三个月都画到各自月末；{month_short}在统计日（{cutoff} 日）之后为虚线，表示已记录的未来账单。竖虚线处是同期对比点；同样的天数内，线越低、越平，花得越慢。</p>
     {_daily_table_html(pace, month_days)}
   </section>
 
@@ -960,7 +972,7 @@ def render_html(stats: dict[str, Any]) -> str:
       <p class="range">占各月支出</p>
     </div>
     {_category_comparison_html(category_comparison)}
-    <p class="footnote">长虚线 = 该分类整月支出占当月整月总支出的比例；短实线 = 各月 1 日至统计截点（{cutoff} 日；该月没有这一天则取全月）的分类累计占当月整月总支出的比例，叠在长虚线上。分子为负按 0，对应分母 ≤ 0 时该线长度为 0；颜色与该月累计折线一致。分类按 {month_short}整月支出从高到低，组内顺序为 {month_short} → {prev1_short} → {prev2_short}；本区与月账单的 {month_short} 含已记录未来账单，顶部速览与累计折线图仍截至 {cutoff} 日。三个月支出都低于 {CATEGORY_DISPLAY_MIN_YUAN} 元的分类不展示。</p>
+    <p class="footnote">长虚线 = 该分类整月支出占当月整月总支出的比例；短实线 = 各月 1 日至统计截点（{cutoff} 日；该月没有这一天则取全月）的分类累计占当月整月总支出的比例，叠在长虚线上。分子为负按 0，对应分母 ≤ 0 时该线长度为 0；颜色与该月累计折线一致。分类按 {month_short}整月支出从高到低，组内顺序为 {month_short} → {prev1_short} → {prev2_short}；本区、月账单与累计折线图的 {month_short} 都含已记录未来账单（折线图统计日后为虚线），顶部速览仍截至 {cutoff} 日。三个月支出都低于 {CATEGORY_DISPLAY_MIN_YUAN} 元的分类不展示。</p>
   </section>
 
   <section class="card" aria-labelledby="months-heading">
@@ -976,13 +988,13 @@ def render_html(stats: dict[str, Any]) -> str:
 {recent_html}
     </ol>
     {older_html}
-    <p class="footnote">{month_short}按整月口径，包含统计日后已记录的未来账单（收入、支出、结余与笔数）；顶部速览与累计折线图仍截至 {cutoff} 日。</p>
+    <p class="footnote">{month_short}按整月口径，包含统计日后已记录的未来账单（收入、支出、结余与笔数）；顶部速览仍截至 {cutoff} 日。</p>
   </section>
 </main>
 <footer class="site-footer">
   <div class="foot-inner">
     <p><strong>口径</strong>　收入 = 工资 + 其他收入；支出 = 其余分类带符号金额之和取反（正数报销、退款会冲减支出）；结余 = 收入 − 支出。</p>
-    <p>顶部速览与累计折线图截至 {_esc(as_of)}（已排除晚于该日的 {stats['excluded_future_count']} 条未来记录）；“月账单”与“支出分类”的 {month_short}按整月口径，包含当月已记录的未来账单。金额单位为元。</p>
+    <p>顶部速览截至 {_esc(as_of)}（已排除晚于该日的 {stats['excluded_future_count']} 条未来记录）；累计折线图、“月账单”与“支出分类”的 {month_short}按整月口径，包含当月已记录的未来账单（折线图在统计日后为虚线）。金额单位为元。</p>
     <p>更新于 {_esc(generated_display)} · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
   </div>
 </footer>

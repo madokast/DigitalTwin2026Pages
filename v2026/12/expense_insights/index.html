@@ -86,6 +86,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .chart-svg .cutoff-label { fill: #64748b; font-size: 9px; font-weight: 600; }
 .chart-svg .series { fill: none; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .chart-svg .dot { stroke: #fff; stroke-width: 1.3; vector-effect: non-scaling-stroke; }
+.chart-svg .dot.future { stroke: #c2410c; stroke-width: 1.6; }
 .legend { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 7px; }
 .legend li { display: flex; align-items: center; gap: 8px; font-size: 12px; min-width: 0; }
 .legend-key { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); white-space: nowrap; }
@@ -196,7 +197,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
       <h1>账单洞察</h1>
       <p class="header-sub">截至 2026-12-19 · 48 个月 · 6,403 笔</p>
     </div>
-    <p class="updated">更新于<time datetime="2026-12-19T18:27:51+08:00">2026-12-19 18:27</time></p>
+    <p class="updated">更新于<time datetime="2026-12-19T19:34:50+08:00">2026-12-19 19:34</time></p>
   </div>
 </header>
 <main>
@@ -224,8 +225,8 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
       </div>
       <p class="range">每月 1 日至月末</p>
     </div>
-    <svg class="chart-svg" viewBox="0 0 340 228" role="img" aria-label="近三个月累计支出折线图（11 月、10 月为全月，12 月截至 19 日）：12 月 4,930.86 元，11 月全月 13,302.35 元，10 月全月 13,891.84 元" xmlns="http://www.w3.org/2000/svg">
-<title>近三个月累计支出折线图（11 月、10 月为全月，12 月截至 19 日）：12 月 4,930.86 元，11 月全月 13,302.35 元，10 月全月 13,891.84 元</title>
+    <svg class="chart-svg" viewBox="0 0 340 228" role="img" aria-label="近三个月累计支出折线图（三个月均为整月；12 月在 19 日之后为虚线，表示已记录的未来账单）：12 月截至 19 日 4,930.86 元、全月 9,985.36 元；11 月全月 13,302.35 元；10 月全月 13,891.84 元" xmlns="http://www.w3.org/2000/svg">
+<title>近三个月累计支出折线图（三个月均为整月；12 月在 19 日之后为虚线，表示已记录的未来账单）：12 月截至 19 日 4,930.86 元、全月 9,985.36 元；11 月全月 13,302.35 元；10 月全月 13,891.84 元</title>
 <line class="grid grid-zero" x1="44" y1="200.0" x2="330" y2="200.0"/>
 <text class="axis-label" x="38" y="203.5" text-anchor="end">0</text>
 <line class="grid" x1="44" y1="153.0" x2="330" y2="153.0"/>
@@ -252,20 +253,21 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 <text class="axis-label" x="329.0" y="220" text-anchor="end">31</text>
 <line class="cutoff" x1="219.3" y1="12" x2="219.3" y2="200"/>
 <text class="cutoff-label" x="222.3" y="22" text-anchor="start">统计日 19</text>
-<polygon points="44.0,200.0 53.2,198.3 62.5,197.8 71.7,196.6 80.9,195.2 90.1,179.7 99.4,176.8 108.6,165.9 117.8,164.6 127.0,162.5 136.3,160.1 145.5,159.9 154.7,159.3 163.9,156.6 173.2,146.5 182.4,146.2 191.6,146.1 200.8,144.4 210.1,142.1 219.3,142.1 219.3,200.0" fill="#c2410c" fill-opacity="0.075" stroke="none"/>
 <path class="series" d="M 44.0 200.0 L 53.2 182.0 L 62.5 163.4 L 71.7 160.3 L 80.9 160.3 L 90.1 145.8 L 99.4 144.4 L 108.6 139.2 L 117.8 138.1 L 127.0 136.6 L 136.3 128.8 L 145.5 127.4 L 154.7 126.2 L 163.9 124.9 L 173.2 124.3 L 182.4 122.9 L 191.6 121.8 L 200.8 121.1 L 210.1 110.7 L 219.3 109.8 L 228.5 109.5 L 237.7 108.4 L 247.0 104.7 L 256.2 104.3 L 265.4 96.3 L 274.6 94.9 L 283.9 93.7 L 293.1 92.3 L 302.3 88.7 L 311.5 87.9 L 320.8 87.2 L 330.0 36.8" stroke="#0f766e" stroke-width="2.0" stroke-dasharray="2.5 4"/>
 <circle class="dot" cx="330.0" cy="36.8" r="2.4" fill="#0f766e"/>
 <path class="series" d="M 44.0 200.0 L 53.2 189.8 L 62.5 188.2 L 71.7 185.3 L 80.9 182.6 L 90.1 172.6 L 99.4 170.6 L 108.6 157.3 L 117.8 155.3 L 127.0 151.3 L 136.3 148.9 L 145.5 148.8 L 154.7 147.5 L 163.9 146.2 L 173.2 142.1 L 182.4 140.9 L 191.6 137.1 L 200.8 136.4 L 210.1 131.9 L 219.3 131.4 L 228.5 121.0 L 237.7 119.6 L 247.0 118.8 L 256.2 117.8 L 265.4 117.3 L 274.6 106.7 L 283.9 105.4 L 293.1 104.3 L 302.3 97.7 L 311.5 96.0 L 320.8 43.7" stroke="#2563eb" stroke-width="2.0" stroke-dasharray="7 4"/>
 <circle class="dot" cx="320.8" cy="43.7" r="2.4" fill="#2563eb"/>
 <path class="series" d="M 44.0 200.0 L 53.2 198.3 L 62.5 197.8 L 71.7 196.6 L 80.9 195.2 L 90.1 179.7 L 99.4 176.8 L 108.6 165.9 L 117.8 164.6 L 127.0 162.5 L 136.3 160.1 L 145.5 159.9 L 154.7 159.3 L 163.9 156.6 L 173.2 146.5 L 182.4 146.2 L 191.6 146.1 L 200.8 144.4 L 210.1 142.1 L 219.3 142.1" stroke="#c2410c" stroke-width="2.8"/>
 <circle class="dot" cx="219.3" cy="142.1" r="3.2" fill="#c2410c"/>
+<path class="series" d="M 219.3 142.1 L 228.5 142.1 L 237.7 142.1 L 247.0 142.1 L 256.2 142.1 L 265.4 142.1 L 274.6 142.1 L 283.9 142.1 L 293.1 142.1 L 302.3 142.1 L 311.5 142.1 L 320.8 142.1 L 330.0 82.7" stroke="#c2410c" stroke-width="2.8" stroke-dasharray="6 4"/>
+<circle class="dot future" cx="330.0" cy="82.7" r="2.6" fill="#ffffff"/>
 </svg>
-    <ul class="legend" aria-label="图例（11 月、10 月为全月累计，12 月截至统计日）">
-<li><span class="legend-key"><span class="swatch current" aria-hidden="true"></span>12 月 <span class="legend-month">· 至 19 日</span></span><strong>¥4,930.86</strong></li>
+    <ul class="legend" aria-label="图例（三个月均为整月累计；12 月统计日后为虚线，表示已记录的未来账单）">
+<li><span class="legend-key"><span class="swatch current" aria-hidden="true"></span>12 月 <span class="legend-month">· 全月</span></span><strong>¥9,985.36</strong></li>
 <li><span class="legend-key"><span class="swatch last" aria-hidden="true"></span>11 月 <span class="legend-month">· 全月</span></span><strong>¥13,302.35</strong></li>
 <li><span class="legend-key"><span class="swatch prev2" aria-hidden="true"></span>10 月 <span class="legend-month">· 全月</span></span><strong>¥13,891.84</strong></li>
 </ul>
-    <p class="footnote">11 月、10 月画完整自然月，12 月只画到统计日（19 日），不补造未来数据；竖虚线处是同期对比点。同样的天数内，线越低、越平，花得越慢。</p>
+    <p class="footnote">三个月都画到各自月末；12 月在统计日（19 日）之后为虚线，表示已记录的未来账单。竖虚线处是同期对比点；同样的天数内，线越低、越平，花得越慢。</p>
     <details class="data-details">
 <summary>查看每日累计数据（单位：元）</summary>
 <div class="table-scroll">
@@ -291,18 +293,18 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 <tr><th scope="row">17</th><td>6,713.74</td><td>5,409.90</td><td>4,730.86</td></tr>
 <tr><th scope="row">18</th><td>7,597.73</td><td>5,792.33</td><td>4,930.86</td></tr>
 <tr><th scope="row">19</th><td>7,673.73</td><td>5,838.26</td><td>4,930.86</td></tr>
-<tr><th scope="row">20</th><td>7,702.63</td><td>6,724.29</td><td aria-label="无数据">—</td></tr>
-<tr><th scope="row">21</th><td>7,794.43</td><td>6,841.46</td><td aria-label="无数据">—</td></tr>
-<tr><th scope="row">22</th><td>8,110.46</td><td>6,909.02</td><td aria-label="无数据">—</td></tr>
-<tr><th scope="row">23</th><td>8,141.26</td><td>6,996.29</td><td aria-label="无数据">—</td></tr>
-<tr><th scope="row">24</th><td>8,825.03</td><td>7,034.15</td><td aria-label="无数据">—</td></tr>
-<tr><th scope="row">25</th><td>8,946.03</td><td>7,936.65</td><td aria-label="无数据">—</td></tr>
-<tr><th scope="row">26</th><td>9,042.83</td><td>8,049.98</td><td aria-label="无数据">—</td></tr>
-<tr><th scope="row">27</th><td>9,163.31</td><td>8,143.76</td><td aria-label="无数据">—</td></tr>
-<tr><th scope="row">28</th><td>9,468.91</td><td>8,702.76</td><td aria-label="无数据">—</td></tr>
-<tr><th scope="row">29</th><td>9,542.91</td><td>8,847.96</td><td aria-label="无数据">—</td></tr>
-<tr><th scope="row">30</th><td>9,598.51</td><td>13,302.35</td><td aria-label="无数据">—</td></tr>
-<tr><th scope="row">31</th><td>13,891.84</td><td aria-label="无数据">—</td><td aria-label="无数据">—</td></tr>
+<tr><th scope="row">20</th><td>7,702.63</td><td>6,724.29</td><td>4,930.86</td></tr>
+<tr><th scope="row">21</th><td>7,794.43</td><td>6,841.46</td><td>4,930.86</td></tr>
+<tr><th scope="row">22</th><td>8,110.46</td><td>6,909.02</td><td>4,930.86</td></tr>
+<tr><th scope="row">23</th><td>8,141.26</td><td>6,996.29</td><td>4,930.86</td></tr>
+<tr><th scope="row">24</th><td>8,825.03</td><td>7,034.15</td><td>4,930.86</td></tr>
+<tr><th scope="row">25</th><td>8,946.03</td><td>7,936.65</td><td>4,930.86</td></tr>
+<tr><th scope="row">26</th><td>9,042.83</td><td>8,049.98</td><td>4,930.86</td></tr>
+<tr><th scope="row">27</th><td>9,163.31</td><td>8,143.76</td><td>4,930.86</td></tr>
+<tr><th scope="row">28</th><td>9,468.91</td><td>8,702.76</td><td>4,930.86</td></tr>
+<tr><th scope="row">29</th><td>9,542.91</td><td>8,847.96</td><td>4,930.86</td></tr>
+<tr><th scope="row">30</th><td>9,598.51</td><td>13,302.35</td><td>4,930.86</td></tr>
+<tr><th scope="row">31</th><td>13,891.84</td><td aria-label="无数据">—</td><td>9,985.36</td></tr>
 </tbody>
 </table>
 </div>
@@ -326,7 +328,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 <li class="cat-group"><h3 class="cat-name">购物</h3><div class="cat-rows"><div class="cat-row current"><span class="cat-month">12 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash current" style="width:5.15%"></span><span class="cat-solid current" style="width:5.15%"></span></span><span class="cat-amount">¥513.89</span></div><div class="cat-row last"><span class="cat-month">11 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash last" style="width:3.00%"></span><span class="cat-solid last" style="width:3.00%"></span></span><span class="cat-amount">¥398.58</span></div><div class="cat-row prev2"><span class="cat-month">10 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash prev2" style="width:2.65%"></span><span class="cat-solid prev2" style="width:2.42%"></span></span><span class="cat-amount">¥368.80</span></div></div></li>
 <li class="cat-group"><h3 class="cat-name">医疗</h3><div class="cat-rows"><div class="cat-row current"><span class="cat-month">12 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash current" style="width:3.74%"></span><span class="cat-solid current" style="width:0.19%"></span></span><span class="cat-amount">¥373.40</span></div><div class="cat-row last"><span class="cat-month">11 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash last" style="width:3.27%"></span><span class="cat-solid last" style="width:3.13%"></span></span><span class="cat-amount">¥435.30</span></div><div class="cat-row prev2"><span class="cat-month">10 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash prev2" style="width:4.67%"></span><span class="cat-solid prev2" style="width:2.78%"></span></span><span class="cat-amount">¥649.24</span></div></div></li>
 </ol>
-    <p class="footnote">长虚线 = 该分类整月支出占当月整月总支出的比例；短实线 = 各月 1 日至统计截点（19 日；该月没有这一天则取全月）的分类累计占当月整月总支出的比例，叠在长虚线上。分子为负按 0，对应分母 ≤ 0 时该线长度为 0；颜色与该月累计折线一致。分类按 12 月整月支出从高到低，组内顺序为 12 月 → 11 月 → 10 月；本区与月账单的 12 月 含已记录未来账单，顶部速览与累计折线图仍截至 19 日。三个月支出都低于 300 元的分类不展示。</p>
+    <p class="footnote">长虚线 = 该分类整月支出占当月整月总支出的比例；短实线 = 各月 1 日至统计截点（19 日；该月没有这一天则取全月）的分类累计占当月整月总支出的比例，叠在长虚线上。分子为负按 0，对应分母 ≤ 0 时该线长度为 0；颜色与该月累计折线一致。分类按 12 月整月支出从高到低，组内顺序为 12 月 → 11 月 → 10 月；本区、月账单与累计折线图的 12 月 都含已记录未来账单（折线图统计日后为虚线），顶部速览仍截至 19 日。三个月支出都低于 300 元的分类不展示。</p>
   </section>
 
   <section class="card" aria-labelledby="months-heading">
@@ -390,14 +392,14 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 <li class="month-item"><div class="month-meta"><span class="month-name">2023 年 2 月</span><span class="month-count">13 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥18,726.65</dd></div><div><dt>支出</dt><dd>¥12,622.00</dd></div><div><dt>结余</dt><dd>¥6,104.65</dd></div></dl></li>
 <li class="month-item"><div class="month-meta"><span class="month-name">2023 年 1 月</span><span class="month-count">6 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥20,826.50</dd></div><div><dt>支出</dt><dd>¥9,491.39</dd></div><div><dt>结余</dt><dd>¥11,335.11</dd></div></dl></li>
 </ol></details>
-    <p class="footnote">12 月按整月口径，包含统计日后已记录的未来账单（收入、支出、结余与笔数）；顶部速览与累计折线图仍截至 19 日。</p>
+    <p class="footnote">12 月按整月口径，包含统计日后已记录的未来账单（收入、支出、结余与笔数）；顶部速览仍截至 19 日。</p>
   </section>
 </main>
 <footer class="site-footer">
   <div class="foot-inner">
     <p><strong>口径</strong>　收入 = 工资 + 其他收入；支出 = 其余分类带符号金额之和取反（正数报销、退款会冲减支出）；结余 = 收入 − 支出。</p>
-    <p>顶部速览与累计折线图截至 2026-12-19（已排除晚于该日的 23 条未来记录）；“月账单”与“支出分类”的 12 月按整月口径，包含当月已记录的未来账单。金额单位为元。</p>
-    <p>更新于 2026-12-19 18:27 · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
+    <p>顶部速览截至 2026-12-19（已排除晚于该日的 23 条未来记录）；累计折线图、“月账单”与“支出分类”的 12 月按整月口径，包含当月已记录的未来账单（折线图在统计日后为虚线）。金额单位为元。</p>
+    <p>更新于 2026-12-19 19:34 · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
   </div>
 </footer>
 </body>
