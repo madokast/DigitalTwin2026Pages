@@ -651,9 +651,13 @@ def render_html(stats: dict[str, Any]) -> str:
         diff = comp["diff"]
         direction = "down" if diff < 0 else "up" if diff > 0 else "flat"
         if diff < 0:
-            pct_phrase = f"少 {abs(comp['pct']):.1f}%" if comp["pct"] is not None else ""
+            pct_phrase = (
+                f"少 {abs(diff / comp['expense'] * 100):.1f}%" if comp["pct"] is not None else ""
+            )
         elif diff > 0:
-            pct_phrase = f"多 {abs(comp['pct']):.1f}%" if comp["pct"] is not None else ""
+            pct_phrase = (
+                f"多 {abs(diff / comp['expense'] * 100):.1f}%" if comp["pct"] is not None else ""
+            )
         else:
             pct_phrase = "持平"
         pct_html = f'<span class="cmp-pct">{pct_phrase}</span>' if pct_phrase else ""
