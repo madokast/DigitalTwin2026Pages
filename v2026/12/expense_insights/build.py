@@ -157,36 +157,44 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
 
     current_row = next(row for row in month_rows if row["month"] == current_ym)
 
-    # 近三个月：把过去两个月也截到与本月相同的“第 N 天”，公平比较消费节奏
+    # 近三个月：图上的累计线画全——前两个月到月末，本月到统计日；
+    # 同期快慢对比仍取三条线在第 as_of.day 天的值。
     series: list[dict[str, Any]] = []
-    totals_cents: dict[str, int] = {}
+    same_period_cents: dict[str, int] = {}
     roles = (
         ("two_months_ago", "上上月", _month(current_ym, -2)),
         ("last_month", "上月", _month(current_ym, -1)),
         ("current", "本月", current_ym),
     )
     for role, label, ym in roles:
-        limit = min(as_of.day, _days_in_month(ym))
+        month_days = _days_in_month(ym)
+        cutoff = min(as_of.day, month_days)
+        plotted_days = cutoff if role == "current" else month_days
         running = 0
         cumulative: list[float] = []
-        for day in range(1, limit + 1):
+        same_period_value = 0
+        for day in range(1, plotted_days + 1):
             running += daily[ym].get(day, 0)
             cumulative.append(_to_yuan(running))
-        totals_cents[role] = running
+            if day == cutoff:
+                same_period_value = running
+        same_period_cents[role] = same_period_value
         series.append(
             {
                 "role": role,
                 "label": label,
                 "month": ym,
-                "days": limit,
+                "days": plotted_days,
+                "month_days": month_days,
                 "cumulative": cumulative,
                 "total": _to_yuan(running),
+                "same_period_total": _to_yuan(same_period_value),
             }
         )
 
-    cur_total = totals_cents["current"]
-    prev1_total = totals_cents["last_month"]
-    prev2_total = totals_cents["two_months_ago"]
+    cur_total = same_period_cents["current"]
+    prev1_total = same_period_cents["last_month"]
+    prev2_total = same_period_cents["two_months_ago"]
     diff1 = cur_total - prev1_total
     diff2 = cur_total - prev2_total
 
@@ -341,6 +349,8 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .chart-svg .grid-zero { stroke: #cbd5e1; }
 .chart-svg .axis-label { fill: #6b7280; font-size: 10px; font-variant-numeric: tabular-nums; }
 .chart-svg .tick { stroke: #cbd5e1; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.chart-svg .cutoff { stroke: #94a3b8; stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.chart-svg .cutoff-label { fill: #64748b; font-size: 9px; font-weight: 600; }
 .chart-svg .series { fill: none; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .chart-svg .dot { stroke: #fff; stroke-width: 1.3; vector-effect: non-scaling-stroke; }
 .legend { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 7px; }
@@ -438,7 +448,7 @@ def _nice_ticks(max_value: float) -> list[float]:
     raw_step = max_value / 4
     magnitude = 10 ** math.floor(math.log10(raw_step))
     normalized = raw_step / magnitude
-    for candidate in (1.0, 2.0, 2.5, 5.0, 10.0):
+    for candidate in (1.0, 2.0, 2.5, 4.0, 5.0, 10.0):
         if normalized <= candidate:
             step = candidate * magnitude
             break
@@ -449,14 +459,9 @@ def _nice_ticks(max_value: float) -> list[float]:
     return [round(i * step, 6) for i in range(count + 1)]
 
 
-def _day_ticks(cutoff: int) -> list[int]:
-    if cutoff <= 6:
-        return list(range(1, cutoff + 1))
-    target = (cutoff - 1) / 4
-    step = next((candidate for candidate in (1, 2, 5, 10, 15) if candidate >= target), 15)
-    ticks = list(range(1, cutoff + 1, step))
-    if ticks[-1] != cutoff:
-        ticks.append(cutoff)
+def _day_ticks(month_days: int) -> list[int]:
+    ticks = [day for day in (1, 5, 10, 15, 20, 25) if day < month_days]
+    ticks.append(month_days)
     return ticks
 
 
@@ -467,7 +472,7 @@ CHART_STYLE = {
 }
 
 
-def _svg_chart(pace: dict[str, Any]) -> str:
+def _svg_chart(pace: dict[str, Any], month_days: int) -> str:
     series = {item["role"]: item for item in pace["series"]}
     cutoff = int(pace["cutoff_day"])
     width, height = 340, 228
@@ -480,15 +485,17 @@ def _svg_chart(pace: dict[str, Any]) -> str:
     y_max = ticks[-1] or 1.0
 
     def x_at(day: float) -> float:
-        return left + plot_w * day / cutoff
+        return left + plot_w * day / month_days
 
     def y_at(value: float) -> float:
         return top + plot_h * (1 - value / y_max)
 
-    label_parts = []
-    for role, label in (("current", "本月"), ("last_month", "上月同期"), ("two_months_ago", "上上月同期")):
-        label_parts.append(f"{label} {series[role]['total']:,.2f} 元")
-    aria = f"近三个月累计支出折线图（每月 1 日至 {cutoff} 日）：" + "，".join(label_parts)
+    aria = (
+        f"近三个月累计支出折线图（上月、上上月为全月，本月截至 {cutoff} 日）："
+        f"本月 {series['current']['total']:,.2f} 元，"
+        f"上月全月 {series['last_month']['total']:,.2f} 元，"
+        f"上上月全月 {series['two_months_ago']['total']:,.2f} 元"
+    )
 
     parts = [
         f'<svg class="chart-svg" viewBox="0 0 {width} {height}" role="img" aria-label="{_esc(aria)}" xmlns="http://www.w3.org/2000/svg">',
@@ -502,12 +509,23 @@ def _svg_chart(pace: dict[str, Any]) -> str:
         label = "0" if tick == 0 else "¥" + (f"{tick:,.0f}" if tick >= 10 else f"{tick:,.1f}")
         parts.append(f'<text class="axis-label" x="{left - 6}" y="{y + 3.5:.1f}" text-anchor="end">{label}</text>')
 
-    for day in _day_ticks(cutoff):
+    for day in _day_ticks(month_days):
         x = x_at(day)
         parts.append(f'<line class="tick" x1="{x:.1f}" y1="{top + plot_h}" x2="{x:.1f}" y2="{top + plot_h + 3}"/>')
-        anchor = "end" if day == cutoff else "middle"
-        dx = -1 if day == cutoff else 0
+        anchor = "end" if day == month_days else "middle"
+        dx = -1 if day == month_days else 0
         parts.append(f'<text class="axis-label" x="{x + dx:.1f}" y="{height - 8}" text-anchor="{anchor}">{day}</text>')
+
+    # 统计日竖线：用于读取三条线在同一“当月第 N 天”的同期对比值
+    cutoff_x = x_at(cutoff)
+    parts.append(
+        f'<line class="cutoff" x1="{cutoff_x:.1f}" y1="{top}" x2="{cutoff_x:.1f}" y2="{top + plot_h}"/>'
+    )
+    cutoff_anchor = "end" if cutoff >= month_days * 0.78 else "start"
+    cutoff_label_x = cutoff_x - 3 if cutoff_anchor == "end" else cutoff_x + 3
+    parts.append(
+        f'<text class="cutoff-label" x="{cutoff_label_x:.1f}" y="{top + 10}" text-anchor="{cutoff_anchor}">统计日 {cutoff}</text>'
+    )
 
     # 本月曲线下方的淡色面积，强调本月走势
     current = series["current"]
@@ -541,34 +559,36 @@ def _svg_chart(pace: dict[str, Any]) -> str:
 def _legend_html(pace: dict[str, Any]) -> str:
     classes = {"current": "current", "last_month": "last", "two_months_ago": "prev2"}
     order = ("current", "last_month", "two_months_ago")
+    cutoff = int(pace["cutoff_day"])
     by_role = {item["role"]: item for item in pace["series"]}
     items = []
     for role in order:
         item = by_role[role]
+        scope = f"至 {cutoff} 日" if role == "current" else "全月"
         items.append(
             "<li>"
             f'<span class="legend-key"><span class="swatch {classes[role]}" aria-hidden="true"></span>'
-            f'{_esc(item["label"])} <span class="legend-month">{_esc(item["month"])}</span></span>'
+            f'{_esc(item["label"])} <span class="legend-month">{_esc(item["month"])} · {scope}</span></span>'
             f'<strong>{_fmt_money(item["total"])}</strong>'
             "</li>"
         )
-    return '<ul class="legend" aria-label="图例（截至统计日的累计支出）">\n' + "\n".join(items) + "\n</ul>"
+    return '<ul class="legend" aria-label="图例（上月与上上月为全月累计，本月截至统计日）">\n' + "\n".join(items) + "\n</ul>"
 
 
-def _daily_table_html(pace: dict[str, Any]) -> str:
+def _daily_table_html(pace: dict[str, Any], month_days: int) -> str:
     series = pace["series"]
     header = "".join(
         f'<th scope="col">{_esc(item["label"])} {_esc(item["month"])}</th>' for item in series
     )
     rows = []
-    for day_index in range(int(pace["cutoff_day"])):
+    for day_index in range(month_days):
         cells = []
         for item in series:
             values = item["cumulative"]
             if day_index < len(values):
                 cells.append(f"<td>{values[day_index]:,.2f}</td>")
             else:
-                cells.append('<td aria-label="该月没有这一天">—</td>')
+                cells.append('<td aria-label="无数据">—</td>')
         rows.append(f'<tr><th scope="row">{day_index + 1}</th>{"".join(cells)}</tr>')
     return (
         '<details class="data-details">\n'
@@ -643,6 +663,7 @@ def render_html(stats: dict[str, Any]) -> str:
     year, month = current_ym.split("-")
     month_title = f"{year} 年 {int(month)} 月"
     cutoff = int(pace["cutoff_day"])
+    month_days = int(current["days_in_month"])
 
     arrow = {"slower": "↓", "faster": "↑", "similar": "→"}.get(pace["status"], "↔")
 
@@ -726,12 +747,12 @@ def render_html(stats: dict[str, Any]) -> str:
         <p class="eyebrow">消费节奏</p>
         <h2 id="chart-heading">近三个月累计支出</h2>
       </div>
-      <p class="range">每月 1–{cutoff} 日</p>
+      <p class="range">每月 1 日至月末</p>
     </div>
-    {_svg_chart(pace)}
+    {_svg_chart(pace, month_days)}
     {_legend_html(pace)}
-    <p class="footnote">三条线都取每月 1 日至 {cutoff} 日的累计支出。同样的天数内，线越低、越平，花得越慢。</p>
-    {_daily_table_html(pace)}
+    <p class="footnote">上月、上上月画完整自然月，本月只画到统计日（{cutoff} 日），不补造未来数据；竖虚线处是同期对比点。同样的天数内，线越低、越平，花得越慢。</p>
+    {_daily_table_html(pace, month_days)}
   </section>
 
   <section class="card" aria-labelledby="category-heading">
