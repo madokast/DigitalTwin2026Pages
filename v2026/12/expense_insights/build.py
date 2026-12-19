@@ -128,6 +128,9 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
     current_by_category: dict[str, list[int]] = defaultdict(lambda: [0, 0])
     category_by_month: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
     category_cutoff_by_month: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    category_daily_full: dict[str, dict[str, dict[int, int]]] = defaultdict(
+        lambda: defaultdict(lambda: defaultdict(int))
+    )
     current_full_category: dict[str, int] = defaultdict(int)
     current_full_daily: dict[int, int] = defaultdict(int)
     current_full_income = 0
@@ -146,6 +149,10 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
             raise ValueError(f"bills.json 中存在非法日期：{date_text!r}") from exc
         cents = _to_cents(bill["amount"])
         ym = date_text[:7]
+        day_num = int(date_text[8:10])
+        if ym in pace_months and category not in income_set:
+            # 分类明细图使用整月口径：本月包含已记录的未来账单，前两个月本身就是完整月。
+            category_daily_full[ym][category][day_num] -= cents
         if ym == current_ym:
             # 月账单的当月按整月口径：包含统计日之后、仍在本月的已记录账单。
             current_full_count += 1
@@ -153,7 +160,7 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
                 current_full_income += cents
             else:
                 current_full_category[category] -= cents
-                current_full_daily[int(date_text[8:10])] -= cents
+                current_full_daily[day_num] -= cents
         if date_text > as_of_text:
             excluded_future += 1
             continue
@@ -165,7 +172,6 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
         else:
             bucket["expense"] -= cents  # 支出以正数表示；正数冲销会减少支出
             if ym in pace_months:
-                day_num = int(date_text[8:10])
                 daily[ym][day_num] -= cents
                 category_by_month[ym][category] -= cents
                 if day_num <= min(as_of.day, _days_in_month(ym)):
@@ -332,6 +338,15 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
             long_pct, short_pct = _bar_lengths_pct(full_value, cutoff_value, month_total)
             long_dash_map[role] = long_pct
             short_solid_map[role] = short_pct
+        cumulative_map: dict[str, list[float]] = {}
+        for role, _label, ym in category_roles:
+            day_values = category_daily_full[ym].get(category, {})
+            running = 0
+            cumulative_values: list[float] = []
+            for day in range(1, _days_in_month(ym) + 1):
+                running += day_values.get(day, 0)
+                cumulative_values.append(_to_yuan(running))
+            cumulative_map[role] = cumulative_values
         category_rows.append(
             {
                 "category": category,
@@ -340,6 +355,7 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
                 "share_pct": share_map,
                 "long_dash_pct": long_dash_map,
                 "short_solid_pct": short_solid_map,
+                "cumulative": cumulative_map,
             }
         )
     category_comparison = {
@@ -507,7 +523,13 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .category-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .cat-group { min-width: 0; }
 .cat-group + .cat-group { border-top: 1px solid #eef1f5; padding-top: 12px; }
-.cat-name { display: block; margin: 0 0 5px; font-size: 13px; font-weight: 700; line-height: 1.4; }
+.cat-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 3px; padding: 5px 0; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cat-toggle:hover .cat-name { color: var(--current); }
+.cat-toggle:focus-visible { outline: 2px solid var(--last); outline-offset: 2px; border-radius: 5px; }
+.cat-name { display: block; margin: 0; font-size: 13px; font-weight: 700; line-height: 1.4; }
+.cat-chevron { flex: none; width: 18px; text-align: center; font-size: 14px; line-height: 1; color: var(--muted); }
+.cat-chevron::before { content: "▾"; display: inline-block; transition: transform .2s ease, color .2s ease; }
+.cat-group.is-open .cat-chevron::before { transform: rotate(180deg); color: var(--current); }
 .cat-rows { display: flex; flex-direction: column; gap: 5px; }
 .cat-row { display: grid; grid-template-columns: 3.1em minmax(0, 1fr) auto; align-items: center; column-gap: 6px; min-width: 0; }
 .cat-month { font-size: 11px; line-height: 1.3; font-weight: 600; white-space: nowrap; }
@@ -522,6 +544,15 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .cat-dash.prev2, .cat-solid.prev2 { color: var(--prev2); }
 .cat-solid { border-radius: 999px; background: currentColor; }
 .cat-amount { font-size: 12px; font-weight: 600; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cat-detail { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.cat-detail[hidden] { display: none; }
+.cat-detail:not([hidden]) { animation: cat-detail-down .24s ease-out; }
+.cat-detail-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.cat-detail-title { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
+@keyframes cat-detail-down {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 
 /* 月账单列表 */
 .totals-line { margin: 0 0 11px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--soft); font-size: 11px; line-height: 1.7; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -555,6 +586,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
   main { padding: 18px 24px 28px; gap: 16px; }
   .card { padding: 20px 22px; border-radius: 16px; }
   h2 { font-size: 19px; }
+  .cat-detail-title { font-size: 19px; }
   .hero { padding: 22px 24px; }
   .hero-label { margin-top: 7px; font-size: 13px; }
   .hero-amount { font-size: 54px; }
@@ -577,6 +609,27 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
   .month-values { gap: 2px; }
   .month-values dd { font-size: 11.5px; }
 }
+@media (prefers-reduced-motion: reduce) {
+  .cat-detail:not([hidden]) { animation: none; }
+  .cat-chevron::before { transition: none; }
+}
+"""
+
+CATEGORY_TOGGLE_JS = r"""
+(function () {
+  var buttons = document.querySelectorAll(".cat-toggle");
+  Array.prototype.forEach.call(buttons, function (button) {
+    button.addEventListener("click", function () {
+      var panel = document.getElementById(button.getAttribute("aria-controls"));
+      if (!panel) return;
+      var willOpen = button.getAttribute("aria-expanded") !== "true";
+      button.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      var group = button.closest(".cat-group");
+      if (group) group.classList.toggle("is-open", willOpen);
+      panel.hidden = !willOpen;
+    });
+  });
+})();
 """
 
 
@@ -601,10 +654,41 @@ def _nice_ticks(max_value: float) -> list[float]:
     return [round(i * step, 6) for i in range(count + 1)]
 
 
+def _axis_ticks(min_value: float, max_value: float) -> list[float]:
+    """返回覆盖 [min_value, max_value] 的整数型刻度；非负时保持原 0 起点样式。"""
+    if min_value >= 0:
+        return _nice_ticks(max(max_value, 1.0))
+    span = max(max_value, 0.0) - min_value
+    raw_step = max(span, 1.0) / 4
+    magnitude = 10 ** math.floor(math.log10(raw_step))
+    normalized = raw_step / magnitude
+    for candidate in (1.0, 2.0, 2.5, 4.0, 5.0, 10.0):
+        if normalized <= candidate:
+            step = candidate * magnitude
+            break
+    else:
+        step = 10.0 * magnitude
+    low = math.floor(min_value / step + 1e-9) * step
+    high = math.ceil(max_value / step - 1e-9) * step
+    count = int(round((high - low) / step))
+    ticks = [round(low + index * step, 6) for index in range(count + 1)]
+    return [0.0 if abs(value) < 1e-9 else value for value in ticks]
+
+
 def _day_ticks(month_days: int) -> list[int]:
     ticks = [day for day in (1, 5, 10, 15, 20, 25) if day < month_days]
     ticks.append(month_days)
     return ticks
+
+
+def _chart_footnote_html(month_short: str, cutoff: int) -> str:
+    safe_month = _esc(month_short)
+    return (
+        '<p class="footnote">三个月都画到各自月末；'
+        f"{safe_month}在统计日（{cutoff} 日）及之前为实线并保留浅橙色面积，"
+        "之后为虚线（已记录的未来账单）且不填充。竖虚线处是同期对比点；"
+        "同样的天数内，线越低、越平，花得越慢。</p>"
+    )
 
 
 CHART_STYLE = {
@@ -614,30 +698,36 @@ CHART_STYLE = {
 }
 
 
-def _svg_chart(pace: dict[str, Any], month_days: int) -> str:
+def _svg_chart(pace: dict[str, Any], month_days: int, subject: str = "") -> str:
     series = {item["role"]: item for item in pace["series"]}
     cutoff = int(pace["cutoff_day"])
     width, height = 340, 228
-    left, right, top, bottom = 44, 10, 12, 28
+    values = [value for item in pace["series"] for value in item["cumulative"]]
+    max_value = max(values, default=0.0)
+    min_value = min(values, default=0.0)
+    ticks = _axis_ticks(min(min_value, 0.0), max(max_value, 1.0))
+    y_min = ticks[0]
+    y_max = ticks[-1]
+    if y_max <= y_min:
+        y_max = y_min + 1.0
+    left = 52 if y_min < 0 else 44
+    right, top, bottom = 10, 12, 28
     plot_w = width - left - right
     plot_h = height - top - bottom
-
-    max_value = max((max(item["cumulative"]) if item["cumulative"] else 0.0) for item in pace["series"])
-    ticks = _nice_ticks(max(max_value, 1.0))
-    y_max = ticks[-1] or 1.0
 
     def x_at(day: float) -> float:
         return left + plot_w * day / month_days
 
     def y_at(value: float) -> float:
-        return top + plot_h * (1 - value / y_max)
+        return top + plot_h * (1 - (value - y_min) / (y_max - y_min))
 
     current_label = series["current"]["label"]
     last_label = series["last_month"]["label"]
     prev2_label = series["two_months_ago"]["label"]
     current_item = series["current"]
+    subject_prefix = f"{subject} · " if subject else ""
     aria = (
-        f"近三个月累计支出折线图（三个月均为整月；{current_label}在 {cutoff} 日之后为虚线，表示已记录的未来账单）："
+        f"{subject_prefix}近三个月累计支出折线图（三个月均为整月；{current_label}在 {cutoff} 日之后为虚线，表示已记录的未来账单）："
         f"{current_label}截至 {cutoff} 日 {current_item['same_period_total']:,.2f} 元、全月 {current_item['total']:,.2f} 元；"
         f"{last_label}全月 {series['last_month']['total']:,.2f} 元；"
         f"{prev2_label}全月 {series['two_months_ago']['total']:,.2f} 元"
@@ -652,7 +742,11 @@ def _svg_chart(pace: dict[str, Any], month_days: int) -> str:
         y = y_at(tick)
         grid_class = "grid grid-zero" if tick == 0 else "grid"
         parts.append(f'<line class="{grid_class}" x1="{left}" y1="{y:.1f}" x2="{width - right}" y2="{y:.1f}"/>')
-        label = "0" if tick == 0 else "¥" + (f"{tick:,.0f}" if tick >= 10 else f"{tick:,.1f}")
+        if tick == 0:
+            label = "0"
+        else:
+            tick_text = f"{abs(tick):,.0f}" if abs(tick) >= 10 else f"{abs(tick):,.1f}"
+            label = ("−¥" if tick < 0 else "¥") + tick_text
         parts.append(f'<text class="axis-label" x="{left - 6}" y="{y + 3.5:.1f}" text-anchor="end">{label}</text>')
 
     for day in _day_ticks(month_days):
@@ -802,8 +896,13 @@ def _category_comparison_html(comparison: dict[str, Any]) -> str:
         + "</ul>"
     )
 
+    months_by_role = {month["role"]: month for month in months}
+    cutoff = int(months_by_role["current"]["cutoff_day"])
+    month_days = _days_in_month(months_by_role["current"]["month"])
+    chart_footnote = _chart_footnote_html(months_by_role["current"]["label"], cutoff)
+
     groups = []
-    for item in categories:
+    for index, item in enumerate(categories):
         rows = []
         for month in months:
             role = month["role"]
@@ -819,17 +918,54 @@ def _category_comparison_html(comparison: dict[str, Any]) -> str:
                 f'<span class="cat-amount">{_fmt_money(item["expense"][role])}</span>'
                 "</div>"
             )
+        chart_id = f"cat-chart-{index}"
+        chart_series = []
+        for role in ("two_months_ago", "last_month", "current"):
+            month = months_by_role[role]
+            chart_series.append(
+                {
+                    "role": role,
+                    "label": month["label"],
+                    "month": month["month"],
+                    "cumulative": item["cumulative"][role],
+                    "total": item["expense"][role],
+                    "same_period_total": item["expense_to_cutoff"][role],
+                }
+            )
+        chart_pace = {"cutoff_day": cutoff, "series": chart_series}
+        detail = (
+            f'<div class="cat-detail" id="{chart_id}" hidden>'
+            '<div class="cat-detail-head">'
+            "<div>"
+            f'<p class="eyebrow">消费节奏 · {_esc(item["category"])}</p>'
+            '<h3 class="cat-detail-title">近三个月累计支出</h3>'
+            "</div>"
+            '<p class="range">每月 1 日至月末</p>'
+            "</div>"
+            f'{_svg_chart(chart_pace, month_days, subject=item["category"])}'
+            f"{_legend_html(chart_pace)}"
+            f"{chart_footnote}"
+            f"{_daily_table_html(chart_pace, month_days)}"
+            "</div>"
+        )
+        category_name = _esc(item["category"])
         groups.append(
             '<li class="cat-group">'
-            f'<h3 class="cat-name">{_esc(item["category"])}</h3>'
+            f'<button type="button" class="cat-toggle" aria-expanded="false" aria-controls="{chart_id}" '
+            f'aria-label="{category_name}，展开或折叠累计支出图">'
+            f'<span class="cat-name">{category_name}</span>'
+            '<span class="cat-chevron" aria-hidden="true"></span>'
+            "</button>"
             '<div class="cat-rows">'
             + "".join(rows)
-            + "</div></li>"
+            + "</div>"
+            + detail
+            + "</li>"
         )
 
     return (
         legend
-        + f'\n<ol class="category-list" aria-label="支出分类（长虚线为整月占比，短实线为截至统计日的累计进度；按 {_esc(months[0]["label"])}整月支出从高到低排序；三个月支出都低于 {CATEGORY_DISPLAY_MIN_YUAN} 元的分类不展示）">\n'
+        + f'\n<ol class="category-list" aria-label="支出分类（点击分类标题展开或折叠其累计支出图；长虚线为整月占比，短实线为截至统计日的累计进度；按 {_esc(months[0]["label"])}整月支出从高到低排序；三个月支出都低于 {CATEGORY_DISPLAY_MIN_YUAN} 元的分类不展示）">\n'
         + "\n".join(groups)
         + "\n</ol>"
     )
@@ -971,7 +1107,7 @@ def render_html(stats: dict[str, Any]) -> str:
     </div>
     {_svg_chart(pace, month_days)}
     {_legend_html(pace)}
-    <p class="footnote">三个月都画到各自月末；{month_short}在统计日（{cutoff} 日）及之前为实线并保留浅橙色面积，之后为虚线（已记录的未来账单）且不填充。竖虚线处是同期对比点；同样的天数内，线越低、越平，花得越慢。</p>
+    {_chart_footnote_html(month_short, cutoff)}
     {_daily_table_html(pace, month_days)}
   </section>
 
@@ -1010,6 +1146,7 @@ def render_html(stats: dict[str, Any]) -> str:
     <p>更新于 {_esc(generated_display)} · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
   </div>
 </footer>
+<script>{CATEGORY_TOGGLE_JS}</script>
 </body>
 </html>
 """

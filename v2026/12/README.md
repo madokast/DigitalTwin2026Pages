@@ -198,7 +198,7 @@ JSON 顶层字段：`schema_version`、`generated_at`、`count`、`date_min`、`
 .venv\Scripts\python.exe v2026/12/expense_insights/build.py
 ```
 
-流程：调用收集逻辑重写 `data/bills.json` → **只读该明细 JSON** 分析 → 写公开统计 `data/stats.json` → 生成 `expense_insights/index.html`（内联 CSS 与内联 SVG，无 JS、无外部依赖，可直接静态托管到 GitHub Pages）。`--skip-collect` 可跳过重新读源；`--as-of YYYY-MM-DD` 可指定统计截止日（默认当天）。
+流程：调用收集逻辑重写 `data/bills.json` → **只读该明细 JSON** 分析 → 写公开统计 `data/stats.json` → 生成 `expense_insights/index.html`（内联 CSS、内联 SVG 与一段原生 JS；JS 仅用于分类累计图的展开/折叠，无外部依赖，可直接静态托管到 GitHub Pages）。`--skip-collect` 可跳过重新读源；`--as-of YYYY-MM-DD` 可指定统计截止日（默认当天）。
 
 口径：
 
@@ -211,7 +211,7 @@ JSON 顶层字段：`schema_version`、`generated_at`、`count`、`date_min`、`
 - 顶层：`schema_version`、`generated_at`、`as_of`、`income_categories`、`included_count`、`excluded_future_count`、`totals`（含 `count`）、`months`、`current_month`、`category_comparison`、`pace`。
 - `current_month`：当月行加 `as_of_day`、`days_in_month`，以及按净支出降序的 `expense_by_category`（`category` / `expense` / `count`）。
 - `category_comparison`：近三月分类对比。`months` 按“12 月 → 11 月 → 10 月”（当前月 → 前一月 → 前两月）排列（`role` / `label` / `month` / `total` 整月总支出 / `cutoff_day` 短实线截止的日号，当前均为 19，`label` 为具体月份名）；`categories` 按当前月整月支出降序（为 0 时依次以前一月、前两月、分类名兜底），共 9 个分类。每项含：
-  - `expense`（三月份整月金额）、`expense_to_cutoff`（各月 1 日至 `cutoff_day` 的累计净支出，可为负）、`share_pct`（整月占比原始值 = 整月分类金额 ÷ 整月总支出 × 100，可为负，保留两位小数）；
+  - `expense`（三月份整月金额）、`expense_to_cutoff`（各月 1 日至 `cutoff_day` 的累计净支出，可为负）、`share_pct`（整月占比原始值 = 整月分类金额 ÷ 整月总支出 × 100，可为负，保留两位小数）、`cumulative`（按月份角色的整月逐日累计分类支出数组，长度 31/30/31，用于展开后的分类累计图）；
   - `long_dash_pct`（长虚线长度，占轨道 %）；`short_solid_pct`（短实线长度，占轨道 %）。两者保留两位小数，均为非负的显示长度。
   - 长度规则：长虚线 = 整月分类金额 ÷ 整月总支出 × 100；短实线 = 长虚线 × 截至日累计 ÷ 整月分类金额（等价于 截至日累计 ÷ 整月总支出 × 100）。分子 ≤ 0 视为 0；对应分母 ≤ 0 时该线长度为 0。**三个月都按完整自然月口径**：当前月累计到月末，包含统计日之后、仍在本月的已记录未来账单，因此 `category_comparison.months` 的当前月 `total`（9985.36）与 `current_month.expense`（4930.86）不同；`months` 的 12 月行也已改成同一整月口径。前两个月为完整月。统计 JSON 保留全部分类供分析；HTML 渲染时只展示三个月里至少一个月支出 ≥ 300 元的分类。
 - `pace`：`cutoff_day`（19）、`status`（`slower` / `faster` / `similar` / `mixed`）、`summary`、`series`、`comparisons`。`series` 按“10 月 → 11 月 → 12 月”给出 `role`、`label`（具体月份名）、`month`、`days`、`month_days`、`cumulative`（整月逐日累计，12 月含已记录未来账单）、`total`（月末累计；12 月为 9985.36）与 `same_period_total`（在第 `cutoff_day` 天的累计；12 月为 4930.86）。三个月均为整月：10 月 31 天、11 月 30 天、12 月 31 天；页面上 12 月实线（截至 `cutoff_day`）下方保留浅橙色面积填充，`cutoff_day` 之后的虚线未来段不填充。`comparisons` 的 `label` 为 `11 月同期` / `10 月同期`，用三条线的 `same_period_total` 给出 `expense`、`diff`（当前月 − 对比月；负数表示更少、更慢）与 `pct`，快慢判断结论不变。
@@ -222,6 +222,7 @@ JSON 顶层字段：`schema_version`、`generated_at`、`count`、`date_min`、`
 - 近三个月累计支出折线图：内联 SVG，三条线都画到各自月末并用颜色 + 线型区分；12 月统计日（19 日）及之前为实线并在下方保留浅橙色面积，之后为虚线（已记录的未来账单）且不填充；竖虚线标出同期对比点；可展开每日累计数据表（三个月整月）；
 - 近三个月支出分类：每个分类三行（12 月 → 11 月 → 10 月），同色的**长虚线**表示整月占比，**短实线**叠在其上，表示各月 1 日至统计截点（19 日；该月没有这一天则取全月）累计占整月总支出的比例；颜色与累计折线图一致，长度就是比例，条尾不显示百分比数字。本区三个月都按整月口径，其中 12 月累计到月末、包含已记录的未来账单（分类金额合计 9985.36）；月账单的 12 月同为整月口径，累计折线图 12 月统计日后为虚线，顶部速览仍截至 19 日。分子为负按 0，对应分母 ≤ 0 时该线长度为 0（如 11 月世界的截至日累计为 −520 元，短实线为 0，保留长虚线）。大排序按整月口径的 12 月支出从高到低：小月 → 住房 → 世界 → 三餐 → 购物 → 医疗，组内小排序为 12 月 → 11 月 → 10 月；三个月支出都低于 300 元的分类不展示（当前展示以上 6 个）；
 - 月账单：近 12 个月卡片，12 月按整月口径并标“含未来记录”（收入 17832.83、支出 9985.36、结余 7847.47、90 笔），更早 36 个月折叠；含纳入月份合计（含 12 月未来账单）与口径脚注。
+- **分类累计图（点击展开/折叠）**：点击分类标题（含右侧箭头）在进度条下方展开该分类的累计支出图，再次点击折叠；6 个分类可独立展开。图与页面主图共用 `_svg_chart` / `_legend_html` / `_chart_footnote_html`，同样是三色线型、12 月实线+面积并由 19 日起转虚线、统计日竖线、全月图例、同文脚注和每日累计数据表，y 轴按分类自适应；按钮带 `aria-expanded` / `aria-controls`，内联原生 JS 切换面板 `hidden`，展开有下滑淡入动画并遵循“减少动态效果”设置。世界 11 月累计为 −520 元，故其分类图 y 轴包含负区（−¥1,000 至 ¥2,000）。面板默认折叠，无外部脚本。
 
 页面所有相对月份文案（本月、上月、上上月）都按实际数据渲染为具体月份名（当前为 12 月、11 月、10 月）；`stats.json` 的 `label` 与 `summary` 也返回具体月份名。页面只含汇总，不含逐笔明细或备注；`data/stats.json` 与 `index.html` 入库公开，`data/bills.json` 仍被 gitignore 忽略。已用无头 Edge 截图核对 390px 移动端（并检查 320px 无页面级横向溢出）与 1366px 桌面端。
 
@@ -600,6 +601,13 @@ git config --get core.hooksPath
 - 处理：`_svg_chart` 在绘制曲线前，用本月 `0..cutoff_day` 的实际累计点、底边与起点画 `<polygon>` 面积填充（`fill="#c2410c"`、`fill-opacity="0.075"`）；`cutoff_day` 之后仍为虚线、不纳入面积多边形。脚注同步说明“统计日及之前实线并保留浅橙色面积，之后虚线且不填充”。
 - 验证：重跑 `build.py --as-of 2026-12-19` 成功；HTML 有 1 个 `<polygon>`，点数量止于第 19 日（area x 终点等于统计日竖线位置）；虚线未来段仍到 31 日。`stats.json` 仅 `generated_at` 随重建变化，数值未变；390px 截图检查正常，390/320px 无页面级溢出。
 - 结果：`index.html` 更新并入库；`data/stats.json` 只有生成时间变化；`data/bills.json` 仍被 gitignore 忽略。
+
+### 2026-12-19 · 第 50 轮
+
+- 要求：点击近三个月支出分类中的具体分类，向下滑动展开该分类的累计支出图，样式与“近三个月累计支出”一致；再次点击折叠。
+- 处理：`build.py` 新增 `category_daily_full` 并写入 `category_comparison.categories[].cumulative`（9 个分类 × 3 个月整月逐日累计数组，当前月含未来账单）。分类标题改为 `<button class="cat-toggle">`，每组新增默认 `hidden` 的 `.cat-detail` 面板，展开后含分类名、同款标题、SVG、图例、脚注与每日累计表；内联原生 JS 切换 `aria-expanded` / `is-open` / `hidden`，CSS 做下滑淡入和箭头旋转并支持 `prefers-reduced-motion`。`_svg_chart` 增加可选 `subject` 与负区间 y 轴刻度/标签；主图 SVG 字符串保持逐字节不变。
+- 验证：`build.py --as-of 2026-12-19` 成功；9 × 3 条 `cumulative` 与 bills 独立复算一致，末值等于 `expense`，第 19 项等于 `expense_to_cutoff`；世界 11 月最小值 −520 在其图中正确显示为负区间 −¥1,000–¥2,000。Edge iframe 390px 实测：初始 6 个面板全 hidden；点第 1 个后 `aria-expanded=true`、面板可见；再点后隐藏；第三次点击重新展开；展开面板含 1 个 SVG、金额图例 3,066.05 / 5,577.42 / 5,899.68、31 行每日数据表。390px 展开截图正常，390/320px 展开状态无横向溢出。主图 SVG 与上一轮完全一致，其他统计未变。
+- 结果：`data/stats.json`、`index.html` 更新并入库；`data/bills.json` 仍被 gitignore 忽略。
 
 ## 目录结构
 
