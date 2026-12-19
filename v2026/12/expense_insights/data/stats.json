@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-19T15:37:31+08:00",
+  "generated_at": "2026-12-19T15:57:35+08:00",
   "as_of": "2026-12-19",
   "income_categories": [
     "工资",
@@ -453,7 +453,7 @@
         "role": "current",
         "label": "12 月",
         "month": "2026-12",
-        "total": 4930.86
+        "total": 9985.36
       },
       {
         "role": "last_month",
@@ -477,9 +477,35 @@
           "two_months_ago": 5899.68
         },
         "share_pct": {
-          "current": 62.18,
+          "current": 30.71,
           "last_month": 41.93,
           "two_months_ago": 42.47
+        }
+      },
+      {
+        "category": "住房",
+        "expense": {
+          "current": 2700.0,
+          "last_month": 2689.0,
+          "two_months_ago": 2714.0
+        },
+        "share_pct": {
+          "current": 27.04,
+          "last_month": 20.21,
+          "two_months_ago": 19.54
+        }
+      },
+      {
+        "category": "世界",
+        "expense": {
+          "current": 2000.0,
+          "last_month": 1149.29,
+          "two_months_ago": 1564.4
+        },
+        "share_pct": {
+          "current": 20.03,
+          "last_month": 8.64,
+          "two_months_ago": 11.26
         }
       },
       {
@@ -490,7 +516,7 @@
           "two_months_ago": 2479.22
         },
         "share_pct": {
-          "current": 23.93,
+          "current": 11.82,
           "last_month": 21.17,
           "two_months_ago": 17.85
         }
@@ -503,9 +529,22 @@
           "two_months_ago": 368.8
         },
         "share_pct": {
-          "current": 10.42,
+          "current": 5.15,
           "last_month": 3.0,
           "two_months_ago": 2.65
+        }
+      },
+      {
+        "category": "医疗",
+        "expense": {
+          "current": 373.4,
+          "last_month": 435.3,
+          "two_months_ago": 649.24
+        },
+        "share_pct": {
+          "current": 3.74,
+          "last_month": 3.27,
+          "two_months_ago": 4.67
         }
       },
       {
@@ -516,7 +555,7 @@
           "two_months_ago": 170.0
         },
         "share_pct": {
-          "current": 1.58,
+          "current": 0.78,
           "last_month": 0.89,
           "two_months_ago": 1.22
         }
@@ -529,22 +568,9 @@
           "two_months_ago": 29.8
         },
         "share_pct": {
-          "current": 1.36,
+          "current": 0.67,
           "last_month": 0.77,
           "two_months_ago": 0.21
-        }
-      },
-      {
-        "category": "医疗",
-        "expense": {
-          "current": 18.9,
-          "last_month": 435.3,
-          "two_months_ago": 649.24
-        },
-        "share_pct": {
-          "current": 0.38,
-          "last_month": 3.27,
-          "two_months_ago": 4.67
         }
       },
       {
@@ -555,35 +581,9 @@
           "two_months_ago": 16.7
         },
         "share_pct": {
-          "current": 0.14,
+          "current": 0.07,
           "last_month": 0.12,
           "two_months_ago": 0.12
-        }
-      },
-      {
-        "category": "住房",
-        "expense": {
-          "current": 0.0,
-          "last_month": 2689.0,
-          "two_months_ago": 2714.0
-        },
-        "share_pct": {
-          "current": 0.0,
-          "last_month": 20.21,
-          "two_months_ago": 19.54
-        }
-      },
-      {
-        "category": "世界",
-        "expense": {
-          "current": 0.0,
-          "last_month": 1149.29,
-          "two_months_ago": 1564.4
-        },
-        "share_pct": {
-          "current": 0.0,
-          "last_month": 8.64,
-          "two_months_ago": 11.26
         }
       }
     ]

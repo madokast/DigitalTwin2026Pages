@@ -111,6 +111,7 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
     daily: dict[str, dict[int, int]] = defaultdict(lambda: defaultdict(int))
     current_by_category: dict[str, list[int]] = defaultdict(lambda: [0, 0])
     category_by_month: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    current_full_category: dict[str, int] = defaultdict(int)
     excluded_future = 0
     included = 0
 
@@ -119,16 +120,19 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
             raise ValueError("bills.json 中存在字段不完整的记录")
         date_text = str(bill["date"])
         category = str(bill["category"])
-        if date_text > as_of_text:
-            excluded_future += 1
-            continue
         try:
             date.fromisoformat(date_text)
         except ValueError as exc:
             raise ValueError(f"bills.json 中存在非法日期：{date_text!r}") from exc
         cents = _to_cents(bill["amount"])
-        included += 1
         ym = date_text[:7]
+        if ym == current_ym and category not in income_set:
+            # 分类对比的“当月”按整月口径：包含统计日之后、仍在本月的已记录账单。
+            current_full_category[category] -= cents
+        if date_text > as_of_text:
+            excluded_future += 1
+            continue
+        included += 1
         bucket = monthly[ym]
         bucket["count"] += 1
         if category in income_set:
@@ -256,6 +260,9 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
         ("two_months_ago", prev2_label, prev2_ym),
     )
     month_expense_cents = {role: monthly[ym]["expense"] for role, _, ym in category_roles}
+    # 只有分类对比的当前月改用整月口径（含已记录的未来账单）；其他统计仍按 date <= as_of。
+    category_by_month[current_ym] = current_full_category
+    month_expense_cents["current"] = sum(current_full_category.values())
     focus_categories: set[str] = set()
     for _role, _label, ym in category_roles:
         focus_categories.update(category_by_month[ym])
@@ -740,7 +747,7 @@ def _category_comparison_html(comparison: dict[str, Any]) -> str:
 
     return (
         legend
-        + f'\n<ol class="category-list" aria-label="支出分类（按 {_esc(months[0]["label"])}支出从高到低排序；三个月支出都低于 {CATEGORY_DISPLAY_MIN_YUAN} 元的分类不展示）">\n'
+        + f'\n<ol class="category-list" aria-label="支出分类（整月口径，按 {_esc(months[0]["label"])}支出从高到低排序；三个月支出都低于 {CATEGORY_DISPLAY_MIN_YUAN} 元的分类不展示）">\n'
         + "\n".join(groups)
         + "\n</ol>"
     )
@@ -892,7 +899,7 @@ def render_html(stats: dict[str, Any]) -> str:
       <p class="range">占各月支出</p>
     </div>
     {_category_comparison_html(category_comparison)}
-    <p class="footnote">条长 = 该分类金额 ÷ 当月总支出（各月分别计算），颜色与累计支出折线图一致。分类按 {month_short}支出从高到低，组内顺序为 {month_short} → {prev1_short} → {prev2_short}；{month_short}截至 {cutoff} 日，{prev1_short}、{prev2_short}为完整月。三个月支出都低于 {CATEGORY_DISPLAY_MIN_YUAN} 元的分类不展示。</p>
+    <p class="footnote">条长 = 该分类金额 ÷ 当月总支出（各月分别计算），颜色与累计支出折线图一致。分类按 {month_short}支出从高到低，组内顺序为 {month_short} → {prev1_short} → {prev2_short}；本区三个月都按整月口径，其中 {month_short}累计到月末（含已记录的未来账单），其他模块仍截至 {cutoff} 日。三个月支出都低于 {CATEGORY_DISPLAY_MIN_YUAN} 元的分类不展示。</p>
   </section>
 
   <section class="card" aria-labelledby="months-heading">
