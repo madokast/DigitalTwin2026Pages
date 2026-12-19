@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-19T13:08:01+08:00",
+  "generated_at": "2026-12-19T13:58:51+08:00",
   "as_of": "2026-12-19",
   "income_categories": [
     "工资",
@@ -444,6 +444,147 @@
         "category": "交通",
         "expense": 6.79,
         "count": 3
+      }
+    ]
+  },
+  "category_comparison": {
+    "months": [
+      {
+        "role": "current",
+        "label": "本月",
+        "month": "2026-12",
+        "total": 4784.2
+      },
+      {
+        "role": "last_month",
+        "label": "上月",
+        "month": "2026-11",
+        "total": 13302.35
+      },
+      {
+        "role": "two_months_ago",
+        "label": "上上月",
+        "month": "2026-10",
+        "total": 13891.84
+      }
+    ],
+    "categories": [
+      {
+        "category": "小月",
+        "expense": {
+          "current": 3039.38,
+          "last_month": 5577.42,
+          "two_months_ago": 5899.68
+        },
+        "share_pct": {
+          "current": 63.53,
+          "last_month": 41.93,
+          "two_months_ago": 42.47
+        }
+      },
+      {
+        "category": "三餐",
+        "expense": {
+          "current": 1180.16,
+          "last_month": 2816.69,
+          "two_months_ago": 2479.22
+        },
+        "share_pct": {
+          "current": 24.67,
+          "last_month": 21.17,
+          "two_months_ago": 17.85
+        }
+      },
+      {
+        "category": "购物",
+        "expense": {
+          "current": 393.9,
+          "last_month": 398.58,
+          "two_months_ago": 368.8
+        },
+        "share_pct": {
+          "current": 8.23,
+          "last_month": 3.0,
+          "two_months_ago": 2.65
+        }
+      },
+      {
+        "category": "娱乐",
+        "expense": {
+          "current": 78.0,
+          "last_month": 118.0,
+          "two_months_ago": 170.0
+        },
+        "share_pct": {
+          "current": 1.63,
+          "last_month": 0.89,
+          "two_months_ago": 1.22
+        }
+      },
+      {
+        "category": "学费",
+        "expense": {
+          "current": 67.07,
+          "last_month": 102.07,
+          "two_months_ago": 29.8
+        },
+        "share_pct": {
+          "current": 1.4,
+          "last_month": 0.77,
+          "two_months_ago": 0.21
+        }
+      },
+      {
+        "category": "医疗",
+        "expense": {
+          "current": 18.9,
+          "last_month": 435.3,
+          "two_months_ago": 649.24
+        },
+        "share_pct": {
+          "current": 0.4,
+          "last_month": 3.27,
+          "two_months_ago": 4.67
+        }
+      },
+      {
+        "category": "交通",
+        "expense": {
+          "current": 6.79,
+          "last_month": 16.0,
+          "two_months_ago": 16.7
+        },
+        "share_pct": {
+          "current": 0.14,
+          "last_month": 0.12,
+          "two_months_ago": 0.12
+        }
+      },
+      {
+        "category": "住房",
+        "expense": {
+          "current": 0.0,
+          "last_month": 2689.0,
+          "two_months_ago": 2714.0
+        },
+        "share_pct": {
+          "current": 0.0,
+          "last_month": 20.21,
+          "two_months_ago": 19.54
+        }
+      },
+      {
+        "category": "世界",
+        "expense": {
+          "current": 0.0,
+          "last_month": 1149.29,
+          "two_months_ago": 1564.4
+        },
+        "share_pct": {
+          "current": 0.0,
+          "last_month": 8.64,
+          "two_months_ago": 11.26
+        }
       }
     ]
   },

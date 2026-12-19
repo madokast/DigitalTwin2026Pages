@@ -208,15 +208,16 @@ JSON 顶层字段：`schema_version`、`generated_at`、`count`、`date_min`、`
 
 `data/stats.json` 结构：
 
-- 顶层：`schema_version`、`generated_at`、`as_of`、`income_categories`、`included_count`、`excluded_future_count`、`totals`（含 `count`）、`months`、`current_month`、`pace`。
+- 顶层：`schema_version`、`generated_at`、`as_of`、`income_categories`、`included_count`、`excluded_future_count`、`totals`（含 `count`）、`months`、`current_month`、`category_comparison`、`pace`。
 - `current_month`：当月行加 `as_of_day`、`days_in_month`，以及按净支出降序的 `expense_by_category`（`category` / `expense` / `count`）。
+- `category_comparison`：近三月分类对比。`months` 按“本月 → 上月 → 上上月”排列（`role` / `label` / `month` / `total`）；`categories` 按本月支出降序（本月为 0 时依次以上月、上上月、分类名兜底），每项含 `category`、`expense`（`current` / `last_month` / `two_months_ago` 三月份金额）与 `share_pct`（该分类金额 ÷ 对应月份总支出 × 100，保留两位小数）。前两个月用完整自然月数据，本月用截至统计日的数据。
 - `pace`：`cutoff_day`（19）、`status`（`slower` / `faster` / `similar` / `mixed`）、`summary`、`series`、`comparisons`。`series` 按“上上月 → 上月 → 本月”给出 `role`、`label`、`month`、`days`、`month_days`、`cumulative`（逐日累计支出）、`total`（整条线末端累计）与 `same_period_total`（在第 `cutoff_day` 天的累计）。前两个月画全月（10 月 31 天、11 月 30 天），本月只画到统计日 19 日（19 个点）；`comparisons` 用三条线的 `same_period_total`，给出 `expense`、`diff`（本月 − 对比月；负数表示本月更少、更慢）与 `pct`。
 
 当前结果（统计日 2026-12-19）：本月截至 19 日支出 4784.20，上上月同期 7673.73，上月同期 5838.26；判断为 **比前两个月都慢**（较上月同期 −1054.06 / −18.05%，较上上月同期 −2889.53 / −37.65%）。全月累计：上上月 13891.84、上月 13302.35。页面由以下几块组成（移动端单列，≥700px 时月账单两列）：
 
 - 本月账单速览：支出、快/慢标签、收入 / 结余 / 笔数、两个同期对比；
 - 近三个月累计支出折线图：内联 SVG，三条线用颜色 + 线型区分；前两个月画到各自月末，本月画到统计日 19 日，并用竖虚线标出同期对比位置；可展开每日累计数据表（含前两个完整月与本月截至日）；
-- 本月支出分类：占比横条；
+- 近三个月支出分类：本月、上月、上上月三根**实心**横条（橙、蓝、青绿，颜色与累计折线图一致，不用虚线），条长 = 该分类占当月总支出的比例；大排序按本月支出从高到低，组内小排序为本月 → 上月 → 上上月（本月为 0 的分类排最后）；
 - 月账单：近 12 个月卡片（当前月标“本月至今”），更早 36 个月折叠；含纳入月份合计与口径脚注。
 
 页面只含汇总，不含逐笔明细或备注；`data/stats.json` 与 `index.html` 入库公开，`data/bills.json` 仍被 gitignore 忽略。已用无头 Edge 截图核对 390px 移动端（并检查 320px 无页面级横向溢出）与 1366px 桌面端。
@@ -521,6 +522,13 @@ git config --get core.hooksPath
 - 处理：`build.py` 的累计序列改为：上上月、上月读取各自完整自然月（10 月 31 天、11 月 30 天，累计到月末）；本月只有截至统计日 19 日的数据，仍画到 19 日，不补造未来。`series` 增加 `month_days`、`same_period_total`，`total` 改为整条线末端累计；`comparisons` 与快慢判断仍取三条线在统计日的同期值。SVG 横轴扩到 1–31 日、纵轴范围随之扩大，加入“统计日 19”竖虚线，图例区分“至 19 日 / 全月”，每日数据表展开为整月（本月 20–31 日无数据时显示 —）；同步更新 README 口径。
 - 验证：重跑 `build.py --as-of 2026-12-19` 成功；前两月月末累计分别为 13891.84、13302.35，本月截至 19 日为 4784.20；同期对比仍为比前两个月都慢（−18.05% / −37.65%），结论未变。复看 390px 移动端与 1366px 桌面端截图，折线延伸到月末且三条线、图例与竖虚线显示正常。
 - 结果：公开 `data/stats.json` 与 `index.html` 已重新生成；敏感 `data/bills.json` 继续只在本地并保持被忽略。
+
+### 2026-12-19 · 第 39 轮
+
+- 要求：本月支出分类也加上前两个月；颜色与累计折线图一致且不用虚线，条长就是比例；大排序按本月开销，小排序为本月、上月、上上月。
+- 处理：`build.py` 增加近三月分类汇总 `category_comparison`（月份顺序 本月 → 上月 → 上上月；分类按本月支出降序，本月为 0 的分类排最后，并列时依次用上月、上上月金额与分类名兜底；前两个月用完整自然月，本月截至统计日；占比 = 分类金额 ÷ 当月总支出）。分类卡改为“近三个月支出分类”：每个分类三根实心条，橙 = 本月、蓝 = 上月、青绿 = 上上月，与折线图同色；条长使用 `share_pct`；同步更新 README。
+- 验证：重跑 `build.py --as-of 2026-12-19` 成功。分类顺序为小月 → 三餐 → 购物 → 娱乐 → 学费 → 医疗 → 交通 → 住房 → 世界：前 7 个按本月金额降序，后 2 个本月为 0 排最后；本月分类占比合计 100.0%；上月、上上月全月总支出分别为 13302.35、13891.84。390px 分类截图与 1366px 桌面端检查正常，320px 无页面级横向溢出；HTML 仍无脚本、外链或逐笔明细。
+- 结果：公开 `data/stats.json` 与 `index.html` 已重新生成；敏感 `data/bills.json` 仍被 gitignore 忽略；折线图与月账单口径未改。
 
 ## 目录结构
 

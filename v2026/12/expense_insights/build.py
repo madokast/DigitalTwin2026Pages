@@ -104,6 +104,7 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
     )
     daily: dict[str, dict[int, int]] = defaultdict(lambda: defaultdict(int))
     current_by_category: dict[str, list[int]] = defaultdict(lambda: [0, 0])
+    category_by_month: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
     excluded_future = 0
     included = 0
 
@@ -130,6 +131,7 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
             bucket["expense"] -= cents  # 支出以正数表示；正数冲销会减少支出
             if ym in pace_months:
                 daily[ym][int(date_text[8:10])] -= cents
+                category_by_month[ym][category] -= cents
             if ym == current_ym:
                 current_by_category[category][0] -= cents
                 current_by_category[category][1] += 1
@@ -235,6 +237,53 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
         )
     ]
 
+    # 分类三个月对比：月份小组按“本月 → 上月 → 上上月”排列。
+    # 大排序以本月支出降序为主；本月为 0 时依次以上月、上上月、分类名兜底。
+    category_roles = (
+        ("current", "本月", current_ym),
+        ("last_month", "上月", _month(current_ym, -1)),
+        ("two_months_ago", "上上月", _month(current_ym, -2)),
+    )
+    month_expense_cents = {role: monthly[ym]["expense"] for role, _, ym in category_roles}
+    focus_categories: set[str] = set()
+    for _role, _label, ym in category_roles:
+        focus_categories.update(category_by_month[ym])
+    ordered_categories: list[tuple[str, tuple[int, int, int]]] = []
+    for category in focus_categories:
+        amounts = tuple(category_by_month[ym].get(category, 0) for _, _, ym in category_roles)
+        ordered_categories.append((category, amounts))
+    ordered_categories.sort(key=lambda item: (-item[1][0], -item[1][1], -item[1][2], item[0]))
+
+    category_rows = []
+    for category, amounts in ordered_categories:
+        category_rows.append(
+            {
+                "category": category,
+                "expense": {
+                    role: _to_yuan(amounts[index])
+                    for index, (role, _, _) in enumerate(category_roles)
+                },
+                "share_pct": {
+                    role: round(amounts[index] / month_expense_cents[role] * 100, 2)
+                    if month_expense_cents[role]
+                    else 0.0
+                    for index, (role, _, _) in enumerate(category_roles)
+                },
+            }
+        )
+    category_comparison = {
+        "months": [
+            {
+                "role": role,
+                "label": label,
+                "month": ym,
+                "total": _to_yuan(month_expense_cents[role]),
+            }
+            for role, label, ym in category_roles
+        ],
+        "categories": category_rows,
+    }
+
     total_income = sum(row["income"] for row in month_rows)
     total_expense = sum(row["expense"] for row in month_rows)
 
@@ -258,6 +307,7 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
             "days_in_month": _days_in_month(current_ym),
             "expense_by_category": expense_by_category,
         },
+        "category_comparison": category_comparison,
         "pace": {
             "cutoff_day": as_of.day,
             "status": status,
@@ -373,14 +423,31 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .daily-table tbody th { font-weight: 500; color: var(--muted); }
 .daily-table th:first-child, .daily-table td:first-child { text-align: left; }
 
-/* 本月支出分类 */
-.category-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 11px; }
-.cat-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 4px; font-size: 13px; }
-.cat-name { font-weight: 600; }
-.cat-figure { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
-.cat-figure .share { display: inline-block; min-width: 3.7em; margin-left: 4px; color: var(--muted); font-weight: 400; font-size: 11px; text-align: right; }
-.bar-track { height: 6px; background: #edf1f5; border-radius: 999px; overflow: hidden; }
-.bar-fill { display: block; height: 100%; border-radius: inherit; background: var(--current); }
+/* 近三个月支出分类：颜色与累计折线图一致，全部为实心条 */
+.cat-legend { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 13px; padding: 0; font-size: 11px; color: var(--muted); }
+.cat-legend-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.cat-legend-mark { display: inline-block; width: 18px; height: 5px; flex: none; border-radius: 3px; }
+.cat-legend-mark.current { background: var(--current); }
+.cat-legend-mark.last { background: var(--last); }
+.cat-legend-mark.prev2 { background: var(--prev2); }
+.cat-legend-month { color: var(--faint); font-variant-numeric: tabular-nums; }
+.category-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.cat-group { min-width: 0; }
+.cat-group + .cat-group { border-top: 1px solid #eef1f5; padding-top: 12px; }
+.cat-name { display: block; margin: 0 0 5px; font-size: 13px; font-weight: 700; line-height: 1.4; }
+.cat-rows { display: flex; flex-direction: column; gap: 5px; }
+.cat-row { display: grid; grid-template-columns: 3.1em minmax(0, 1fr) auto 3.7em; align-items: center; column-gap: 6px; min-width: 0; }
+.cat-month { font-size: 11px; line-height: 1.3; font-weight: 600; white-space: nowrap; }
+.cat-row.current .cat-month { color: var(--current); }
+.cat-row.last .cat-month { color: var(--last); }
+.cat-row.prev2 .cat-month { color: var(--prev2); }
+.cat-track { display: block; height: 7px; border-radius: 999px; background: #edf1f5; overflow: hidden; }
+.cat-fill { display: block; height: 100%; border-radius: inherit; }
+.cat-fill.current { background: var(--current); }
+.cat-fill.last { background: var(--last); }
+.cat-fill.prev2 { background: var(--prev2); }
+.cat-amount { font-size: 12px; font-weight: 600; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cat-share { font-size: 10.5px; color: var(--muted); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* 月账单列表 */
 .totals-line { margin: 0 0 11px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--soft); font-size: 11px; line-height: 1.7; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -601,25 +668,57 @@ def _daily_table_html(pace: dict[str, Any], month_days: int) -> str:
     )
 
 
-def _category_rows(current: dict[str, Any]) -> str:
-    total = current["expense"]
-    items = [item for item in current["expense_by_category"] if item["expense"] > 0]
-    if not items or total <= 0:
-        return '<p class="footnote">本月暂无支出分类数据。</p>'
-    rows = []
-    for item in items:
-        share = item["expense"] / total * 100
-        width = max(0.0, min(100.0, share))
-        rows.append(
-            "<li>"
-            '<div class="cat-head">'
-            f'<span class="cat-name">{_esc(item["category"])}</span>'
-            f'<span class="cat-figure">{_fmt_money(item["expense"])}<span class="share">{share:.1f}%</span></span>'
-            "</div>"
-            f'<div class="bar-track" aria-hidden="true"><span class="bar-fill" style="width:{width:.1f}%"></span></div>'
+def _category_comparison_html(comparison: dict[str, Any]) -> str:
+    months = comparison["months"]
+    categories = comparison["categories"]
+    if not categories:
+        return '<p class="footnote">暂无支出分类数据。</p>'
+
+    classes = {"current": "current", "last_month": "last", "two_months_ago": "prev2"}
+    legend_items = []
+    for month in months:
+        role = month["role"]
+        legend_items.append(
+            '<li class="cat-legend-item">'
+            f'<span class="cat-legend-mark {classes[role]}" aria-hidden="true"></span>'
+            f'{_esc(month["label"])} <span class="cat-legend-month">{_esc(month["month"])}</span>'
             "</li>"
         )
-    return '<ul class="category-list">\n' + "\n".join(rows) + "\n</ul>"
+    legend = (
+        '<ul class="cat-legend" aria-label="分类条形图图例（组内顺序：本月、上月、上上月）">'
+        + "".join(legend_items)
+        + "</ul>"
+    )
+
+    groups = []
+    for item in categories:
+        rows = []
+        for month in months:
+            role = month["role"]
+            share = float(item["share_pct"][role])
+            width = max(0.0, min(100.0, share))
+            rows.append(
+                f'<div class="cat-row {classes[role]}">'
+                f'<span class="cat-month">{_esc(month["label"])}</span>'
+                f'<span class="cat-track" aria-hidden="true"><span class="cat-fill {classes[role]}" style="width:{width:.2f}%"></span></span>'
+                f'<span class="cat-amount">{_fmt_money(item["expense"][role])}</span>'
+                f'<span class="cat-share">{share:.1f}%</span>'
+                "</div>"
+            )
+        groups.append(
+            '<li class="cat-group">'
+            f'<h3 class="cat-name">{_esc(item["category"])}</h3>'
+            '<div class="cat-rows">'
+            + "".join(rows)
+            + "</div></li>"
+        )
+
+    return (
+        legend
+        + '\n<ol class="category-list" aria-label="支出分类（按本月支出从高到低排序）">\n'
+        + "\n".join(groups)
+        + "\n</ol>"
+    )
 
 
 def _month_item(entry: dict[str, Any], current_month: str) -> str:
@@ -655,6 +754,7 @@ def _display_datetime(value: str) -> str:
 def render_html(stats: dict[str, Any]) -> str:
     current = stats["current_month"]
     pace = stats["pace"]
+    category_comparison = stats["category_comparison"]
     months = stats["months"]
     totals = stats["totals"]
     as_of = stats["as_of"]
@@ -759,12 +859,12 @@ def render_html(stats: dict[str, Any]) -> str:
     <div class="card-head">
       <div>
         <p class="eyebrow">分类</p>
-        <h2 id="category-heading">本月支出分类</h2>
+        <h2 id="category-heading">近三个月支出分类</h2>
       </div>
-      <p class="range">占本月支出</p>
+      <p class="range">占各月支出</p>
     </div>
-    {_category_rows(current)}
-    <p class="footnote">本月为截至 {cutoff} 日的不完整账单；收入尚未记录的月份会显示为 ¥0.00。</p>
+    {_category_comparison_html(category_comparison)}
+    <p class="footnote">条长 = 该分类金额 ÷ 当月总支出（各月分别计算），颜色与累计支出折线图一致。分类按本月支出从高到低，组内顺序为本月 → 上月 → 上上月；本月截至 {cutoff} 日，前两个月为完整月。</p>
   </section>
 
   <section class="card" aria-labelledby="months-heading">
