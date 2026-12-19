@@ -210,17 +210,17 @@ JSON 顶层字段：`schema_version`、`generated_at`、`count`、`date_min`、`
 
 - 顶层：`schema_version`、`generated_at`、`as_of`、`income_categories`、`included_count`、`excluded_future_count`、`totals`（含 `count`）、`months`、`current_month`、`category_comparison`、`pace`。
 - `current_month`：当月行加 `as_of_day`、`days_in_month`，以及按净支出降序的 `expense_by_category`（`category` / `expense` / `count`）。
-- `category_comparison`：近三月分类对比。`months` 按“本月 → 上月 → 上上月”排列（`role` / `label` / `month` / `total`）；`categories` 按本月支出降序（本月为 0 时依次以上月、上上月、分类名兜底），每项含 `category`、`expense`（`current` / `last_month` / `two_months_ago` 三月份金额）与 `share_pct`（该分类金额 ÷ 对应月份总支出 × 100，保留两位小数）。前两个月用完整自然月数据，本月用截至统计日的数据。
-- `pace`：`cutoff_day`（19）、`status`（`slower` / `faster` / `similar` / `mixed`）、`summary`、`series`、`comparisons`。`series` 按“上上月 → 上月 → 本月”给出 `role`、`label`、`month`、`days`、`month_days`、`cumulative`（逐日累计支出）、`total`（整条线末端累计）与 `same_period_total`（在第 `cutoff_day` 天的累计）。前两个月画全月（10 月 31 天、11 月 30 天），本月只画到统计日 19 日（19 个点）；`comparisons` 用三条线的 `same_period_total`，给出 `expense`、`diff`（本月 − 对比月；负数表示本月更少、更慢）与 `pct`。
+- `category_comparison`：近三月分类对比。`months` 按“12 月 → 11 月 → 10 月”（当前月 → 前一月 → 前两月）排列（`role` / `label` / `month` / `total`，`label` 为具体月份名）；`categories` 按当前月支出降序（当前月为 0 时依次以前一月、前两月、分类名兜底），每项含 `category`、`expense`（`current` / `last_month` / `two_months_ago` 三月份金额）与 `share_pct`（该分类金额 ÷ 对应月份总支出 × 100，保留两位小数）。前两个月用完整自然月数据，当前月用截至统计日的数据。
+- `pace`：`cutoff_day`（19）、`status`（`slower` / `faster` / `similar` / `mixed`）、`summary`、`series`、`comparisons`。`series` 按“10 月 → 11 月 → 12 月”给出 `role`、`label`（具体月份名）、`month`、`days`、`month_days`、`cumulative`（逐日累计支出）、`total`（整条线末端累计）与 `same_period_total`（在第 `cutoff_day` 天的累计）。前两个月画全月（10 月 31 天、11 月 30 天），12 月只画到统计日 19 日（19 个点）；`comparisons` 的 `label` 为 `11 月同期` / `10 月同期`，用三条线的 `same_period_total` 给出 `expense`、`diff`（当前月 − 对比月；负数表示更少、更慢）与 `pct`。
 
-当前结果（统计日 2026-12-19）：本月截至 19 日支出 4784.20，上上月同期 7673.73，上月同期 5838.26；判断为 **比前两个月都慢**（较上月同期 −1054.06 / −18.05%，较上上月同期 −2889.53 / −37.65%）。全月累计：上上月 13891.84、上月 13302.35。页面由以下几块组成（移动端单列，≥700px 时月账单两列）：
+当前结果（统计日 2026-12-19）：12 月截至 19 日支出 4784.20，10 月同期 7673.73，11 月同期 5838.26；判断为 **比 11 月、10 月同期都慢**（较 11 月同期 −1054.06 / −18.05%，较 10 月同期 −2889.53 / −37.65%）。全月累计：10 月 13891.84、11 月 13302.35。页面由以下几块组成（移动端单列，≥700px 时月账单两列）：
 
-- 本月账单速览：支出、快/慢标签、收入 / 结余 / 笔数、两个同期对比；
-- 近三个月累计支出折线图：内联 SVG，三条线用颜色 + 线型区分；前两个月画到各自月末，本月画到统计日 19 日，并用竖虚线标出同期对比位置；可展开每日累计数据表（含前两个完整月与本月截至日）；
-- 近三个月支出分类：本月、上月、上上月三根**实心**横条（橙、蓝、青绿，颜色与累计折线图一致，不用虚线），条长 = 该分类占当月总支出的比例；大排序按本月支出从高到低，组内小排序为本月 → 上月 → 上上月（本月为 0 的分类排最后）；
-- 月账单：近 12 个月卡片（当前月标“本月至今”），更早 36 个月折叠；含纳入月份合计与口径脚注。
+- 12 月账单速览：支出、快/慢标签、收入 / 结余 / 笔数、与 11 月、10 月的同期对比；
+- 近三个月累计支出折线图：内联 SVG，三条线用颜色 + 线型区分；11 月、10 月画到各自月末，12 月画到统计日 19 日，并用竖虚线标出同期对比位置；可展开每日累计数据表（含前两个完整月与 12 月截至日）；
+- 近三个月支出分类：12 月、11 月、10 月三根**实心**横条（橙、蓝、青绿，颜色与累计折线图一致，不用虚线），条长 = 该分类占当月总支出的比例；大排序按 12 月支出从高到低，组内小排序为 12 月 → 11 月 → 10 月（12 月为 0 的分类排最后）；
+- 月账单：近 12 个月卡片（12 月标“12 月至今”），更早 36 个月折叠；含纳入月份合计与口径脚注。
 
-页面只含汇总，不含逐笔明细或备注；`data/stats.json` 与 `index.html` 入库公开，`data/bills.json` 仍被 gitignore 忽略。已用无头 Edge 截图核对 390px 移动端（并检查 320px 无页面级横向溢出）与 1366px 桌面端。
+页面所有相对月份文案（本月、上月、上上月）都按实际数据渲染为具体月份名（当前为 12 月、11 月、10 月）；`stats.json` 的 `label` 与 `summary` 也返回具体月份名。页面只含汇总，不含逐笔明细或备注；`data/stats.json` 与 `index.html` 入库公开，`data/bills.json` 仍被 gitignore 忽略。已用无头 Edge 截图核对 390px 移动端（并检查 320px 无页面级横向溢出）与 1366px 桌面端。
 
 ## 提交约定（必须遵守）
 
@@ -529,6 +529,13 @@ git config --get core.hooksPath
 - 处理：`build.py` 增加近三月分类汇总 `category_comparison`（月份顺序 本月 → 上月 → 上上月；分类按本月支出降序，本月为 0 的分类排最后，并列时依次用上月、上上月金额与分类名兜底；前两个月用完整自然月，本月截至统计日；占比 = 分类金额 ÷ 当月总支出）。分类卡改为“近三个月支出分类”：每个分类三根实心条，橙 = 本月、蓝 = 上月、青绿 = 上上月，与折线图同色；条长使用 `share_pct`；同步更新 README。
 - 验证：重跑 `build.py --as-of 2026-12-19` 成功。分类顺序为小月 → 三餐 → 购物 → 娱乐 → 学费 → 医疗 → 交通 → 住房 → 世界：前 7 个按本月金额降序，后 2 个本月为 0 排最后；本月分类占比合计 100.0%；上月、上上月全月总支出分别为 13302.35、13891.84。390px 分类截图与 1366px 桌面端检查正常，320px 无页面级横向溢出；HTML 仍无脚本、外链或逐笔明细。
 - 结果：公开 `data/stats.json` 与 `index.html` 已重新生成；敏感 `data/bills.json` 仍被 gitignore 忽略；折线图与月账单口径未改。
+
+### 2026-12-19 · 第 40 轮
+
+- 要求：所有“本月、上月、上上月”改用渲染后的具体月份名（例如 `12 月`、`10 月`）。
+- 处理：`build.py` 新增 `_month_label()` 把 `YYYY-MM` 转成 `M 月`；`pace.series[].label`、`pace.comparisons[].label`、`pace.summary`、`category_comparison.months[].label` 全部改为具体月份名。HTML 中的标题/副标题、快慢标签、对比卡、折线图图例与 aria、每日数据表表头、分类图例与行标签、月账单“12 月至今”标签、脚注、meta description 与 CLI 输出全部同步；`stats.json` 与渲染后 HTML 中已无“本月 / 上月 / 上上月”文案。顺带把 359px 以下的月账单金额列缩小到 11.5px / 间距 2px，修掉 320px 下 4px 的轻微溢出。
+- 验证：重跑 `build.py --as-of 2026-12-19` 成功；`summary` 现为“比 11 月、10 月同期都慢”，系列 label 为 `10 月 / 11 月 / 12 月`，分类月份按 `12 月 → 11 月 → 10 月`。390px 顶部与分类截图、1366px 桌面端截图检查正常；320px 复测 `htmlScroll == clientWidth == 305`、无页面级溢出元素；数值与占比未变。HTML 仍无脚本、外链或逐笔明细。
+- 结果：公开 `data/stats.json` 与 `index.html` 已重新生成；敏感 `data/bills.json` 仍被 gitignore 忽略。
 
 ## 目录结构
 

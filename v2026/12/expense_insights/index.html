@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="description" content="截至 2026-12-19 的账单洞察：本月账单、近三个月累计支出对比与月度账单。">
+<meta name="description" content="截至 2026-12-19 的账单洞察：12 月账单、近三个月累计支出对比与月度账单。">
 <title>账单洞察 · 2026 年 12 月</title>
 <style>
 :root {
@@ -52,7 +52,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .range { margin: 0 0 1px; font-size: 11px; line-height: 1.5; color: var(--muted); text-align: right; }
 .period { color: var(--muted); font-size: 12px; font-weight: 500; white-space: nowrap; }
 
-/* 本月账单速览 */
+/* 当月账单速览 */
 .hero { padding: 18px 16px; }
 .hero .eyebrow { margin-bottom: 3px; }
 .hero-label { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
@@ -113,7 +113,6 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .cat-legend-mark.current { background: var(--current); }
 .cat-legend-mark.last { background: var(--last); }
 .cat-legend-mark.prev2 { background: var(--prev2); }
-.cat-legend-month { color: var(--faint); font-variant-numeric: tabular-nums; }
 .category-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .cat-group { min-width: 0; }
 .cat-group + .cat-group { border-top: 1px solid #eef1f5; padding-top: 12px; }
@@ -183,7 +182,8 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
   .cmp-grid { gap: 6px; }
   .cmp { padding: 9px; }
   .cmp-value { font-size: 17px; }
-  .month-values dd { font-size: 12px; }
+  .month-values { gap: 2px; }
+  .month-values dd { font-size: 11.5px; }
 }
 </style>
 </head>
@@ -195,23 +195,23 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
       <h1>账单洞察</h1>
       <p class="header-sub">截至 2026-12-19 · 48 个月 · 6,401 笔</p>
     </div>
-    <p class="updated">更新于<time datetime="2026-12-19T13:58:51+08:00">2026-12-19 13:58</time></p>
+    <p class="updated">更新于<time datetime="2026-12-19T14:48:18+08:00">2026-12-19 14:48</time></p>
   </div>
 </header>
 <main>
   <section class="card hero" aria-labelledby="current-bill-title">
-    <p class="eyebrow">本月账单</p>
+    <p class="eyebrow">12 月账单</p>
     <h2 id="current-bill-title">2026 年 12 月 <span class="period">· 截至 19 日</span></h2>
-    <p class="hero-label">本月支出</p>
+    <p class="hero-label">12 月支出</p>
     <p class="hero-amount">¥4,784.20</p>
-    <p class="verdict slower"><span class="arrow" aria-hidden="true">↓</span>比前两个月都慢</p>
+    <p class="verdict slower"><span class="arrow" aria-hidden="true">↓</span>比 11 月、10 月同期都慢</p>
     <ul class="hero-substats">
       <li>收入 <strong>¥0.00</strong></li>
       <li>结余 <strong class="negative">−¥4,784.20</strong></li>
-      <li>本月至今 <strong>83 笔</strong></li>
+      <li>12 月至今 <strong>83 笔</strong></li>
     </ul>
     <div class="cmp-grid">
-      <div class="cmp"><p class="cmp-title">较上月同期</p><p class="cmp-value down">−¥1,054.06</p><p class="cmp-note"><span>上月同期 ¥5,838.26</span><span class="cmp-pct">少 18.1%</span></p></div><div class="cmp"><p class="cmp-title">较上上月同期</p><p class="cmp-value down">−¥2,889.53</p><p class="cmp-note"><span>上上月同期 ¥7,673.73</span><span class="cmp-pct">少 37.7%</span></p></div>
+      <div class="cmp"><p class="cmp-title">较 11 月同期</p><p class="cmp-value down">−¥1,054.06</p><p class="cmp-note"><span>11 月同期 ¥5,838.26</span><span class="cmp-pct">少 18.1%</span></p></div><div class="cmp"><p class="cmp-title">较 10 月同期</p><p class="cmp-value down">−¥2,889.53</p><p class="cmp-note"><span>10 月同期 ¥7,673.73</span><span class="cmp-pct">少 37.7%</span></p></div>
     </div>
   </section>
 
@@ -223,8 +223,8 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
       </div>
       <p class="range">每月 1 日至月末</p>
     </div>
-    <svg class="chart-svg" viewBox="0 0 340 228" role="img" aria-label="近三个月累计支出折线图（上月、上上月为全月，本月截至 19 日）：本月 4,784.20 元，上月全月 13,302.35 元，上上月全月 13,891.84 元" xmlns="http://www.w3.org/2000/svg">
-<title>近三个月累计支出折线图（上月、上上月为全月，本月截至 19 日）：本月 4,784.20 元，上月全月 13,302.35 元，上上月全月 13,891.84 元</title>
+    <svg class="chart-svg" viewBox="0 0 340 228" role="img" aria-label="近三个月累计支出折线图（11 月、10 月为全月，12 月截至 19 日）：12 月 4,784.20 元，11 月全月 13,302.35 元，10 月全月 13,891.84 元" xmlns="http://www.w3.org/2000/svg">
+<title>近三个月累计支出折线图（11 月、10 月为全月，12 月截至 19 日）：12 月 4,784.20 元，11 月全月 13,302.35 元，10 月全月 13,891.84 元</title>
 <line class="grid grid-zero" x1="44" y1="200.0" x2="330" y2="200.0"/>
 <text class="axis-label" x="38" y="203.5" text-anchor="end">0</text>
 <line class="grid" x1="44" y1="153.0" x2="330" y2="153.0"/>
@@ -259,17 +259,17 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 <path class="series" d="M 44.0 200.0 L 53.2 198.3 L 62.5 197.8 L 71.7 196.6 L 80.9 195.2 L 90.1 179.7 L 99.4 176.8 L 108.6 165.9 L 117.8 164.6 L 127.0 162.5 L 136.3 160.1 L 145.5 159.9 L 154.7 159.3 L 163.9 156.6 L 173.2 146.5 L 182.4 146.2 L 191.6 146.1 L 200.8 146.1 L 210.1 143.8 L 219.3 143.8" stroke="#c2410c" stroke-width="2.8"/>
 <circle class="dot" cx="219.3" cy="143.8" r="3.2" fill="#c2410c"/>
 </svg>
-    <ul class="legend" aria-label="图例（上月与上上月为全月累计，本月截至统计日）">
-<li><span class="legend-key"><span class="swatch current" aria-hidden="true"></span>本月 <span class="legend-month">2026-12 · 至 19 日</span></span><strong>¥4,784.20</strong></li>
-<li><span class="legend-key"><span class="swatch last" aria-hidden="true"></span>上月 <span class="legend-month">2026-11 · 全月</span></span><strong>¥13,302.35</strong></li>
-<li><span class="legend-key"><span class="swatch prev2" aria-hidden="true"></span>上上月 <span class="legend-month">2026-10 · 全月</span></span><strong>¥13,891.84</strong></li>
+    <ul class="legend" aria-label="图例（11 月、10 月为全月累计，12 月截至统计日）">
+<li><span class="legend-key"><span class="swatch current" aria-hidden="true"></span>12 月 <span class="legend-month">· 至 19 日</span></span><strong>¥4,784.20</strong></li>
+<li><span class="legend-key"><span class="swatch last" aria-hidden="true"></span>11 月 <span class="legend-month">· 全月</span></span><strong>¥13,302.35</strong></li>
+<li><span class="legend-key"><span class="swatch prev2" aria-hidden="true"></span>10 月 <span class="legend-month">· 全月</span></span><strong>¥13,891.84</strong></li>
 </ul>
-    <p class="footnote">上月、上上月画完整自然月，本月只画到统计日（19 日），不补造未来数据；竖虚线处是同期对比点。同样的天数内，线越低、越平，花得越慢。</p>
+    <p class="footnote">11 月、10 月画完整自然月，12 月只画到统计日（19 日），不补造未来数据；竖虚线处是同期对比点。同样的天数内，线越低、越平，花得越慢。</p>
     <details class="data-details">
 <summary>查看每日累计数据（单位：元）</summary>
 <div class="table-scroll">
 <table class="daily-table">
-<thead><tr><th scope="col">日</th><th scope="col">上上月 2026-10</th><th scope="col">上月 2026-11</th><th scope="col">本月 2026-12</th></tr></thead>
+<thead><tr><th scope="col">日</th><th scope="col">10 月</th><th scope="col">11 月</th><th scope="col">12 月</th></tr></thead>
 <tbody>
 <tr><th scope="row">1</th><td>1,530.65</td><td>865.77</td><td>144.82</td></tr>
 <tr><th scope="row">2</th><td>3,114.70</td><td>1,002.67</td><td>184.77</td></tr>
@@ -316,19 +316,19 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
       </div>
       <p class="range">占各月支出</p>
     </div>
-    <ul class="cat-legend" aria-label="分类条形图图例（组内顺序：本月、上月、上上月）"><li class="cat-legend-item"><span class="cat-legend-mark current" aria-hidden="true"></span>本月 <span class="cat-legend-month">2026-12</span></li><li class="cat-legend-item"><span class="cat-legend-mark last" aria-hidden="true"></span>上月 <span class="cat-legend-month">2026-11</span></li><li class="cat-legend-item"><span class="cat-legend-mark prev2" aria-hidden="true"></span>上上月 <span class="cat-legend-month">2026-10</span></li></ul>
-<ol class="category-list" aria-label="支出分类（按本月支出从高到低排序）">
-<li class="cat-group"><h3 class="cat-name">小月</h3><div class="cat-rows"><div class="cat-row current"><span class="cat-month">本月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill current" style="width:63.53%"></span></span><span class="cat-amount">¥3,039.38</span><span class="cat-share">63.5%</span></div><div class="cat-row last"><span class="cat-month">上月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill last" style="width:41.93%"></span></span><span class="cat-amount">¥5,577.42</span><span class="cat-share">41.9%</span></div><div class="cat-row prev2"><span class="cat-month">上上月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill prev2" style="width:42.47%"></span></span><span class="cat-amount">¥5,899.68</span><span class="cat-share">42.5%</span></div></div></li>
-<li class="cat-group"><h3 class="cat-name">三餐</h3><div class="cat-rows"><div class="cat-row current"><span class="cat-month">本月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill current" style="width:24.67%"></span></span><span class="cat-amount">¥1,180.16</span><span class="cat-share">24.7%</span></div><div class="cat-row last"><span class="cat-month">上月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill last" style="width:21.17%"></span></span><span class="cat-amount">¥2,816.69</span><span class="cat-share">21.2%</span></div><div class="cat-row prev2"><span class="cat-month">上上月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill prev2" style="width:17.85%"></span></span><span class="cat-amount">¥2,479.22</span><span class="cat-share">17.9%</span></div></div></li>
-<li class="cat-group"><h3 class="cat-name">购物</h3><div class="cat-rows"><div class="cat-row current"><span class="cat-month">本月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill current" style="width:8.23%"></span></span><span class="cat-amount">¥393.90</span><span class="cat-share">8.2%</span></div><div class="cat-row last"><span class="cat-month">上月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill last" style="width:3.00%"></span></span><span class="cat-amount">¥398.58</span><span class="cat-share">3.0%</span></div><div class="cat-row prev2"><span class="cat-month">上上月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill prev2" style="width:2.65%"></span></span><span class="cat-amount">¥368.80</span><span class="cat-share">2.6%</span></div></div></li>
-<li class="cat-group"><h3 class="cat-name">娱乐</h3><div class="cat-rows"><div class="cat-row current"><span class="cat-month">本月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill current" style="width:1.63%"></span></span><span class="cat-amount">¥78.00</span><span class="cat-share">1.6%</span></div><div class="cat-row last"><span class="cat-month">上月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill last" style="width:0.89%"></span></span><span class="cat-amount">¥118.00</span><span class="cat-share">0.9%</span></div><div class="cat-row prev2"><span class="cat-month">上上月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill prev2" style="width:1.22%"></span></span><span class="cat-amount">¥170.00</span><span class="cat-share">1.2%</span></div></div></li>
-<li class="cat-group"><h3 class="cat-name">学费</h3><div class="cat-rows"><div class="cat-row current"><span class="cat-month">本月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill current" style="width:1.40%"></span></span><span class="cat-amount">¥67.07</span><span class="cat-share">1.4%</span></div><div class="cat-row last"><span class="cat-month">上月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill last" style="width:0.77%"></span></span><span class="cat-amount">¥102.07</span><span class="cat-share">0.8%</span></div><div class="cat-row prev2"><span class="cat-month">上上月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill prev2" style="width:0.21%"></span></span><span class="cat-amount">¥29.80</span><span class="cat-share">0.2%</span></div></div></li>
-<li class="cat-group"><h3 class="cat-name">医疗</h3><div class="cat-rows"><div class="cat-row current"><span class="cat-month">本月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill current" style="width:0.40%"></span></span><span class="cat-amount">¥18.90</span><span class="cat-share">0.4%</span></div><div class="cat-row last"><span class="cat-month">上月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill last" style="width:3.27%"></span></span><span class="cat-amount">¥435.30</span><span class="cat-share">3.3%</span></div><div class="cat-row prev2"><span class="cat-month">上上月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill prev2" style="width:4.67%"></span></span><span class="cat-amount">¥649.24</span><span class="cat-share">4.7%</span></div></div></li>
-<li class="cat-group"><h3 class="cat-name">交通</h3><div class="cat-rows"><div class="cat-row current"><span class="cat-month">本月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill current" style="width:0.14%"></span></span><span class="cat-amount">¥6.79</span><span class="cat-share">0.1%</span></div><div class="cat-row last"><span class="cat-month">上月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill last" style="width:0.12%"></span></span><span class="cat-amount">¥16.00</span><span class="cat-share">0.1%</span></div><div class="cat-row prev2"><span class="cat-month">上上月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill prev2" style="width:0.12%"></span></span><span class="cat-amount">¥16.70</span><span class="cat-share">0.1%</span></div></div></li>
-<li class="cat-group"><h3 class="cat-name">住房</h3><div class="cat-rows"><div class="cat-row current"><span class="cat-month">本月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill current" style="width:0.00%"></span></span><span class="cat-amount">¥0.00</span><span class="cat-share">0.0%</span></div><div class="cat-row last"><span class="cat-month">上月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill last" style="width:20.21%"></span></span><span class="cat-amount">¥2,689.00</span><span class="cat-share">20.2%</span></div><div class="cat-row prev2"><span class="cat-month">上上月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill prev2" style="width:19.54%"></span></span><span class="cat-amount">¥2,714.00</span><span class="cat-share">19.5%</span></div></div></li>
-<li class="cat-group"><h3 class="cat-name">世界</h3><div class="cat-rows"><div class="cat-row current"><span class="cat-month">本月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill current" style="width:0.00%"></span></span><span class="cat-amount">¥0.00</span><span class="cat-share">0.0%</span></div><div class="cat-row last"><span class="cat-month">上月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill last" style="width:8.64%"></span></span><span class="cat-amount">¥1,149.29</span><span class="cat-share">8.6%</span></div><div class="cat-row prev2"><span class="cat-month">上上月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill prev2" style="width:11.26%"></span></span><span class="cat-amount">¥1,564.40</span><span class="cat-share">11.3%</span></div></div></li>
+    <ul class="cat-legend" aria-label="分类条形图图例（组内顺序：12 月、11 月、10 月）"><li class="cat-legend-item"><span class="cat-legend-mark current" aria-hidden="true"></span>12 月</li><li class="cat-legend-item"><span class="cat-legend-mark last" aria-hidden="true"></span>11 月</li><li class="cat-legend-item"><span class="cat-legend-mark prev2" aria-hidden="true"></span>10 月</li></ul>
+<ol class="category-list" aria-label="支出分类（按 12 月支出从高到低排序）">
+<li class="cat-group"><h3 class="cat-name">小月</h3><div class="cat-rows"><div class="cat-row current"><span class="cat-month">12 月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill current" style="width:63.53%"></span></span><span class="cat-amount">¥3,039.38</span><span class="cat-share">63.5%</span></div><div class="cat-row last"><span class="cat-month">11 月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill last" style="width:41.93%"></span></span><span class="cat-amount">¥5,577.42</span><span class="cat-share">41.9%</span></div><div class="cat-row prev2"><span class="cat-month">10 月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill prev2" style="width:42.47%"></span></span><span class="cat-amount">¥5,899.68</span><span class="cat-share">42.5%</span></div></div></li>
+<li class="cat-group"><h3 class="cat-name">三餐</h3><div class="cat-rows"><div class="cat-row current"><span class="cat-month">12 月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill current" style="width:24.67%"></span></span><span class="cat-amount">¥1,180.16</span><span class="cat-share">24.7%</span></div><div class="cat-row last"><span class="cat-month">11 月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill last" style="width:21.17%"></span></span><span class="cat-amount">¥2,816.69</span><span class="cat-share">21.2%</span></div><div class="cat-row prev2"><span class="cat-month">10 月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill prev2" style="width:17.85%"></span></span><span class="cat-amount">¥2,479.22</span><span class="cat-share">17.9%</span></div></div></li>
+<li class="cat-group"><h3 class="cat-name">购物</h3><div class="cat-rows"><div class="cat-row current"><span class="cat-month">12 月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill current" style="width:8.23%"></span></span><span class="cat-amount">¥393.90</span><span class="cat-share">8.2%</span></div><div class="cat-row last"><span class="cat-month">11 月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill last" style="width:3.00%"></span></span><span class="cat-amount">¥398.58</span><span class="cat-share">3.0%</span></div><div class="cat-row prev2"><span class="cat-month">10 月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill prev2" style="width:2.65%"></span></span><span class="cat-amount">¥368.80</span><span class="cat-share">2.6%</span></div></div></li>
+<li class="cat-group"><h3 class="cat-name">娱乐</h3><div class="cat-rows"><div class="cat-row current"><span class="cat-month">12 月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill current" style="width:1.63%"></span></span><span class="cat-amount">¥78.00</span><span class="cat-share">1.6%</span></div><div class="cat-row last"><span class="cat-month">11 月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill last" style="width:0.89%"></span></span><span class="cat-amount">¥118.00</span><span class="cat-share">0.9%</span></div><div class="cat-row prev2"><span class="cat-month">10 月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill prev2" style="width:1.22%"></span></span><span class="cat-amount">¥170.00</span><span class="cat-share">1.2%</span></div></div></li>
+<li class="cat-group"><h3 class="cat-name">学费</h3><div class="cat-rows"><div class="cat-row current"><span class="cat-month">12 月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill current" style="width:1.40%"></span></span><span class="cat-amount">¥67.07</span><span class="cat-share">1.4%</span></div><div class="cat-row last"><span class="cat-month">11 月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill last" style="width:0.77%"></span></span><span class="cat-amount">¥102.07</span><span class="cat-share">0.8%</span></div><div class="cat-row prev2"><span class="cat-month">10 月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill prev2" style="width:0.21%"></span></span><span class="cat-amount">¥29.80</span><span class="cat-share">0.2%</span></div></div></li>
+<li class="cat-group"><h3 class="cat-name">医疗</h3><div class="cat-rows"><div class="cat-row current"><span class="cat-month">12 月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill current" style="width:0.40%"></span></span><span class="cat-amount">¥18.90</span><span class="cat-share">0.4%</span></div><div class="cat-row last"><span class="cat-month">11 月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill last" style="width:3.27%"></span></span><span class="cat-amount">¥435.30</span><span class="cat-share">3.3%</span></div><div class="cat-row prev2"><span class="cat-month">10 月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill prev2" style="width:4.67%"></span></span><span class="cat-amount">¥649.24</span><span class="cat-share">4.7%</span></div></div></li>
+<li class="cat-group"><h3 class="cat-name">交通</h3><div class="cat-rows"><div class="cat-row current"><span class="cat-month">12 月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill current" style="width:0.14%"></span></span><span class="cat-amount">¥6.79</span><span class="cat-share">0.1%</span></div><div class="cat-row last"><span class="cat-month">11 月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill last" style="width:0.12%"></span></span><span class="cat-amount">¥16.00</span><span class="cat-share">0.1%</span></div><div class="cat-row prev2"><span class="cat-month">10 月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill prev2" style="width:0.12%"></span></span><span class="cat-amount">¥16.70</span><span class="cat-share">0.1%</span></div></div></li>
+<li class="cat-group"><h3 class="cat-name">住房</h3><div class="cat-rows"><div class="cat-row current"><span class="cat-month">12 月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill current" style="width:0.00%"></span></span><span class="cat-amount">¥0.00</span><span class="cat-share">0.0%</span></div><div class="cat-row last"><span class="cat-month">11 月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill last" style="width:20.21%"></span></span><span class="cat-amount">¥2,689.00</span><span class="cat-share">20.2%</span></div><div class="cat-row prev2"><span class="cat-month">10 月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill prev2" style="width:19.54%"></span></span><span class="cat-amount">¥2,714.00</span><span class="cat-share">19.5%</span></div></div></li>
+<li class="cat-group"><h3 class="cat-name">世界</h3><div class="cat-rows"><div class="cat-row current"><span class="cat-month">12 月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill current" style="width:0.00%"></span></span><span class="cat-amount">¥0.00</span><span class="cat-share">0.0%</span></div><div class="cat-row last"><span class="cat-month">11 月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill last" style="width:8.64%"></span></span><span class="cat-amount">¥1,149.29</span><span class="cat-share">8.6%</span></div><div class="cat-row prev2"><span class="cat-month">10 月</span><span class="cat-track" aria-hidden="true"><span class="cat-fill prev2" style="width:11.26%"></span></span><span class="cat-amount">¥1,564.40</span><span class="cat-share">11.3%</span></div></div></li>
 </ol>
-    <p class="footnote">条长 = 该分类金额 ÷ 当月总支出（各月分别计算），颜色与累计支出折线图一致。分类按本月支出从高到低，组内顺序为本月 → 上月 → 上上月；本月截至 19 日，前两个月为完整月。</p>
+    <p class="footnote">条长 = 该分类金额 ÷ 当月总支出（各月分别计算），颜色与累计支出折线图一致。分类按 12 月支出从高到低，组内顺序为 12 月 → 11 月 → 10 月；12 月截至 19 日，11 月、10 月为完整月。</p>
   </section>
 
   <section class="card" aria-labelledby="months-heading">
@@ -341,7 +341,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
     </div>
     <p class="totals-line">已纳入 48 个月合计：收入 <strong>¥833,469.18</strong><span class="sep">·</span>支出 <strong>¥736,991.89</strong><span class="sep">·</span>结余 <strong>¥96,477.29</strong></p>
     <ol class="month-grid">
-<li class="month-item is-current"><div class="month-meta"><span class="month-name">2026 年 12 月</span><span class="chip">本月至今</span><span class="month-count">83 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥0.00</dd></div><div><dt>支出</dt><dd>¥4,784.20</dd></div><div><dt>结余</dt><dd class="negative">−¥4,784.20</dd></div></dl></li>
+<li class="month-item is-current"><div class="month-meta"><span class="month-name">2026 年 12 月</span><span class="chip">12 月至今</span><span class="month-count">83 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥0.00</dd></div><div><dt>支出</dt><dd>¥4,784.20</dd></div><div><dt>结余</dt><dd class="negative">−¥4,784.20</dd></div></dl></li>
 <li class="month-item"><div class="month-meta"><span class="month-name">2026 年 11 月</span><span class="month-count">177 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥18,102.82</dd></div><div><dt>支出</dt><dd>¥13,302.35</dd></div><div><dt>结余</dt><dd>¥4,800.47</dd></div></dl></li>
 <li class="month-item"><div class="month-meta"><span class="month-name">2026 年 10 月</span><span class="month-count">203 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥21,702.82</dd></div><div><dt>支出</dt><dd>¥13,891.84</dd></div><div><dt>结余</dt><dd>¥7,810.98</dd></div></dl></li>
 <li class="month-item"><div class="month-meta"><span class="month-name">2026 年 9 月</span><span class="month-count">188 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥18,102.83</dd></div><div><dt>支出</dt><dd>¥13,834.19</dd></div><div><dt>结余</dt><dd>¥4,268.64</dd></div></dl></li>
@@ -397,8 +397,8 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 <footer class="site-footer">
   <div class="foot-inner">
     <p><strong>口径</strong>　收入 = 工资 + 其他收入；支出 = 其余分类带符号金额之和取反（正数报销、退款会冲减支出）；结余 = 收入 − 支出。</p>
-    <p>统计截至 2026-12-19；已排除 20 条晚于该日期的未来记录；金额单位为元。“本月”是截至统计日的不完整月份。</p>
-    <p>更新于 2026-12-19 13:58 · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
+    <p>统计截至 2026-12-19；已排除 20 条晚于该日期的未来记录；金额单位为元。12 月为截至统计日的不完整月份。</p>
+    <p>更新于 2026-12-19 14:48 · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
   </div>
 </footer>
 </body>

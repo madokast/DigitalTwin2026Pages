@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-19T13:58:51+08:00",
+  "generated_at": "2026-12-19T14:48:18+08:00",
   "as_of": "2026-12-19",
   "income_categories": [
     "工资",
@@ -451,19 +451,19 @@
     "months": [
       {
         "role": "current",
-        "label": "本月",
+        "label": "12 月",
         "month": "2026-12",
         "total": 4784.2
       },
       {
         "role": "last_month",
-        "label": "上月",
+        "label": "11 月",
         "month": "2026-11",
         "total": 13302.35
       },
       {
         "role": "two_months_ago",
-        "label": "上上月",
+        "label": "10 月",
         "month": "2026-10",
         "total": 13891.84
       }
@@ -591,11 +591,11 @@
   "pace": {
     "cutoff_day": 19,
     "status": "slower",
-    "summary": "比前两个月都慢",
+    "summary": "比 11 月、10 月同期都慢",
     "series": [
       {
         "role": "two_months_ago",
-        "label": "上上月",
+        "label": "10 月",
         "month": "2026-10",
         "days": 31,
         "month_days": 31,
@@ -637,7 +637,7 @@
       },
       {
         "role": "last_month",
-        "label": "上月",
+        "label": "11 月",
         "month": "2026-11",
         "days": 30,
         "month_days": 30,
@@ -678,7 +678,7 @@
       },
       {
         "role": "current",
-        "label": "本月",
+        "label": "12 月",
         "month": "2026-12",
         "days": 19,
         "month_days": 31,
@@ -710,7 +710,7 @@
     "comparisons": [
       {
         "role": "last_month",
-        "label": "上月同期",
+        "label": "11 月同期",
         "month": "2026-11",
         "expense": 5838.26,
         "diff": -1054.06,
@@ -718,7 +718,7 @@
       },
       {
         "role": "two_months_ago",
-        "label": "上上月同期",
+        "label": "10 月同期",
         "month": "2026-10",
         "expense": 7673.73,
         "diff": -2889.53,

@@ -79,6 +79,11 @@ def _fmt_signed(value: float) -> str:
     return "¥0.00"
 
 
+def _month_label(ym: str) -> str:
+    """把 YYYY-MM 转成展示用的具体月份名，例如 2026-12 → 12 月。"""
+    return f"{int(ym.split('-')[1])} 月"
+
+
 # ---------------------------------------------------------------------------
 # 分析：只读 bills.json 的结构化明细
 # ---------------------------------------------------------------------------
@@ -163,10 +168,15 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
     # 同期快慢对比仍取三条线在第 as_of.day 天的值。
     series: list[dict[str, Any]] = []
     same_period_cents: dict[str, int] = {}
+    prev1_ym = _month(current_ym, -1)
+    prev2_ym = _month(current_ym, -2)
+    prev1_label = _month_label(prev1_ym)
+    prev2_label = _month_label(prev2_ym)
+    current_label = _month_label(current_ym)
     roles = (
-        ("two_months_ago", "上上月", _month(current_ym, -2)),
-        ("last_month", "上月", _month(current_ym, -1)),
-        ("current", "本月", current_ym),
+        ("two_months_ago", prev2_label, prev2_ym),
+        ("last_month", prev1_label, prev1_ym),
+        ("current", current_label, current_ym),
     )
     for role, label, ym in roles:
         month_days = _days_in_month(ym)
@@ -201,18 +211,18 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
     diff2 = cur_total - prev2_total
 
     if diff1 < 0 and diff2 < 0:
-        status, summary = "slower", "比前两个月都慢"
+        status, summary = "slower", f"比 {prev1_label}、{prev2_label}同期都慢"
     elif diff1 > 0 and diff2 > 0:
-        status, summary = "faster", "比前两个月都快"
+        status, summary = "faster", f"比 {prev1_label}、{prev2_label}同期都快"
     elif diff1 == 0 and diff2 == 0:
-        status, summary = "similar", "与前两个月同期持平"
+        status, summary = "similar", f"与 {prev1_label}、{prev2_label}同期持平"
     else:
         status = "mixed"
 
         def speed(diff: int) -> str:
             return "慢" if diff < 0 else "快" if diff > 0 else "持平"
 
-        summary = f"较上月同期{speed(diff1)}，较上上月同期{speed(diff2)}"
+        summary = f"较 {prev1_label}同期{speed(diff1)}，较 {prev2_label}同期{speed(diff2)}"
 
     def comparison(role: str, label: str, ym: str, base: int, diff: int) -> dict[str, Any]:
         pct = round(diff / base * 100, 2) if base != 0 else None
@@ -226,8 +236,8 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
         }
 
     comparisons = [
-        comparison("last_month", "上月同期", _month(current_ym, -1), prev1_total, diff1),
-        comparison("two_months_ago", "上上月同期", _month(current_ym, -2), prev2_total, diff2),
+        comparison("last_month", f"{prev1_label}同期", prev1_ym, prev1_total, diff1),
+        comparison("two_months_ago", f"{prev2_label}同期", prev2_ym, prev2_total, diff2),
     ]
 
     expense_by_category = [
@@ -237,12 +247,12 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
         )
     ]
 
-    # 分类三个月对比：月份小组按“本月 → 上月 → 上上月”排列。
-    # 大排序以本月支出降序为主；本月为 0 时依次以上月、上上月、分类名兜底。
+    # 分类三个月对比：月份小组按“当前月 → 上月 → 上上月”排列，展示时用具体月份名。
+    # 大排序以当前月支出降序为主；为 0 时依次以上月、上上月、分类名兜底。
     category_roles = (
-        ("current", "本月", current_ym),
-        ("last_month", "上月", _month(current_ym, -1)),
-        ("two_months_ago", "上上月", _month(current_ym, -2)),
+        ("current", current_label, current_ym),
+        ("last_month", prev1_label, prev1_ym),
+        ("two_months_ago", prev2_label, prev2_ym),
     )
     month_expense_cents = {role: monthly[ym]["expense"] for role, _, ym in category_roles}
     focus_categories: set[str] = set()
@@ -369,7 +379,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .range { margin: 0 0 1px; font-size: 11px; line-height: 1.5; color: var(--muted); text-align: right; }
 .period { color: var(--muted); font-size: 12px; font-weight: 500; white-space: nowrap; }
 
-/* 本月账单速览 */
+/* 当月账单速览 */
 .hero { padding: 18px 16px; }
 .hero .eyebrow { margin-bottom: 3px; }
 .hero-label { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
@@ -430,7 +440,6 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .cat-legend-mark.current { background: var(--current); }
 .cat-legend-mark.last { background: var(--last); }
 .cat-legend-mark.prev2 { background: var(--prev2); }
-.cat-legend-month { color: var(--faint); font-variant-numeric: tabular-nums; }
 .category-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .cat-group { min-width: 0; }
 .cat-group + .cat-group { border-top: 1px solid #eef1f5; padding-top: 12px; }
@@ -500,7 +509,8 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
   .cmp-grid { gap: 6px; }
   .cmp { padding: 9px; }
   .cmp-value { font-size: 17px; }
-  .month-values dd { font-size: 12px; }
+  .month-values { gap: 2px; }
+  .month-values dd { font-size: 11.5px; }
 }
 """
 
@@ -557,11 +567,14 @@ def _svg_chart(pace: dict[str, Any], month_days: int) -> str:
     def y_at(value: float) -> float:
         return top + plot_h * (1 - value / y_max)
 
+    current_label = series["current"]["label"]
+    last_label = series["last_month"]["label"]
+    prev2_label = series["two_months_ago"]["label"]
     aria = (
-        f"近三个月累计支出折线图（上月、上上月为全月，本月截至 {cutoff} 日）："
-        f"本月 {series['current']['total']:,.2f} 元，"
-        f"上月全月 {series['last_month']['total']:,.2f} 元，"
-        f"上上月全月 {series['two_months_ago']['total']:,.2f} 元"
+        f"近三个月累计支出折线图（{last_label}、{prev2_label}为全月，{current_label}截至 {cutoff} 日）："
+        f"{current_label} {series['current']['total']:,.2f} 元，"
+        f"{last_label}全月 {series['last_month']['total']:,.2f} 元，"
+        f"{prev2_label}全月 {series['two_months_ago']['total']:,.2f} 元"
     )
 
     parts = [
@@ -594,7 +607,7 @@ def _svg_chart(pace: dict[str, Any], month_days: int) -> str:
         f'<text class="cutoff-label" x="{cutoff_label_x:.1f}" y="{top + 10}" text-anchor="{cutoff_anchor}">统计日 {cutoff}</text>'
     )
 
-    # 本月曲线下方的淡色面积，强调本月走势
+    # 当前月份曲线下方的淡色面积，强调当月走势
     current = series["current"]
     if current["cumulative"]:
         area_points = [f"{x_at(0):.1f},{y_at(0):.1f}"]
@@ -628,6 +641,9 @@ def _legend_html(pace: dict[str, Any]) -> str:
     order = ("current", "last_month", "two_months_ago")
     cutoff = int(pace["cutoff_day"])
     by_role = {item["role"]: item for item in pace["series"]}
+    current_label = by_role["current"]["label"]
+    last_label = by_role["last_month"]["label"]
+    prev2_label = by_role["two_months_ago"]["label"]
     items = []
     for role in order:
         item = by_role[role]
@@ -635,17 +651,21 @@ def _legend_html(pace: dict[str, Any]) -> str:
         items.append(
             "<li>"
             f'<span class="legend-key"><span class="swatch {classes[role]}" aria-hidden="true"></span>'
-            f'{_esc(item["label"])} <span class="legend-month">{_esc(item["month"])} · {scope}</span></span>'
+            f'{_esc(item["label"])} <span class="legend-month">· {scope}</span></span>'
             f'<strong>{_fmt_money(item["total"])}</strong>'
             "</li>"
         )
-    return '<ul class="legend" aria-label="图例（上月与上上月为全月累计，本月截至统计日）">\n' + "\n".join(items) + "\n</ul>"
+    return (
+        f'<ul class="legend" aria-label="图例（{last_label}、{prev2_label}为全月累计，{current_label}截至统计日）">\n'
+        + "\n".join(items)
+        + "\n</ul>"
+    )
 
 
 def _daily_table_html(pace: dict[str, Any], month_days: int) -> str:
     series = pace["series"]
     header = "".join(
-        f'<th scope="col">{_esc(item["label"])} {_esc(item["month"])}</th>' for item in series
+        f'<th scope="col">{_esc(item["label"])}</th>' for item in series
     )
     rows = []
     for day_index in range(month_days):
@@ -675,17 +695,18 @@ def _category_comparison_html(comparison: dict[str, Any]) -> str:
         return '<p class="footnote">暂无支出分类数据。</p>'
 
     classes = {"current": "current", "last_month": "last", "two_months_ago": "prev2"}
+    group_order = "、".join(str(month["label"]) for month in months)
     legend_items = []
     for month in months:
         role = month["role"]
         legend_items.append(
             '<li class="cat-legend-item">'
             f'<span class="cat-legend-mark {classes[role]}" aria-hidden="true"></span>'
-            f'{_esc(month["label"])} <span class="cat-legend-month">{_esc(month["month"])}</span>'
+            f'{_esc(month["label"])}'
             "</li>"
         )
     legend = (
-        '<ul class="cat-legend" aria-label="分类条形图图例（组内顺序：本月、上月、上上月）">'
+        f'<ul class="cat-legend" aria-label="分类条形图图例（组内顺序：{_esc(group_order)}）">'
         + "".join(legend_items)
         + "</ul>"
     )
@@ -715,7 +736,7 @@ def _category_comparison_html(comparison: dict[str, Any]) -> str:
 
     return (
         legend
-        + '\n<ol class="category-list" aria-label="支出分类（按本月支出从高到低排序）">\n'
+        + f'\n<ol class="category-list" aria-label="支出分类（按 {_esc(months[0]["label"])}支出从高到低排序）">\n'
         + "\n".join(groups)
         + "\n</ol>"
     )
@@ -726,7 +747,7 @@ def _month_item(entry: dict[str, Any], current_month: str) -> str:
     current = entry["month"] == current_month
     badges = ""
     if current:
-        label = "本月至今" if entry["is_partial"] else "本月"
+        label = f"{int(month)} 月至今" if entry["is_partial"] else f"{int(month)} 月"
         badges = f'<span class="chip">{label}</span>'
     balance_class = ' class="negative"' if entry["balance"] < 0 else ""
     return (
@@ -762,6 +783,9 @@ def render_html(stats: dict[str, Any]) -> str:
     current_ym = current["month"]
     year, month = current_ym.split("-")
     month_title = f"{year} 年 {int(month)} 月"
+    month_short = _month_label(current_ym)
+    prev1_short = _month_label(_month(current_ym, -1))
+    prev2_short = _month_label(_month(current_ym, -2))
     cutoff = int(pace["cutoff_day"])
     month_days = int(current["days_in_month"])
 
@@ -784,7 +808,7 @@ def render_html(stats: dict[str, Any]) -> str:
         pct_html = f'<span class="cmp-pct">{pct_phrase}</span>' if pct_phrase else ""
         comparison_cards.append(
             '<div class="cmp">'
-            f'<p class="cmp-title">较{_esc(comp["label"])}</p>'
+            f'<p class="cmp-title">较 {_esc(comp["label"])}</p>'
             f'<p class="cmp-value {direction}">{_fmt_signed(diff)}</p>'
             f'<p class="cmp-note"><span>{_esc(comp["label"])} {_fmt_money(comp["expense"])}</span>{pct_html}</p>'
             "</div>"
@@ -809,7 +833,7 @@ def render_html(stats: dict[str, Any]) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="description" content="截至 {_esc(as_of)} 的账单洞察：本月账单、近三个月累计支出对比与月度账单。">
+<meta name="description" content="截至 {_esc(as_of)} 的账单洞察：{month_short}账单、近三个月累计支出对比与月度账单。">
 <title>账单洞察 · {_esc(month_title)}</title>
 <style>{PAGE_CSS}</style>
 </head>
@@ -826,15 +850,15 @@ def render_html(stats: dict[str, Any]) -> str:
 </header>
 <main>
   <section class="card hero" aria-labelledby="current-bill-title">
-    <p class="eyebrow">本月账单</p>
+    <p class="eyebrow">{month_short}账单</p>
     <h2 id="current-bill-title">{_esc(month_title)} <span class="period">· 截至 {cutoff} 日</span></h2>
-    <p class="hero-label">本月支出</p>
+    <p class="hero-label">{month_short}支出</p>
     <p class="hero-amount">{_fmt_money(current['expense'])}</p>
     <p class="verdict {_esc(pace['status'])}"><span class="arrow" aria-hidden="true">{arrow}</span>{_esc(pace['summary'])}</p>
     <ul class="hero-substats">
       <li>收入 <strong>{_fmt_money(current['income'])}</strong></li>
       <li>结余 <strong{(' class="negative"' if current['balance'] < 0 else '')}>{_fmt_money(current['balance'])}</strong></li>
-      <li>本月至今 <strong>{current['count']} 笔</strong></li>
+      <li>{month_short}至今 <strong>{current['count']} 笔</strong></li>
     </ul>
     <div class="cmp-grid">
       {''.join(comparison_cards)}
@@ -851,7 +875,7 @@ def render_html(stats: dict[str, Any]) -> str:
     </div>
     {_svg_chart(pace, month_days)}
     {_legend_html(pace)}
-    <p class="footnote">上月、上上月画完整自然月，本月只画到统计日（{cutoff} 日），不补造未来数据；竖虚线处是同期对比点。同样的天数内，线越低、越平，花得越慢。</p>
+    <p class="footnote">{prev1_short}、{prev2_short}画完整自然月，{month_short}只画到统计日（{cutoff} 日），不补造未来数据；竖虚线处是同期对比点。同样的天数内，线越低、越平，花得越慢。</p>
     {_daily_table_html(pace, month_days)}
   </section>
 
@@ -864,7 +888,7 @@ def render_html(stats: dict[str, Any]) -> str:
       <p class="range">占各月支出</p>
     </div>
     {_category_comparison_html(category_comparison)}
-    <p class="footnote">条长 = 该分类金额 ÷ 当月总支出（各月分别计算），颜色与累计支出折线图一致。分类按本月支出从高到低，组内顺序为本月 → 上月 → 上上月；本月截至 {cutoff} 日，前两个月为完整月。</p>
+    <p class="footnote">条长 = 该分类金额 ÷ 当月总支出（各月分别计算），颜色与累计支出折线图一致。分类按 {month_short}支出从高到低，组内顺序为 {month_short} → {prev1_short} → {prev2_short}；{month_short}截至 {cutoff} 日，{prev1_short}、{prev2_short}为完整月。</p>
   </section>
 
   <section class="card" aria-labelledby="months-heading">
@@ -885,7 +909,7 @@ def render_html(stats: dict[str, Any]) -> str:
 <footer class="site-footer">
   <div class="foot-inner">
     <p><strong>口径</strong>　收入 = 工资 + 其他收入；支出 = 其余分类带符号金额之和取反（正数报销、退款会冲减支出）；结余 = 收入 − 支出。</p>
-    <p>统计截至 {_esc(as_of)}；已排除 {stats['excluded_future_count']} 条晚于该日期的未来记录；金额单位为元。“本月”是截至统计日的不完整月份。</p>
+    <p>统计截至 {_esc(as_of)}；已排除 {stats['excluded_future_count']} 条晚于该日期的未来记录；金额单位为元。{month_short}为截至统计日的不完整月份。</p>
     <p>更新于 {_esc(generated_display)} · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
   </div>
 </footer>
@@ -982,9 +1006,12 @@ def main() -> int:
     comps = []
     for item in stats["pace"]["comparisons"]:
         suffix = f"（{item['pct']:+.2f}%）" if item["pct"] is not None else ""
-        comps.append(f"较{item['label']}{_fmt_signed(item['diff'])}{suffix}")
+        comps.append(f"较 {item['label']}{_fmt_signed(item['diff'])}{suffix}")
     print(f"2/3 已分析：截至 {stats['as_of']}，纳入 {stats['included_count']} 条，排除未来 {stats['excluded_future_count']} 条")
-    print(f"    本月支出 {_fmt_money(cur['expense'])}，{stats['pace']['summary']}（{'；'.join(comps)}）")
+    print(
+        f"    {_month_label(cur['month'])}支出 {_fmt_money(cur['expense'])}，"
+        f"{stats['pace']['summary']}（{'；'.join(comps)}）"
+    )
     print(f"3/3 已更新：{stats_path}、{html_path}（{len(html_text.encode('utf-8'))} 字节）")
     return 0
 
