@@ -85,6 +85,22 @@ def _month_label(ym: str) -> str:
     return f"{int(ym.split('-')[1])} 月"
 
 
+def _bar_lengths_pct(full_cents: int, cutoff_cents: int, month_total_cents: int) -> tuple[float, float]:
+    """返回 (长虚线比例, 短实线比例)，单位均为占整条轨道的百分数。
+
+    - 长虚线：整月分类金额 ÷ 整月总支出；
+    - 短实线：长虚线 × (截至日累计 ÷ 整月分类金额)，即 截至日累计 ÷ 整月总支出；
+    - 分子 ≤ 0 视为 0；对应分母 ≤ 0 时该线长度为 0。
+    """
+    if month_total_cents <= 0 or full_cents <= 0:
+        return 0.0, 0.0
+    long_pct = full_cents / month_total_cents * 100
+    if cutoff_cents <= 0:
+        return round(long_pct, 2), 0.0
+    short_pct = long_pct * (cutoff_cents / full_cents)
+    return round(long_pct, 2), round(short_pct, 2)
+
+
 # ---------------------------------------------------------------------------
 # 分析：只读 bills.json 的结构化明细
 # ---------------------------------------------------------------------------
@@ -111,6 +127,7 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
     daily: dict[str, dict[int, int]] = defaultdict(lambda: defaultdict(int))
     current_by_category: dict[str, list[int]] = defaultdict(lambda: [0, 0])
     category_by_month: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    category_cutoff_by_month: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
     current_full_category: dict[str, int] = defaultdict(int)
     current_full_income = 0
     current_full_count = 0
@@ -146,8 +163,11 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
         else:
             bucket["expense"] -= cents  # 支出以正数表示；正数冲销会减少支出
             if ym in pace_months:
-                daily[ym][int(date_text[8:10])] -= cents
+                day_num = int(date_text[8:10])
+                daily[ym][day_num] -= cents
                 category_by_month[ym][category] -= cents
+                if day_num <= min(as_of.day, _days_in_month(ym)):
+                    category_cutoff_by_month[ym][category] -= cents
             if ym == current_ym:
                 current_by_category[category][0] -= cents
                 current_by_category[category][1] += 1
@@ -292,19 +312,32 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
 
     category_rows = []
     for category, amounts in ordered_categories:
+        cutoff_amounts = tuple(
+            category_cutoff_by_month[ym].get(category, 0) for _, _, ym in category_roles
+        )
+        expense_map: dict[str, float] = {}
+        cutoff_map: dict[str, float] = {}
+        share_map: dict[str, float] = {}
+        long_dash_map: dict[str, float] = {}
+        short_solid_map: dict[str, float] = {}
+        for index, (role, _, _ym) in enumerate(category_roles):
+            full_value = amounts[index]
+            cutoff_value = cutoff_amounts[index]
+            month_total = month_expense_cents[role]
+            expense_map[role] = _to_yuan(full_value)
+            cutoff_map[role] = _to_yuan(cutoff_value)
+            share_map[role] = round(full_value / month_total * 100, 2) if month_total else 0.0
+            long_pct, short_pct = _bar_lengths_pct(full_value, cutoff_value, month_total)
+            long_dash_map[role] = long_pct
+            short_solid_map[role] = short_pct
         category_rows.append(
             {
                 "category": category,
-                "expense": {
-                    role: _to_yuan(amounts[index])
-                    for index, (role, _, _) in enumerate(category_roles)
-                },
-                "share_pct": {
-                    role: round(amounts[index] / month_expense_cents[role] * 100, 2)
-                    if month_expense_cents[role]
-                    else 0.0
-                    for index, (role, _, _) in enumerate(category_roles)
-                },
+                "expense": expense_map,
+                "expense_to_cutoff": cutoff_map,
+                "share_pct": share_map,
+                "long_dash_pct": long_dash_map,
+                "short_solid_pct": short_solid_map,
             }
         )
     category_comparison = {
@@ -314,6 +347,7 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
                 "label": label,
                 "month": ym,
                 "total": _to_yuan(month_expense_cents[role]),
+                "cutoff_day": min(as_of.day, _days_in_month(ym)),
             }
             for role, label, ym in category_roles
         ],
@@ -460,7 +494,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .daily-table tbody th { font-weight: 500; color: var(--muted); }
 .daily-table th:first-child, .daily-table td:first-child { text-align: left; }
 
-/* 近三个月支出分类：颜色与累计折线图一致，全部为实心条 */
+/* 近三个月支出分类：长虚线=整月占比，短实线=截至统计日进度；同月同色 */
 .cat-legend { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 13px; padding: 0; font-size: 11px; color: var(--muted); }
 .cat-legend-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .cat-legend-mark { display: inline-block; width: 18px; height: 5px; flex: none; border-radius: 3px; }
@@ -477,11 +511,13 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .cat-row.current .cat-month { color: var(--current); }
 .cat-row.last .cat-month { color: var(--last); }
 .cat-row.prev2 .cat-month { color: var(--prev2); }
-.cat-track { display: block; height: 7px; border-radius: 999px; background: #edf1f5; overflow: hidden; }
-.cat-fill { display: block; height: 100%; border-radius: inherit; }
-.cat-fill.current { background: var(--current); }
-.cat-fill.last { background: var(--last); }
-.cat-fill.prev2 { background: var(--prev2); }
+.cat-track { position: relative; display: block; height: 8px; border-radius: 999px; background: #edf1f5; overflow: hidden; }
+.cat-dash, .cat-solid { position: absolute; left: 0; top: 50%; display: block; height: 6px; transform: translateY(-50%); }
+.cat-dash { background-image: repeating-linear-gradient(90deg, currentColor 0 5px, transparent 5px 8px); }
+.cat-dash.current, .cat-solid.current { color: var(--current); }
+.cat-dash.last, .cat-solid.last { color: var(--last); }
+.cat-dash.prev2, .cat-solid.prev2 { color: var(--prev2); }
+.cat-solid { border-radius: 999px; background: currentColor; }
 .cat-amount { font-size: 12px; font-weight: 600; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* 月账单列表 */
@@ -747,12 +783,15 @@ def _category_comparison_html(comparison: dict[str, Any]) -> str:
         rows = []
         for month in months:
             role = month["role"]
-            share = float(item["share_pct"][role])
-            width = max(0.0, min(100.0, share))
+            dash_width = max(0.0, min(100.0, float(item["long_dash_pct"][role])))
+            solid_width = max(0.0, min(100.0, float(item["short_solid_pct"][role])))
             rows.append(
                 f'<div class="cat-row {classes[role]}">'
                 f'<span class="cat-month">{_esc(month["label"])}</span>'
-                f'<span class="cat-track" aria-hidden="true"><span class="cat-fill {classes[role]}" style="width:{width:.2f}%"></span></span>'
+                f'<span class="cat-track" aria-hidden="true">'
+                f'<span class="cat-dash {classes[role]}" style="width:{dash_width:.2f}%"></span>'
+                f'<span class="cat-solid {classes[role]}" style="width:{solid_width:.2f}%"></span>'
+                f'</span>'
                 f'<span class="cat-amount">{_fmt_money(item["expense"][role])}</span>'
                 "</div>"
             )
@@ -766,7 +805,7 @@ def _category_comparison_html(comparison: dict[str, Any]) -> str:
 
     return (
         legend
-        + f'\n<ol class="category-list" aria-label="支出分类（整月口径，按 {_esc(months[0]["label"])}支出从高到低排序；三个月支出都低于 {CATEGORY_DISPLAY_MIN_YUAN} 元的分类不展示）">\n'
+        + f'\n<ol class="category-list" aria-label="支出分类（长虚线为整月占比，短实线为截至统计日的累计进度；按 {_esc(months[0]["label"])}整月支出从高到低排序；三个月支出都低于 {CATEGORY_DISPLAY_MIN_YUAN} 元的分类不展示）">\n'
         + "\n".join(groups)
         + "\n</ol>"
     )
@@ -921,7 +960,7 @@ def render_html(stats: dict[str, Any]) -> str:
       <p class="range">占各月支出</p>
     </div>
     {_category_comparison_html(category_comparison)}
-    <p class="footnote">条长 = 该分类金额 ÷ 当月总支出（各月分别计算），颜色与累计支出折线图一致。分类按 {month_short}支出从高到低，组内顺序为 {month_short} → {prev1_short} → {prev2_short}；本区与月账单的 {month_short}都按整月口径（含已记录的未来账单），顶部速览与累计折线图仍截至 {cutoff} 日。三个月支出都低于 {CATEGORY_DISPLAY_MIN_YUAN} 元的分类不展示。</p>
+    <p class="footnote">长虚线 = 该分类整月支出占当月整月总支出的比例；短实线 = 各月 1 日至统计截点（{cutoff} 日；该月没有这一天则取全月）的分类累计占当月整月总支出的比例，叠在长虚线上。分子为负按 0，对应分母 ≤ 0 时该线长度为 0；颜色与该月累计折线一致。分类按 {month_short}整月支出从高到低，组内顺序为 {month_short} → {prev1_short} → {prev2_short}；本区与月账单的 {month_short} 含已记录未来账单，顶部速览与累计折线图仍截至 {cutoff} 日。三个月支出都低于 {CATEGORY_DISPLAY_MIN_YUAN} 元的分类不展示。</p>
   </section>
 
   <section class="card" aria-labelledby="months-heading">

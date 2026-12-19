@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-19T16:31:36+08:00",
+  "generated_at": "2026-12-19T18:27:51+08:00",
   "as_of": "2026-12-19",
   "income_categories": [
     "工资",
@@ -454,19 +454,22 @@
         "role": "current",
         "label": "12 月",
         "month": "2026-12",
-        "total": 9985.36
+        "total": 9985.36,
+        "cutoff_day": 19
       },
       {
         "role": "last_month",
         "label": "11 月",
         "month": "2026-11",
-        "total": 13302.35
+        "total": 13302.35,
+        "cutoff_day": 19
       },
       {
         "role": "two_months_ago",
         "label": "10 月",
         "month": "2026-10",
-        "total": 13891.84
+        "total": 13891.84,
+        "cutoff_day": 19
       }
     ],
     "categories": [
@@ -477,10 +480,25 @@
           "last_month": 5577.42,
           "two_months_ago": 5899.68
         },
+        "expense_to_cutoff": {
+          "current": 3066.05,
+          "last_month": 3591.0,
+          "two_months_ago": 5195.46
+        },
         "share_pct": {
           "current": 30.71,
           "last_month": 41.93,
           "two_months_ago": 42.47
+        },
+        "long_dash_pct": {
+          "current": 30.71,
+          "last_month": 41.93,
+          "two_months_ago": 42.47
+        },
+        "short_solid_pct": {
+          "current": 30.71,
+          "last_month": 27.0,
+          "two_months_ago": 37.4
         }
       },
       {
@@ -490,10 +508,25 @@
           "last_month": 2689.0,
           "two_months_ago": 2714.0
         },
+        "expense_to_cutoff": {
+          "current": 0.0,
+          "last_month": 0.0,
+          "two_months_ago": 0.0
+        },
         "share_pct": {
           "current": 27.04,
           "last_month": 20.21,
           "two_months_ago": 19.54
+        },
+        "long_dash_pct": {
+          "current": 27.04,
+          "last_month": 20.21,
+          "two_months_ago": 19.54
+        },
+        "short_solid_pct": {
+          "current": 0.0,
+          "last_month": 0.0,
+          "two_months_ago": 0.0
         }
       },
       {
@@ -503,10 +536,25 @@
           "last_month": 1149.29,
           "two_months_ago": 1564.4
         },
+        "expense_to_cutoff": {
+          "current": 0.0,
+          "last_month": -520.0,
+          "two_months_ago": 195.83
+        },
         "share_pct": {
           "current": 20.03,
           "last_month": 8.64,
           "two_months_ago": 11.26
+        },
+        "long_dash_pct": {
+          "current": 20.03,
+          "last_month": 8.64,
+          "two_months_ago": 11.26
+        },
+        "short_solid_pct": {
+          "current": 0.0,
+          "last_month": 0.0,
+          "two_months_ago": 1.41
         }
       },
       {
@@ -516,10 +564,25 @@
           "last_month": 2816.69,
           "two_months_ago": 2479.22
         },
+        "expense_to_cutoff": {
+          "current": 1180.16,
+          "last_month": 1834.21,
+          "two_months_ago": 1502.17
+        },
         "share_pct": {
           "current": 11.82,
           "last_month": 21.17,
           "two_months_ago": 17.85
+        },
+        "long_dash_pct": {
+          "current": 11.82,
+          "last_month": 21.17,
+          "two_months_ago": 17.85
+        },
+        "short_solid_pct": {
+          "current": 11.82,
+          "last_month": 13.79,
+          "two_months_ago": 10.81
         }
       },
       {
@@ -529,10 +592,25 @@
           "last_month": 398.58,
           "two_months_ago": 368.8
         },
+        "expense_to_cutoff": {
+          "current": 513.89,
+          "last_month": 398.58,
+          "two_months_ago": 336.8
+        },
         "share_pct": {
           "current": 5.15,
           "last_month": 3.0,
           "two_months_ago": 2.65
+        },
+        "long_dash_pct": {
+          "current": 5.15,
+          "last_month": 3.0,
+          "two_months_ago": 2.65
+        },
+        "short_solid_pct": {
+          "current": 5.15,
+          "last_month": 3.0,
+          "two_months_ago": 2.42
         }
       },
       {
@@ -542,10 +620,25 @@
           "last_month": 435.3,
           "two_months_ago": 649.24
         },
+        "expense_to_cutoff": {
+          "current": 18.9,
+          "last_month": 416.4,
+          "two_months_ago": 386.87
+        },
         "share_pct": {
           "current": 3.74,
           "last_month": 3.27,
           "two_months_ago": 4.67
+        },
+        "long_dash_pct": {
+          "current": 3.74,
+          "last_month": 3.27,
+          "two_months_ago": 4.67
+        },
+        "short_solid_pct": {
+          "current": 0.19,
+          "last_month": 3.13,
+          "two_months_ago": 2.78
         }
       },
       {
@@ -555,10 +648,25 @@
           "last_month": 118.0,
           "two_months_ago": 170.0
         },
+        "expense_to_cutoff": {
+          "current": 78.0,
+          "last_month": 0.0,
+          "two_months_ago": 30.0
+        },
         "share_pct": {
           "current": 0.78,
           "last_month": 0.89,
           "two_months_ago": 1.22
+        },
+        "long_dash_pct": {
+          "current": 0.78,
+          "last_month": 0.89,
+          "two_months_ago": 1.22
+        },
+        "short_solid_pct": {
+          "current": 0.78,
+          "last_month": 0.0,
+          "two_months_ago": 0.22
         }
       },
       {
@@ -568,10 +676,25 @@
           "last_month": 102.07,
           "two_months_ago": 29.8
         },
+        "expense_to_cutoff": {
+          "current": 67.07,
+          "last_month": 102.07,
+          "two_months_ago": 9.9
+        },
         "share_pct": {
           "current": 0.67,
           "last_month": 0.77,
           "two_months_ago": 0.21
+        },
+        "long_dash_pct": {
+          "current": 0.67,
+          "last_month": 0.77,
+          "two_months_ago": 0.21
+        },
+        "short_solid_pct": {
+          "current": 0.67,
+          "last_month": 0.77,
+          "two_months_ago": 0.07
         }
       },
       {
@@ -581,7 +704,22 @@
           "last_month": 16.0,
           "two_months_ago": 16.7
         },
+        "expense_to_cutoff": {
+          "current": 6.79,
+          "last_month": 16.0,
+          "two_months_ago": 16.7
+        },
         "share_pct": {
+          "current": 0.07,
+          "last_month": 0.12,
+          "two_months_ago": 0.12
+        },
+        "long_dash_pct": {
+          "current": 0.07,
+          "last_month": 0.12,
+          "two_months_ago": 0.12
+        },
+        "short_solid_pct": {
           "current": 0.07,
           "last_month": 0.12,
           "two_months_ago": 0.12
