@@ -673,6 +673,21 @@ def _svg_chart(pace: dict[str, Any], month_days: int) -> str:
         f'<text class="cutoff-label" x="{cutoff_label_x:.1f}" y="{top + 10}" text-anchor="{cutoff_anchor}">统计日 {cutoff}</text>'
     )
 
+    # 非未来的实际段（统计日及之前）保留浅橙色面积；未来虚线部分不填充。
+    current_style = CHART_STYLE["current"]
+    current_points = [(x_at(0), y_at(0))]
+    current_points += [
+        (x_at(day), y_at(value)) for day, value in enumerate(current_item["cumulative"], start=1)
+    ]
+    actual_days = min(cutoff, len(current_item["cumulative"]))
+    solid_points = current_points[: actual_days + 1]
+    baseline_y = y_at(0)
+    area_points = [*solid_points, (solid_points[-1][0], baseline_y), (x_at(0), baseline_y)]
+    area_text = " ".join(f"{x:.1f},{y:.1f}" for x, y in area_points)
+    parts.append(
+        f'<polygon points="{area_text}" fill="{current_style["color"]}" fill-opacity="0.075" stroke="none"/>'
+    )
+
     def _path(points: list[tuple[float, float]]) -> str:
         return " ".join(
             ("M" if index == 0 else "L") + f" {x:.1f} {y:.1f}"
@@ -689,12 +704,9 @@ def _svg_chart(pace: dict[str, Any], month_days: int) -> str:
         end_x, end_y = points[-1]
         parts.append(f'<circle class="dot" cx="{end_x:.1f}" cy="{end_y:.1f}" r="2.4" fill="{style["color"]}"/>')
 
-    # 当前月：统计日前实线、统计日后（含已记录未来账单）虚线；不绘制曲线下方的面积填充
-    style = CHART_STYLE["current"]
-    points = [(x_at(0), y_at(0))]
-    points += [(x_at(day), y_at(value)) for day, value in enumerate(current_item["cumulative"], start=1)]
-    actual_days = min(cutoff, len(current_item["cumulative"]))
-    solid_points = points[: actual_days + 1]
+    # 当前月：统计日前实线（下方保留面积），统计日后（含已记录未来账单）虚线且不填充
+    style = current_style
+    points = current_points
     parts.append(f'<path class="series" d="{_path(solid_points)}" stroke="{style["color"]}" stroke-width="{style["width"]}"/>')
     actual_x, actual_y = solid_points[-1]
     parts.append(f'<circle class="dot" cx="{actual_x:.1f}" cy="{actual_y:.1f}" r="3.2" fill="{style["color"]}"/>')
@@ -959,7 +971,7 @@ def render_html(stats: dict[str, Any]) -> str:
     </div>
     {_svg_chart(pace, month_days)}
     {_legend_html(pace)}
-    <p class="footnote">三个月都画到各自月末；{month_short}在统计日（{cutoff} 日）之后为虚线，表示已记录的未来账单。竖虚线处是同期对比点；同样的天数内，线越低、越平，花得越慢。</p>
+    <p class="footnote">三个月都画到各自月末；{month_short}在统计日（{cutoff} 日）及之前为实线并保留浅橙色面积，之后为虚线（已记录的未来账单）且不填充。竖虚线处是同期对比点；同样的天数内，线越低、越平，花得越慢。</p>
     {_daily_table_html(pace, month_days)}
   </section>
 
