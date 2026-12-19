@@ -210,14 +210,14 @@ JSON 顶层字段：`schema_version`、`generated_at`、`count`、`date_min`、`
 
 - 顶层：`schema_version`、`generated_at`、`as_of`、`income_categories`、`included_count`、`excluded_future_count`、`totals`（含 `count`）、`months`、`current_month`、`category_comparison`、`pace`。
 - `current_month`：当月行加 `as_of_day`、`days_in_month`，以及按净支出降序的 `expense_by_category`（`category` / `expense` / `count`）。
-- `category_comparison`：近三月分类对比。`months` 按“12 月 → 11 月 → 10 月”（当前月 → 前一月 → 前两月）排列（`role` / `label` / `month` / `total`，`label` 为具体月份名）；`categories` 按当前月支出降序（当前月为 0 时依次以前一月、前两月、分类名兜底），每项含 `category`、`expense`（`current` / `last_month` / `two_months_ago` 三月份金额）与 `share_pct`（该分类金额 ÷ 对应月份总支出 × 100，保留两位小数）。前两个月用完整自然月数据，当前月用截至统计日的数据。
+- `category_comparison`：近三月分类对比。`months` 按“12 月 → 11 月 → 10 月”（当前月 → 前一月 → 前两月）排列（`role` / `label` / `month` / `total`，`label` 为具体月份名）；`categories` 按当前月支出降序（当前月为 0 时依次以前一月、前两月、分类名兜底），每项含 `category`、`expense`（`current` / `last_month` / `two_months_ago` 三月份金额）与 `share_pct`（该分类金额 ÷ 对应月份总支出 × 100，保留两位小数）。前两个月用完整自然月数据，当前月用截至统计日的数据。统计 JSON 保留全部分类供分析；HTML 渲染时只展示三个月里至少一个月支出 ≥ 300 元的分类。
 - `pace`：`cutoff_day`（19）、`status`（`slower` / `faster` / `similar` / `mixed`）、`summary`、`series`、`comparisons`。`series` 按“10 月 → 11 月 → 12 月”给出 `role`、`label`（具体月份名）、`month`、`days`、`month_days`、`cumulative`（逐日累计支出）、`total`（整条线末端累计）与 `same_period_total`（在第 `cutoff_day` 天的累计）。前两个月画全月（10 月 31 天、11 月 30 天），12 月只画到统计日 19 日（19 个点）；`comparisons` 的 `label` 为 `11 月同期` / `10 月同期`，用三条线的 `same_period_total` 给出 `expense`、`diff`（当前月 − 对比月；负数表示更少、更慢）与 `pct`。
 
 当前结果（统计日 2026-12-19）：12 月截至 19 日支出 4784.20，10 月同期 7673.73，11 月同期 5838.26；判断为 **比 11 月、10 月同期都慢**（较 11 月同期 −1054.06 / −18.05%，较 10 月同期 −2889.53 / −37.65%）。全月累计：10 月 13891.84、11 月 13302.35。页面由以下几块组成（移动端单列，≥700px 时月账单两列）：
 
 - 12 月账单速览：支出、快/慢标签、收入 / 结余 / 笔数、与 11 月、10 月的同期对比；
 - 近三个月累计支出折线图：内联 SVG，三条线用颜色 + 线型区分；11 月、10 月画到各自月末，12 月画到统计日 19 日，并用竖虚线标出同期对比位置；可展开每日累计数据表（含前两个完整月与 12 月截至日）；
-- 近三个月支出分类：12 月、11 月、10 月三根**实心**横条（橙、蓝、青绿，颜色与累计折线图一致，不用虚线），条长 = 该分类占当月总支出的比例；条尾不显示百分比数字，只用长度表达比例；大排序按 12 月支出从高到低，组内小排序为 12 月 → 11 月 → 10 月（12 月为 0 的分类排最后）；
+- 近三个月支出分类：12 月、11 月、10 月三根**实心**横条（橙、蓝、青绿，颜色与累计折线图一致，不用虚线），条长 = 该分类占当月总支出的比例；条尾不显示百分比数字，只用长度表达比例；大排序按 12 月支出从高到低，组内小排序为 12 月 → 11 月 → 10 月（12 月为 0 的分类排最后）；三个月支出都低于 300 元的分类不展示（当前展示 6 个分类）；
 - 月账单：近 12 个月卡片（12 月标“12 月至今”），更早 36 个月折叠；含纳入月份合计与口径脚注。
 
 页面所有相对月份文案（本月、上月、上上月）都按实际数据渲染为具体月份名（当前为 12 月、11 月、10 月）；`stats.json` 的 `label` 与 `summary` 也返回具体月份名。页面只含汇总，不含逐笔明细或备注；`data/stats.json` 与 `index.html` 入库公开，`data/bills.json` 仍被 gitignore 忽略。已用无头 Edge 截图核对 390px 移动端（并检查 320px 无页面级横向溢出）与 1366px 桌面端。
@@ -543,6 +543,13 @@ git config --get core.hooksPath
 - 处理：`_category_comparison_html` 去掉每行 `<span class="cat-share">…%</span>` 的输出；分类行 CSS 网格由 4 列改为 3 列（月份标签 / 实心条 / 金额），并删除 `.cat-share` 规则。条长仍按 `share_pct` 渲染；`data/stats.json` 继续保留 `share_pct` 供计算与后续分析。
 - 验证：重跑 `build.py --as-of 2026-12-19` 成功；分类区 27 个 `.cat-fill` 的宽度仍按比例，HTML 中已无 `cat-share`；金额、颜色、排序均未变；390px 分类截图正常，320px 复测 `htmlScroll == clientWidth == 305`、无页面级溢出。
 - 结果：`index.html` 已更新；`data/stats.json` 仅 `generated_at` 随重建变化，分类与占比数据未改；敏感 `data/bills.json` 仍被 gitignore 忽略。
+
+### 2026-12-19 · 第 42 轮
+
+- 要求：近三个月支出分类中，如果某个分类在这三个月的支出都低于 300 元，则不展示。
+- 处理：`build.py` 增加 `CATEGORY_DISPLAY_MIN_YUAN = 300`；`_category_comparison_html` 只保留三个月里最大月支出 ≥ 300 元的分类（至少一个月达到 300 元就展示），低于门槛的分类仅从 HTML 中过滤；`category_comparison` 统计 JSON 继续保留全部分类供分析。脚注和 aria-label 同步说明门槛。
+- 验证：重跑 `build.py --as-of 2026-12-19` 成功。统计 JSON 的 9 个分类中，娱乐、学费、交通三个月支出都低于 300 元，页面已隐藏；页面保留 6 个分类：小月、三餐、购物、医疗、住房、世界（医疗本月仅 18.90 元，但上月 435.30、上上月 649.24，因此仍展示），顺序不变。390px 分类截图与 320px 复测 `htmlScroll == clientWidth == 305`、无溢出；统计 JSON 仅 `generated_at` 随重建更新，`bills.json` 仍被忽略。
+- 结果：`index.html` 已更新为隐藏低额分类；`data/stats.json` 的完整分类明细保留；颜色、比例、金额、排序口径不变。
 
 ## 目录结构
 

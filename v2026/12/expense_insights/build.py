@@ -36,6 +36,7 @@ DEFAULT_STATS = BASE_DIR / "data" / "stats.json"
 DEFAULT_HTML = BASE_DIR / "index.html"
 INCOME_CATEGORIES = ["工资", "其他收入"]
 SCHEMA_VERSION = 1
+CATEGORY_DISPLAY_MIN_YUAN = 300  # 三个月支出都低于此金额的分类不在分类对比中展示
 
 
 # ---------------------------------------------------------------------------
@@ -689,9 +690,14 @@ def _daily_table_html(pace: dict[str, Any], month_days: int) -> str:
 
 def _category_comparison_html(comparison: dict[str, Any]) -> str:
     months = comparison["months"]
-    categories = comparison["categories"]
+    roles = [month["role"] for month in months]
+    categories = [
+        item
+        for item in comparison["categories"]
+        if max(float(item["expense"][role]) for role in roles) >= CATEGORY_DISPLAY_MIN_YUAN
+    ]
     if not categories:
-        return '<p class="footnote">暂无支出分类数据。</p>'
+        return '<p class="footnote">近三个月没有单月达到展示门槛的支出分类。</p>'
 
     classes = {"current": "current", "last_month": "last", "two_months_ago": "prev2"}
     group_order = "、".join(str(month["label"]) for month in months)
@@ -734,7 +740,7 @@ def _category_comparison_html(comparison: dict[str, Any]) -> str:
 
     return (
         legend
-        + f'\n<ol class="category-list" aria-label="支出分类（按 {_esc(months[0]["label"])}支出从高到低排序）">\n'
+        + f'\n<ol class="category-list" aria-label="支出分类（按 {_esc(months[0]["label"])}支出从高到低排序；三个月支出都低于 {CATEGORY_DISPLAY_MIN_YUAN} 元的分类不展示）">\n'
         + "\n".join(groups)
         + "\n</ol>"
     )
@@ -886,7 +892,7 @@ def render_html(stats: dict[str, Any]) -> str:
       <p class="range">占各月支出</p>
     </div>
     {_category_comparison_html(category_comparison)}
-    <p class="footnote">条长 = 该分类金额 ÷ 当月总支出（各月分别计算），颜色与累计支出折线图一致。分类按 {month_short}支出从高到低，组内顺序为 {month_short} → {prev1_short} → {prev2_short}；{month_short}截至 {cutoff} 日，{prev1_short}、{prev2_short}为完整月。</p>
+    <p class="footnote">条长 = 该分类金额 ÷ 当月总支出（各月分别计算），颜色与累计支出折线图一致。分类按 {month_short}支出从高到低，组内顺序为 {month_short} → {prev1_short} → {prev2_short}；{month_short}截至 {cutoff} 日，{prev1_short}、{prev2_short}为完整月。三个月支出都低于 {CATEGORY_DISPLAY_MIN_YUAN} 元的分类不展示。</p>
   </section>
 
   <section class="card" aria-labelledby="months-heading">
