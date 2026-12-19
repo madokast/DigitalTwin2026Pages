@@ -182,7 +182,9 @@
 
 默认读取上一级 `v2026/12/.env` 的 `OBSIDIAN_VAULT_PATH`，并固定读取其下的 `Privacy/Bills/`；默认输出 `v2026/12/expense_insights/data/bills.json`。可用 `--env`、`--out` 覆盖路径，脚本只依赖标准库。
 
-JSON 顶层字段：`schema_version`、`generated_at`、`source`（固定相对路径 `Privacy/Bills`）、`count`、`date_min`、`date_max`、`categories`（按 `categories.md` 顺序；未登记的分类按名称排在后面）、`origins`（auto / diary 计数）、`bills`。每条 `bills` 为 `{date, category, amount, note, origin, file}`：`amount` 是带符号数字，`origin` 是 `auto` / `diary`，`file` 是相对 `Privacy/Bills/` 的路径。
+JSON 顶层字段：`schema_version`、`generated_at`、`count`、`date_min`、`date_max`、`categories`（按 `categories.md` 顺序；未登记的分类按名称排在后面）、`bills`。每条 `bills` 为 `{date, category, amount, note}`：`amount` 是带符号数字，`note` 留给明细展示与后续文本分析。
+
+只保留统计、展示用得上的字段：账单来源 `origin`（auto / diary）、源文件相对路径 `file`、顶层来源计数 `origins` 以及固定的 `source` 已删除，不再写入 JSON；顶层生成时间、数量、日期范围与分类顺序等汇总元数据保留。
 
 脚本逐条校验文件位置与文件名、frontmatter 的 5 个字段、日期合法性及其与目录/文件名的一致性、分类与文件名的一致性、金额为合法数字、`tags` 含 `bill`。任何一条失败就整体中止，不写半成品；全部通过后原子替换输出文件。
 
@@ -467,6 +469,12 @@ git config --get core.hooksPath
 - 要求：在 `v2026/12/expense_insights/` 写一个 Python 脚本，把 `Privacy/Bills/` 的所有明细账单收集到 `expense_insights/data/` 的 JSON 中，供后续分析、展示只依赖该 JSON；明细 JSON 敏感，必须 gitignore。
 - 处理：新增 `expense_insights/collect_bills.py`（仅标准库）：定位上一级 `.env` 的笔记库根，固定读取 `Privacy/Bills/`，输出 `expense_insights/data/bills.json`；顶层含模式版本、生成时间、相对来源、数量、日期范围、分类顺序、来源计数与 `bills`，逐笔含 `date/category/amount/note/origin/file`。`.gitignore` 加入 `bills.json` 与 `bills.json.tmp`；新建 `data/.gitkeep`、移除顶层旧 `.gitkeep`；README 更新目录结构与说明。
 - 验证：实际运行收集 6421 条（55 个月，12 个分类，auto 4752 / diary 1669），逐条与源文件比对无不一致，金额合计 86642.79，4 条冲销已为正数；JSON 内无本机绝对路径，`git check-ignore` 命中明细文件且 `git status` 不显示它；重跑结果除 `generated_at` 外一致。尚未生成统计 JSON 或页面。
+
+### 2026-12-19 · 第 36 轮
+
+- 要求：把对账单统计无意义的字段一起删掉，列出清单且不再写入 JSON。
+- 处理：逐字段审视明细 JSON，删除每条账单的 `origin`（auto / diary）与 `file`（源文件相对路径），并删除顶层 `origins`（来源计数）和固定 `source`；保留 `date`、`category`、`amount`、`note`，以及顶层的 `schema_version`、`generated_at`、`count`、`date_min`、`date_max`、`categories`。同步修改 `collect_bills.py`（文件名正则同步调整）与 README 说明，重新生成 `data/bills.json`。
+- 验证：重新生成后 6421 条，每条仅 `date/category/amount/note` 四个字段；顶层不再含 `origin(s)`、`file`、`source`，金额合计仍为 86642.79，逐条与源数据一致；敏感 JSON 仍被 gitignore 忽略，未进版本库。
 
 ## 目录结构
 

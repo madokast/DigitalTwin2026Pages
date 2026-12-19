@@ -23,7 +23,7 @@ from typing import Any
 SCHEMA_VERSION = 1
 BILLS_REL = Path("Privacy") / "Bills"
 REQUIRED_FIELDS = ("date", "category", "amount", "note", "tags")
-BILL_NAME_RE = re.compile(r"^bill-(\d{8})-(auto|diary)-(.+)-(\d+)\.md$")
+BILL_NAME_RE = re.compile(r"^bill-(?P<date>\d{8})-(?:auto|diary)-(?P<category>.+)-\d+\.md$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 AMOUNT_RE = re.compile(r"^-?\d+(?:\.\d+)?$")
 
@@ -166,13 +166,13 @@ def parse_bill(path: Path, bills_root: Path) -> dict[str, Any]:
     year, month, day = date_text.split("-")
     if len(rel.parts) != 4 or rel.parts[:3] != (year, month, day):
         raise BillFormatError("date 与 年/月/日 目录不一致")
-    if match.group(1) != f"{year}{month}{day}":
+    if match.group("date") != f"{year}{month}{day}":
         raise BillFormatError("date 与文件名不一致")
 
     category = fields["category"]
     if not isinstance(category, str) or not category:
         raise BillFormatError("category 为空")
-    if match.group(3) != category:
+    if match.group("category") != category:
         raise BillFormatError("category 与文件名不一致")
 
     amount_text = fields["amount"]
@@ -187,8 +187,6 @@ def parse_bill(path: Path, bills_root: Path) -> dict[str, Any]:
         "category": category,
         "amount": amount,
         "note": fields["note"],
-        "origin": match.group(2),
-        "file": rel.as_posix(),
     }
 
 
@@ -229,17 +227,14 @@ def collect_bills(bills_root: Path) -> dict[str, Any]:
         )
     ordered_categories = [*categories, *extra_categories]
     dates = [record["date"] for record in records]
-    origins = Counter(record["origin"] for record in records)
 
     return {
         "schema_version": SCHEMA_VERSION,
         "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
-        "source": BILLS_REL.as_posix(),
         "count": len(records),
         "date_min": min(dates),
         "date_max": max(dates),
         "categories": ordered_categories,
-        "origins": dict(sorted(origins.items())),
         "bills": records,
     }
 
@@ -291,7 +286,6 @@ def main() -> int:
     print(
         f"账单：{payload['count']} 条（{payload['date_min']} ~ {payload['date_max']}）"
         f"｜分类：{len(payload['categories'])} 个"
-        f"｜来源：auto {payload['origins'].get('auto', 0)} / diary {payload['origins'].get('diary', 0)}"
     )
     print(f"输出：{out_path}（{out_path.stat().st_size} 字节）")
     print("注意：输出是敏感明细，已被 .gitignore 忽略，请勿提交。")
