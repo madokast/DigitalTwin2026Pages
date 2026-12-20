@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-20T13:12:25+08:00",
+  "generated_at": "2026-12-20T13:30:52+08:00",
   "as_of": "2026-12-19",
   "income_categories": [
     "工资",
@@ -22,7 +22,7 @@
       "balance": 11335.11,
       "count": 6,
       "is_partial": false,
-      "balance_ma3": 11335.11
+      "expense_ma3": 9491.39
     },
     {
       "month": "2023-02",
@@ -31,7 +31,7 @@
       "balance": 6104.65,
       "count": 13,
       "is_partial": false,
-      "balance_ma3": 8719.88
+      "expense_ma3": 11056.69
     },
     {
       "month": "2023-03",
@@ -40,7 +40,7 @@
       "balance": -15190.44,
       "count": 57,
       "is_partial": false,
-      "balance_ma3": 749.77
+      "expense_ma3": 18435.15
     },
     {
       "month": "2023-04",
@@ -49,7 +49,7 @@
       "balance": 1969.83,
       "count": 45,
       "is_partial": false,
-      "balance_ma3": -2371.99
+      "expense_ma3": 20998.32
     },
     {
       "month": "2023-05",
@@ -58,7 +58,7 @@
       "balance": -812.24,
       "count": 55,
       "is_partial": false,
-      "balance_ma3": -4677.62
+      "expense_ma3": 23218.95
     },
     {
       "month": "2023-06",
@@ -67,7 +67,7 @@
       "balance": 187.01,
       "count": 44,
       "is_partial": false,
-      "balance_ma3": 448.2
+      "expense_ma3": 18156.17
     },
     {
       "month": "2023-07",
@@ -76,7 +76,7 @@
       "balance": -1195.49,
       "count": 163,
       "is_partial": false,
-      "balance_ma3": -606.91
+      "expense_ma3": 19184.12
     },
     {
       "month": "2023-08",
@@ -85,7 +85,7 @@
       "balance": 616.34,
       "count": 142,
       "is_partial": false,
-      "balance_ma3": -130.71
+      "expense_ma3": 18087.17
     },
     {
       "month": "2023-09",
@@ -94,7 +94,7 @@
       "balance": -4.09,
       "count": 91,
       "is_partial": false,
-      "balance_ma3": -194.41
+      "expense_ma3": 17568.81
     },
     {
       "month": "2023-10",
@@ -103,7 +103,7 @@
       "balance": 1591.47,
       "count": 106,
       "is_partial": false,
-      "balance_ma3": 734.57
+      "expense_ma3": 15920.53
     },
     {
       "month": "2023-11",
@@ -112,7 +112,7 @@
       "balance": 924.33,
       "count": 111,
       "is_partial": false,
-      "balance_ma3": 837.24
+      "expense_ma3": 15404.56
     },
     {
       "month": "2023-12",
@@ -121,7 +121,7 @@
       "balance": 162.18,
       "count": 84,
       "is_partial": false,
-      "balance_ma3": 892.66
+      "expense_ma3": 14894.49
     },
     {
       "month": "2024-01",
@@ -130,7 +130,7 @@
       "balance": 3070.05,
       "count": 103,
       "is_partial": false,
-      "balance_ma3": 1385.52
+      "expense_ma3": 14842.12
     },
     {
       "month": "2024-02",
@@ -139,7 +139,7 @@
       "balance": 1956.75,
       "count": 98,
       "is_partial": false,
-      "balance_ma3": 1729.66
+      "expense_ma3": 15780.5
     },
     {
       "month": "2024-03",
@@ -148,7 +148,7 @@
       "balance": 159.27,
       "count": 139,
       "is_partial": false,
-      "balance_ma3": 1728.69
+      "expense_ma3": 17371.08
     },
     {
       "month": "2024-04",
@@ -157,7 +157,7 @@
       "balance": 90.3,
       "count": 206,
       "is_partial": false,
-      "balance_ma3": 735.44
+      "expense_ma3": 18211.48
     },
     {
       "month": "2024-05",
@@ -166,7 +166,7 @@
       "balance": 304.13,
       "count": 234,
       "is_partial": false,
-      "balance_ma3": 184.57
+      "expense_ma3": 18237.99
     },
     {
       "month": "2024-06",
@@ -175,7 +175,7 @@
       "balance": 20.66,
       "count": 270,
       "is_partial": false,
-      "balance_ma3": 138.36
+      "expense_ma3": 17549.36
     },
     {
       "month": "2024-07",
@@ -184,7 +184,7 @@
       "balance": -157.89,
       "count": 298,
       "is_partial": false,
-      "balance_ma3": 55.63
+      "expense_ma3": 17379.76
     },
     {
       "month": "2024-08",
@@ -193,7 +193,7 @@
       "balance": -11215.47,
       "count": 145,
       "is_partial": false,
-      "balance_ma3": -3784.23
+      "expense_ma3": 20928.55
     },
     {
       "month": "2024-09",
@@ -202,7 +202,7 @@
       "balance": -650.12,
       "count": 150,
       "is_partial": false,
-      "balance_ma3": -4007.83
+      "expense_ma3": 20860.69
     },
     {
       "month": "2024-10",
@@ -211,7 +211,7 @@
       "balance": 479.29,
       "count": 163,
       "is_partial": false,
-      "balance_ma3": -3795.43
+      "expense_ma3": 21162.72
     },
     {
       "month": "2024-11",
@@ -220,7 +220,7 @@
       "balance": 1589.53,
       "count": 176,
       "is_partial": false,
-      "balance_ma3": 472.9
+      "expense_ma3": 17284.88
     },
     {
       "month": "2024-12",
@@ -229,7 +229,7 @@
       "balance": 691.79,
       "count": 144,
       "is_partial": false,
-      "balance_ma3": 920.2
+      "expense_ma3": 16748.08
     },
     {
       "month": "2025-01",
@@ -238,7 +238,7 @@
       "balance": 235.56,
       "count": 138,
       "is_partial": false,
-      "balance_ma3": 838.96
+      "expense_ma3": 16649.24
     },
     {
       "month": "2025-02",
@@ -247,7 +247,7 @@
       "balance": 3679.01,
       "count": 98,
       "is_partial": false,
-      "balance_ma3": 1535.45
+      "expense_ma3": 15885.92
     },
     {
       "month": "2025-03",
@@ -256,7 +256,7 @@
       "balance": 4049.58,
       "count": 98,
       "is_partial": false,
-      "balance_ma3": 2654.72
+      "expense_ma3": 14968.83
     },
     {
       "month": "2025-04",
@@ -265,7 +265,7 @@
       "balance": 4765.16,
       "count": 88,
       "is_partial": false,
-      "balance_ma3": 4164.58
+      "expense_ma3": 13152.71
     },
     {
       "month": "2025-05",
@@ -274,7 +274,7 @@
       "balance": 5698.98,
       "count": 152,
       "is_partial": false,
-      "balance_ma3": 4837.91
+      "expense_ma3": 12812.7
     },
     {
       "month": "2025-06",
@@ -283,7 +283,7 @@
       "balance": 4611.58,
       "count": 120,
       "is_partial": false,
-      "balance_ma3": 5025.24
+      "expense_ma3": 12738.62
     },
     {
       "month": "2025-07",
@@ -292,7 +292,7 @@
       "balance": 5788.97,
       "count": 134,
       "is_partial": false,
-      "balance_ma3": 5366.51
+      "expense_ma3": 12302.93
     },
     {
       "month": "2025-08",
@@ -301,7 +301,7 @@
       "balance": 1522.93,
       "count": 150,
       "is_partial": false,
-      "balance_ma3": 3974.49
+      "expense_ma3": 12933.69
     },
     {
       "month": "2025-09",
@@ -310,7 +310,7 @@
       "balance": 5483.58,
       "count": 114,
       "is_partial": false,
-      "balance_ma3": 4265.16
+      "expense_ma3": 12412.84
     },
     {
       "month": "2025-10",
@@ -319,7 +319,7 @@
       "balance": 3675.21,
       "count": 112,
       "is_partial": false,
-      "balance_ma3": 3560.57
+      "expense_ma3": 13030.58
     },
     {
       "month": "2025-11",
@@ -328,7 +328,7 @@
       "balance": 6465.35,
       "count": 119,
       "is_partial": false,
-      "balance_ma3": 5208.05
+      "expense_ma3": 11493.11
     },
     {
       "month": "2025-12",
@@ -337,7 +337,7 @@
       "balance": 6223.94,
       "count": 132,
       "is_partial": false,
-      "balance_ma3": 5454.83
+      "expense_ma3": 12256.32
     },
     {
       "month": "2026-01",
@@ -346,7 +346,7 @@
       "balance": 5367.74,
       "count": 171,
       "is_partial": false,
-      "balance_ma3": 6019.01
+      "expense_ma3": 12175.0
     },
     {
       "month": "2026-02",
@@ -355,7 +355,7 @@
       "balance": 7377.69,
       "count": 113,
       "is_partial": false,
-      "balance_ma3": 6323.12
+      "expense_ma3": 12600.4
     },
     {
       "month": "2026-03",
@@ -364,7 +364,7 @@
       "balance": 3092.93,
       "count": 157,
       "is_partial": false,
-      "balance_ma3": 5279.45
+      "expense_ma3": 12725.92
     },
     {
       "month": "2026-04",
@@ -373,7 +373,7 @@
       "balance": 4284.12,
       "count": 143,
       "is_partial": false,
-      "balance_ma3": 4918.25
+      "expense_ma3": 12763.79
     },
     {
       "month": "2026-05",
@@ -382,7 +382,7 @@
       "balance": 3186.51,
       "count": 157,
       "is_partial": false,
-      "balance_ma3": 3521.19
+      "expense_ma3": 13667.6
     },
     {
       "month": "2026-06",
@@ -391,7 +391,7 @@
       "balance": 1740.47,
       "count": 171,
       "is_partial": false,
-      "balance_ma3": 3070.37
+      "expense_ma3": 13936.57
     },
     {
       "month": "2026-07",
@@ -400,7 +400,7 @@
       "balance": 4559.59,
       "count": 168,
       "is_partial": false,
-      "balance_ma3": 3162.19
+      "expense_ma3": 14051.9
     },
     {
       "month": "2026-08",
@@ -409,7 +409,7 @@
       "balance": 545.55,
       "count": 172,
       "is_partial": false,
-      "balance_ma3": 2281.87
+      "expense_ma3": 14685.95
     },
     {
       "month": "2026-09",
@@ -418,7 +418,7 @@
       "balance": 4268.64,
       "count": 188,
       "is_partial": false,
-      "balance_ma3": 3124.59
+      "expense_ma3": 14381.56
     },
     {
       "month": "2026-10",
@@ -427,7 +427,7 @@
       "balance": 7810.98,
       "count": 203,
       "is_partial": false,
-      "balance_ma3": 4208.39
+      "expense_ma3": 14646.1
     },
     {
       "month": "2026-11",
@@ -436,7 +436,7 @@
       "balance": 4800.47,
       "count": 177,
       "is_partial": false,
-      "balance_ma3": 5626.7
+      "expense_ma3": 13676.13
     },
     {
       "month": "2026-12",
@@ -446,7 +446,7 @@
       "count": 90,
       "is_partial": false,
       "includes_future": true,
-      "balance_ma3": 6819.64
+      "expense_ma3": 12393.18
     }
   ],
   "current_month": {

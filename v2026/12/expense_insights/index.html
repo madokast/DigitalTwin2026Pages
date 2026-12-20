@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="description" content="截至 2026-12-19 的账单洞察：近三个月累计支出、支出分类与最近 15 个月结余曲线。">
+<meta name="description" content="截至 2026-12-19 的账单洞察：近三个月累计支出、支出分类与最近 15 个月支出曲线。">
 <title>账单洞察 · 2026 年 12 月</title>
 <style>
 :root {
@@ -127,7 +127,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* 最近 15 个月结余曲线 */
+/* 最近 15 个月支出曲线 */
 .balance-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 8px; }
 .balance-summary > div { border: 1px solid var(--line); border-radius: 10px; background: var(--soft); padding: 9px 11px; min-width: 0; }
 .balance-label { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 5px; font-size: 11px; color: var(--muted); }
@@ -170,7 +170,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
       <h1>账单洞察</h1>
       <p class="header-sub">截至 2026-12-19 · 48 个月 · 6,403 笔</p>
     </div>
-    <p class="updated">更新于<time datetime="2026-12-20T13:12:25+08:00">2026-12-20 13:12</time></p>
+    <p class="updated">更新于<time datetime="2026-12-20T13:30:52+08:00">2026-12-20 13:30</time></p>
   </div>
 </header>
 <main>
@@ -769,65 +769,65 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
     <div class="card-head">
       <div>
         <p class="eyebrow">月度趋势</p>
-        <h2 id="balance-heading">最近 15 个月结余</h2>
+        <h2 id="balance-heading">最近 15 个月支出</h2>
       </div>
       <p class="range">2025-10 至 2026-12</p>
     </div>
     <div class="balance-summary">
       <div>
-        <span class="balance-label">12 月结余 <span class="chip">含未来记录</span></span>
-        <strong>¥7,847.47</strong>
+        <span class="balance-label">12 月支出 <span class="chip">含未来记录</span></span>
+        <strong>¥9,985.36</strong>
       </div>
       <div>
-        <span class="balance-label">15 个月月均结余</span>
-        <strong>¥4,749.78</strong>
+        <span class="balance-label">15 个月月均支出</span>
+        <strong>¥13,138.71</strong>
       </div>
       </div>
-      <svg class="chart-svg balance-svg" viewBox="0 0 340 228" role="img" aria-label="最近 15 个月结余曲线图（2025-10 至 2026-12；12 月按整月口径，含已记录未来账单；含 3 月滑动平均灰色虚线）：2025-10 3,675.21 元，2025-11 6,465.35 元，2025-12 6,223.94 元，2026-01 5,367.74 元，2026-02 7,377.69 元，2026-03 3,092.93 元，2026-04 4,284.12 元，2026-05 3,186.51 元，2026-06 1,740.47 元，2026-07 4,559.59 元，2026-08 545.55 元，2026-09 4,268.64 元，2026-10 7,810.98 元，2026-11 4,800.47 元，2026-12 7,847.47 元；3 月滑动平均：2025-10 3,560.57 元，2025-11 5,208.05 元，2025-12 5,454.83 元，2026-01 6,019.01 元，2026-02 6,323.12 元，2026-03 5,279.45 元，2026-04 4,918.25 元，2026-05 3,521.19 元，2026-06 3,070.37 元，2026-07 3,162.19 元，2026-08 2,281.87 元，2026-09 3,124.59 元，2026-10 4,208.39 元，2026-11 5,626.70 元，2026-12 6,819.64 元" xmlns="http://www.w3.org/2000/svg">
-<title>最近 15 个月结余曲线图（2025-10 至 2026-12；12 月按整月口径，含已记录未来账单；含 3 月滑动平均灰色虚线）：2025-10 3,675.21 元，2025-11 6,465.35 元，2025-12 6,223.94 元，2026-01 5,367.74 元，2026-02 7,377.69 元，2026-03 3,092.93 元，2026-04 4,284.12 元，2026-05 3,186.51 元，2026-06 1,740.47 元，2026-07 4,559.59 元，2026-08 545.55 元，2026-09 4,268.64 元，2026-10 7,810.98 元，2026-11 4,800.47 元，2026-12 7,847.47 元；3 月滑动平均：2025-10 3,560.57 元，2025-11 5,208.05 元，2025-12 5,454.83 元，2026-01 6,019.01 元，2026-02 6,323.12 元，2026-03 5,279.45 元，2026-04 4,918.25 元，2026-05 3,521.19 元，2026-06 3,070.37 元，2026-07 3,162.19 元，2026-08 2,281.87 元，2026-09 3,124.59 元，2026-10 4,208.39 元，2026-11 5,626.70 元，2026-12 6,819.64 元</title>
+      <svg class="chart-svg balance-svg" viewBox="0 0 340 228" role="img" aria-label="最近 15 个月支出曲线图（2025-10 至 2026-12；12 月按整月口径，含已记录未来账单；含 3 月滑动平均灰色虚线）：2025-10 12,882.61 元，2025-11 10,322.47 元，2025-12 13,563.89 元，2026-01 12,638.64 元，2026-02 11,598.68 元，2026-03 13,940.45 元，2026-04 12,752.25 元，2026-05 14,310.10 元，2026-06 14,747.36 元，2026-07 13,098.23 元，2026-08 16,212.27 元，2026-09 13,834.19 元，2026-10 13,891.84 元，2026-11 13,302.35 元，2026-12 9,985.36 元；3 月滑动平均：2025-10 13,030.58 元，2025-11 11,493.11 元，2025-12 12,256.32 元，2026-01 12,175.00 元，2026-02 12,600.40 元，2026-03 12,725.92 元，2026-04 12,763.79 元，2026-05 13,667.60 元，2026-06 13,936.57 元，2026-07 14,051.90 元，2026-08 14,685.95 元，2026-09 14,381.56 元，2026-10 14,646.10 元，2026-11 13,676.13 元，2026-12 12,393.18 元" xmlns="http://www.w3.org/2000/svg">
+<title>最近 15 个月支出曲线图（2025-10 至 2026-12；12 月按整月口径，含已记录未来账单；含 3 月滑动平均灰色虚线）：2025-10 12,882.61 元，2025-11 10,322.47 元，2025-12 13,563.89 元，2026-01 12,638.64 元，2026-02 11,598.68 元，2026-03 13,940.45 元，2026-04 12,752.25 元，2026-05 14,310.10 元，2026-06 14,747.36 元，2026-07 13,098.23 元，2026-08 16,212.27 元，2026-09 13,834.19 元，2026-10 13,891.84 元，2026-11 13,302.35 元，2026-12 9,985.36 元；3 月滑动平均：2025-10 13,030.58 元，2025-11 11,493.11 元，2025-12 12,256.32 元，2026-01 12,175.00 元，2026-02 12,600.40 元，2026-03 12,725.92 元，2026-04 12,763.79 元，2026-05 13,667.60 元，2026-06 13,936.57 元，2026-07 14,051.90 元，2026-08 14,685.95 元，2026-09 14,381.56 元，2026-10 14,646.10 元，2026-11 13,676.13 元，2026-12 12,393.18 元</title>
 <line class="grid grid-zero" x1="16" y1="200.0" x2="330" y2="200.0"/>
 <text class="axis-label" x="22" y="200.0" dy="-0.32em" text-anchor="start">0</text>
 <line class="grid" x1="16" y1="157.0" x2="330" y2="157.0"/>
-<text class="axis-label" x="22" y="157.0" dy="-0.32em" text-anchor="start">¥2,000</text>
+<text class="axis-label" x="22" y="157.0" dy="-0.32em" text-anchor="start">¥5,000</text>
 <line class="grid" x1="16" y1="114.0" x2="330" y2="114.0"/>
-<text class="axis-label" x="22" y="114.0" dy="-0.32em" text-anchor="start">¥4,000</text>
+<text class="axis-label" x="22" y="114.0" dy="-0.32em" text-anchor="start">¥10,000</text>
 <line class="grid" x1="16" y1="71.0" x2="330" y2="71.0"/>
-<text class="axis-label" x="22" y="71.0" dy="-0.32em" text-anchor="start">¥6,000</text>
+<text class="axis-label" x="22" y="71.0" dy="-0.32em" text-anchor="start">¥15,000</text>
 <line class="grid" x1="16" y1="28.0" x2="330" y2="28.0"/>
-<text class="axis-label" x="22" y="28.0" dy="-0.32em" text-anchor="start">¥8,000</text>
+<text class="axis-label" x="22" y="28.0" dy="-0.32em" text-anchor="start">¥20,000</text>
 <line class="tick" x1="16.0" y1="200" x2="16.0" y2="203"/>
 <text class="axis-label" x="16.0" y="220" text-anchor="start">2025-10</text>
 <line class="tick" x1="173.0" y1="200" x2="173.0" y2="203"/>
 <text class="axis-label" x="173.0" y="220" text-anchor="middle">2026-05</text>
 <line class="tick" x1="330.0" y1="200" x2="330.0" y2="203"/>
 <text class="axis-label" x="330.0" y="220" text-anchor="end">2026-12</text>
-<polygon points="16.0,200.0 16.0,121.0 38.4,61.0 60.9,66.2 83.3,84.6 105.7,41.4 128.1,133.5 150.6,107.9 173.0,131.5 195.4,162.6 217.9,102.0 240.3,188.3 262.7,108.2 285.1,32.1 307.6,96.8 330.0,31.3 330.0,200.0" fill="#0f766e" fill-opacity="0.07" stroke="none"/>
-<path class="series balance-average" d="M 16.0 123.4 L 38.4 88.0 L 60.9 82.7 L 83.3 70.6 L 105.7 64.1 L 128.1 86.5 L 150.6 94.3 L 173.0 124.3 L 195.4 134.0 L 217.9 132.0 L 240.3 150.9 L 262.7 132.8 L 285.1 109.5 L 307.6 79.0 L 330.0 53.4" stroke="#64748b" stroke-width="2" stroke-dasharray="6 4"/>
-<path class="series" d="M 16.0 121.0 L 38.4 61.0 L 60.9 66.2 L 83.3 84.6 L 105.7 41.4 L 128.1 133.5 L 150.6 107.9 L 173.0 131.5 L 195.4 162.6 L 217.9 102.0 L 240.3 188.3 L 262.7 108.2 L 285.1 32.1 L 307.6 96.8 L 330.0 31.3" stroke="#0f766e" stroke-width="2.4"/>
-<circle class="balance-dot" cx="16.0" cy="121.0" r="2.2"/>
-<circle class="balance-dot" cx="38.4" cy="61.0" r="2.2"/>
-<circle class="balance-dot" cx="60.9" cy="66.2" r="2.2"/>
-<circle class="balance-dot" cx="83.3" cy="84.6" r="2.2"/>
-<circle class="balance-dot" cx="105.7" cy="41.4" r="2.2"/>
-<circle class="balance-dot" cx="128.1" cy="133.5" r="2.2"/>
-<circle class="balance-dot" cx="150.6" cy="107.9" r="2.2"/>
-<circle class="balance-dot" cx="173.0" cy="131.5" r="2.2"/>
-<circle class="balance-dot" cx="195.4" cy="162.6" r="2.2"/>
-<circle class="balance-dot" cx="217.9" cy="102.0" r="2.2"/>
-<circle class="balance-dot" cx="240.3" cy="188.3" r="2.2"/>
-<circle class="balance-dot" cx="262.7" cy="108.2" r="2.2"/>
-<circle class="balance-dot" cx="285.1" cy="32.1" r="2.2"/>
-<circle class="balance-dot" cx="307.6" cy="96.8" r="2.2"/>
-<circle class="balance-dot last" cx="330.0" cy="31.3" r="3.4"/>
+<polygon points="16.0,200.0 16.0,89.2 38.4,111.2 60.9,83.4 83.3,91.3 105.7,100.3 128.1,80.1 150.6,90.3 173.0,76.9 195.4,73.2 217.9,87.4 240.3,60.6 262.7,81.0 285.1,80.5 307.6,85.6 330.0,114.1 330.0,200.0" fill="#0f766e" fill-opacity="0.07" stroke="none"/>
+<path class="series balance-average" d="M 16.0 87.9 L 38.4 101.2 L 60.9 94.6 L 83.3 95.3 L 105.7 91.6 L 128.1 90.6 L 150.6 90.2 L 173.0 82.5 L 195.4 80.1 L 217.9 79.2 L 240.3 73.7 L 262.7 76.3 L 285.1 74.0 L 307.6 82.4 L 330.0 93.4" stroke="#64748b" stroke-width="2" stroke-dasharray="6 4"/>
+<path class="series" d="M 16.0 89.2 L 38.4 111.2 L 60.9 83.4 L 83.3 91.3 L 105.7 100.3 L 128.1 80.1 L 150.6 90.3 L 173.0 76.9 L 195.4 73.2 L 217.9 87.4 L 240.3 60.6 L 262.7 81.0 L 285.1 80.5 L 307.6 85.6 L 330.0 114.1" stroke="#0f766e" stroke-width="2.4"/>
+<circle class="balance-dot" cx="16.0" cy="89.2" r="2.2"/>
+<circle class="balance-dot" cx="38.4" cy="111.2" r="2.2"/>
+<circle class="balance-dot" cx="60.9" cy="83.4" r="2.2"/>
+<circle class="balance-dot" cx="83.3" cy="91.3" r="2.2"/>
+<circle class="balance-dot" cx="105.7" cy="100.3" r="2.2"/>
+<circle class="balance-dot" cx="128.1" cy="80.1" r="2.2"/>
+<circle class="balance-dot" cx="150.6" cy="90.3" r="2.2"/>
+<circle class="balance-dot" cx="173.0" cy="76.9" r="2.2"/>
+<circle class="balance-dot" cx="195.4" cy="73.2" r="2.2"/>
+<circle class="balance-dot" cx="217.9" cy="87.4" r="2.2"/>
+<circle class="balance-dot" cx="240.3" cy="60.6" r="2.2"/>
+<circle class="balance-dot" cx="262.7" cy="81.0" r="2.2"/>
+<circle class="balance-dot" cx="285.1" cy="80.5" r="2.2"/>
+<circle class="balance-dot" cx="307.6" cy="85.6" r="2.2"/>
+<circle class="balance-dot last" cx="330.0" cy="114.1" r="3.4"/>
 </svg>
-      <ul class="legend balance-legend" aria-label="最近 15 个月结余图例"><li><span class="legend-key"><span class="swatch balance" aria-hidden="true"></span>月度结余</span></li><li><span class="legend-key"><span class="swatch moving-average" aria-hidden="true"></span>3 个月滑动平均</span></li></ul>
-      <p class="footnote">结余 = 收入 − 支出；12 月按整月口径，包含已记录的未来账单（收入 ¥17,832.83、支出 ¥9,985.36），其余月份为完整自然月。</p>
+      <ul class="legend balance-legend" aria-label="最近 15 个月支出图例"><li><span class="legend-key"><span class="swatch balance" aria-hidden="true"></span>月度支出</span></li><li><span class="legend-key"><span class="swatch moving-average" aria-hidden="true"></span>3 个月滑动平均</span></li></ul>
+      <p class="footnote">支出 = 工资及其他收入以外的分类带符号金额之和取反（正数报销、退款会冲减支出）；12 月按整月口径，包含已记录的未来账单（收入 ¥17,832.83、支出 ¥9,985.36），其余月份为完整自然月。</p>
     <details class="data-details">
-<summary>查看最近 15 个月结余数据（单位：元）</summary>
+<summary>查看最近 15 个月支出数据（单位：元）</summary>
 <div class="table-scroll">
 <table class="daily-table">
-<thead><tr><th scope="col">月份</th><th scope="col">收入</th><th scope="col">支出</th><th scope="col">结余</th></tr></thead>
-<tbody><tr><th scope="row">2025-10</th><td>16,557.82</td><td>12,882.61</td><td>3,675.21</td></tr><tr><th scope="row">2025-11</th><td>16,787.82</td><td>10,322.47</td><td>6,465.35</td></tr><tr><th scope="row">2025-12</th><td>19,787.83</td><td>13,563.89</td><td>6,223.94</td></tr><tr><th scope="row">2026-01</th><td>18,006.38</td><td>12,638.64</td><td>5,367.74</td></tr><tr><th scope="row">2026-02</th><td>18,976.37</td><td>11,598.68</td><td>7,377.69</td></tr><tr><th scope="row">2026-03</th><td>17,033.38</td><td>13,940.45</td><td>3,092.93</td></tr><tr><th scope="row">2026-04</th><td>17,036.37</td><td>12,752.25</td><td>4,284.12</td></tr><tr><th scope="row">2026-05</th><td>17,496.61</td><td>14,310.10</td><td>3,186.51</td></tr><tr><th scope="row">2026-06</th><td>16,487.83</td><td>14,747.36</td><td>1,740.47</td></tr><tr><th scope="row">2026-07</th><td>17,657.82</td><td>13,098.23</td><td>4,559.59</td></tr><tr><th scope="row">2026-08</th><td>16,757.82</td><td>16,212.27</td><td>545.55</td></tr><tr><th scope="row">2026-09</th><td>18,102.83</td><td>13,834.19</td><td>4,268.64</td></tr><tr><th scope="row">2026-10</th><td>21,702.82</td><td>13,891.84</td><td>7,810.98</td></tr><tr><th scope="row">2026-11</th><td>18,102.82</td><td>13,302.35</td><td>4,800.47</td></tr><tr><th scope="row">2026-12</th><td>17,832.83</td><td>9,985.36</td><td>7,847.47</td></tr></tbody>
+<thead><tr><th scope="col">月份</th><th scope="col">支出</th><th scope="col">3 个月滑动平均</th></tr></thead>
+<tbody><tr><th scope="row">2025-10</th><td>12,882.61</td><td>13,030.58</td></tr><tr><th scope="row">2025-11</th><td>10,322.47</td><td>11,493.11</td></tr><tr><th scope="row">2025-12</th><td>13,563.89</td><td>12,256.32</td></tr><tr><th scope="row">2026-01</th><td>12,638.64</td><td>12,175.00</td></tr><tr><th scope="row">2026-02</th><td>11,598.68</td><td>12,600.40</td></tr><tr><th scope="row">2026-03</th><td>13,940.45</td><td>12,725.92</td></tr><tr><th scope="row">2026-04</th><td>12,752.25</td><td>12,763.79</td></tr><tr><th scope="row">2026-05</th><td>14,310.10</td><td>13,667.60</td></tr><tr><th scope="row">2026-06</th><td>14,747.36</td><td>13,936.57</td></tr><tr><th scope="row">2026-07</th><td>13,098.23</td><td>14,051.90</td></tr><tr><th scope="row">2026-08</th><td>16,212.27</td><td>14,685.95</td></tr><tr><th scope="row">2026-09</th><td>13,834.19</td><td>14,381.56</td></tr><tr><th scope="row">2026-10</th><td>13,891.84</td><td>14,646.10</td></tr><tr><th scope="row">2026-11</th><td>13,302.35</td><td>13,676.13</td></tr><tr><th scope="row">2026-12</th><td>9,985.36</td><td>12,393.18</td></tr></tbody>
 </table>
 </div>
 </details>
@@ -836,8 +836,8 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 <footer class="site-footer">
   <div class="foot-inner">
     <p><strong>口径</strong>　收入 = 工资 + 其他收入；支出 = 其余分类带符号金额之和取反（正数报销、退款会冲减支出）；结余 = 收入 − 支出。</p>
-    <p>统计截止日为 2026-12-19（已排除晚于该日的 23 条未来记录）；累计折线图、支出分类与最近 15 个月结余的 12 月按整月口径，包含当月已记录的未来账单（折线图在统计日后为虚线）。金额单位为元。</p>
-    <p>更新于 2026-12-20 13:12 · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
+    <p>统计截止日为 2026-12-19（已排除晚于该日的 23 条未来记录）；累计折线图、支出分类与最近 15 个月支出的 12 月按整月口径，包含当月已记录的未来账单（折线图在统计日后为虚线）。金额单位为元。</p>
+    <p>更新于 2026-12-20 13:30 · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
   </div>
 </footer>
 <script>

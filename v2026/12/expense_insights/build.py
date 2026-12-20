@@ -215,10 +215,10 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
         "includes_future": True,
     }
 
-    # 3 个月滑动平均：用当前月及之前最多 2 个月的实际结余；序列开头不足 3 个月时就只用可得的月份。
+    # 支出 3 个月滑动平均：用当前月及之前最多 2 个月的实际支出；序列开头不足 3 个月时就只用可得的月份。
     for index, row in enumerate(month_rows):
         window = month_rows[max(0, index - 2): index + 1]
-        row["balance_ma3"] = round(sum(item["balance"] for item in window) / len(window), 2)
+        row["expense_ma3"] = round(sum(item["expense"] for item in window) / len(window), 2)
 
     # 近三个月：三条累计线都画到各自月末（当前月含已记录未来账单，绘制时段用虚线）；
     # 同期快慢对比仍取三条线在第 as_of.day 天的值。
@@ -538,7 +538,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* 最近 15 个月结余曲线 */
+/* 最近 15 个月支出曲线 */
 .balance-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 8px; }
 .balance-summary > div { border: 1px solid var(--line); border-radius: 10px; background: var(--soft); padding: 9px 11px; min-width: 0; }
 .balance-label { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 5px; font-size: 11px; color: var(--muted); }
@@ -953,12 +953,12 @@ def _category_comparison_html(comparison: dict[str, Any]) -> str:
 
 
 def _balance_chart_svg(rows: list[dict[str, Any]]) -> str:
-    """最近 N 个月的月结余折线图（含 3 月滑动平均灰色虚线）；样式沿用主图的坐标轴与 SVG 类。"""
+    """最近 N 个月的月支出折线图（含 3 月滑动平均灰色虚线）；样式沿用主图的坐标轴与 SVG 类。"""
     n = len(rows)
-    balances = [float(row["balance"]) for row in rows]
-    averages = [float(row["balance_ma3"]) for row in rows]
+    expenses = [float(row["expense"]) for row in rows]
+    averages = [float(row["expense_ma3"]) for row in rows]
     width, height = 340, 228
-    ticks = _axis_ticks(min(0.0, min(balances + averages)), max(max(balances + averages), 1.0))
+    ticks = _axis_ticks(min(0.0, min(expenses + averages)), max(max(expenses + averages), 1.0))
     y_min, y_max = ticks[0], ticks[-1]
     if y_max <= y_min:
         y_max = y_min + 1.0
@@ -974,10 +974,10 @@ def _balance_chart_svg(rows: list[dict[str, Any]]) -> str:
         return top + plot_h * (1 - (value - y_min) / (y_max - y_min))
 
     current_label = _month_label(rows[-1]["month"])
-    values_text = "，".join(f"{row['month']} {row['balance']:,.2f} 元" for row in rows)
+    values_text = "，".join(f"{row['month']} {row['expense']:,.2f} 元" for row in rows)
     averages_text = "，".join(f"{row['month']} {value:,.2f} 元" for row, value in zip(rows, averages))
     aria = (
-        f"最近 {n} 个月结余曲线图（{rows[0]['month']} 至 {rows[-1]['month']}；"
+        f"最近 {n} 个月支出曲线图（{rows[0]['month']} 至 {rows[-1]['month']}；"
         f"{current_label}按整月口径，含已记录未来账单；含 3 月滑动平均灰色虚线）：{values_text}；"
         f"3 月滑动平均：{averages_text}"
     )
@@ -1010,9 +1010,9 @@ def _balance_chart_svg(rows: list[dict[str, Any]]) -> str:
         anchor = "start" if index == 0 else "end" if index == n - 1 else "middle"
         parts.append(f'<text class="axis-label" x="{x:.1f}" y="{height - 8}" text-anchor="{anchor}">{_esc(rows[index]["month"])}</text>')
 
-    points = [(x_at(index), y_at(value)) for index, value in enumerate(balances)]
-    # 所有结余均为正时，给曲线下方加淡色面积；出现负结余时只画曲线避免面积跨过零线。
-    if min(balances) >= 0:
+    points = [(x_at(index), y_at(value)) for index, value in enumerate(expenses)]
+    # 所有支出均为正时，给曲线下方加淡色面积；出现负支出时只画曲线避免面积跨过零线。
+    if min(expenses) >= 0:
         area = [(points[0][0], y_at(0)), *points, (points[-1][0], y_at(0))]
         area_text = " ".join(f"{x:.1f},{y:.1f}" for x, y in area)
         parts.append(f'<polygon points="{area_text}" fill="#0f766e" fill-opacity="0.07" stroke="none"/>')
@@ -1039,13 +1039,13 @@ def _balance_table_html(rows: list[dict[str, Any]]) -> str:
     for row in rows:
         body.append(
             f'<tr><th scope="row">{_esc(row["month"])}</th>'
-            f'<td>{row["income"]:,.2f}</td><td>{row["expense"]:,.2f}</td><td>{row["balance"]:,.2f}</td></tr>'
+            f'<td>{row["expense"]:,.2f}</td><td>{row["expense_ma3"]:,.2f}</td></tr>'
         )
     return (
         '<details class="data-details">\n'
-        f"<summary>查看最近 {len(rows)} 个月结余数据（单位：元）</summary>\n"
+        f"<summary>查看最近 {len(rows)} 个月支出数据（单位：元）</summary>\n"
         '<div class="table-scroll">\n<table class="daily-table">\n'
-        '<thead><tr><th scope="col">月份</th><th scope="col">收入</th><th scope="col">支出</th><th scope="col">结余</th></tr></thead>\n'
+        '<thead><tr><th scope="col">月份</th><th scope="col">支出</th><th scope="col">3 个月滑动平均</th></tr></thead>\n'
         f"<tbody>{''.join(body)}</tbody>\n"
         "</table>\n</div>\n</details>"
     )
@@ -1053,8 +1053,8 @@ def _balance_table_html(rows: list[dict[str, Any]]) -> str:
 
 def _balance_legend_html() -> str:
     return (
-        '<ul class="legend balance-legend" aria-label="最近 15 个月结余图例">'
-        '<li><span class="legend-key"><span class="swatch balance" aria-hidden="true"></span>月度结余</span></li>'
+        '<ul class="legend balance-legend" aria-label="最近 15 个月支出图例">'
+        '<li><span class="legend-key"><span class="swatch balance" aria-hidden="true"></span>月度支出</span></li>'
         '<li><span class="legend-key"><span class="swatch moving-average" aria-hidden="true"></span>3 个月滑动平均</span></li>'
         "</ul>"
     )
@@ -1083,9 +1083,9 @@ def render_html(stats: dict[str, Any]) -> str:
     cutoff = int(pace["cutoff_day"])
     month_days = int(current["days_in_month"])
 
-    balance_rows = months[-15:]
-    balance_last = balance_rows[-1]
-    balance_avg = round(sum(float(row["balance"]) for row in balance_rows) / len(balance_rows), 2)
+    expense_rows = months[-15:]
+    expense_last = expense_rows[-1]
+    expense_avg = round(sum(float(row["expense"]) for row in expense_rows) / len(expense_rows), 2)
 
     page = f"""<!DOCTYPE html>
 <html lang="zh-CN">
@@ -1093,7 +1093,7 @@ def render_html(stats: dict[str, Any]) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="description" content="截至 {_esc(as_of)} 的账单洞察：近三个月累计支出、支出分类与最近 15 个月结余曲线。">
+<meta name="description" content="截至 {_esc(as_of)} 的账单洞察：近三个月累计支出、支出分类与最近 15 个月支出曲线。">
 <title>账单洞察 · {_esc(month_title)}</title>
 <style>{PAGE_CSS}</style>
 </head>
@@ -1139,30 +1139,30 @@ def render_html(stats: dict[str, Any]) -> str:
     <div class="card-head">
       <div>
         <p class="eyebrow">月度趋势</p>
-        <h2 id="balance-heading">最近 15 个月结余</h2>
+        <h2 id="balance-heading">最近 15 个月支出</h2>
       </div>
-      <p class="range">{_esc(balance_rows[0]['month'])} 至 {_esc(balance_rows[-1]['month'])}</p>
+      <p class="range">{_esc(expense_rows[0]['month'])} 至 {_esc(expense_rows[-1]['month'])}</p>
     </div>
     <div class="balance-summary">
       <div>
-        <span class="balance-label">{month_short}结余 {('<span class="chip">含未来记录</span>' if balance_last.get('includes_future') else '')}</span>
-        <strong>{_fmt_money(balance_last['balance'])}</strong>
+        <span class="balance-label">{month_short}支出 {('<span class="chip">含未来记录</span>' if expense_last.get('includes_future') else '')}</span>
+        <strong>{_fmt_money(expense_last['expense'])}</strong>
       </div>
       <div>
-        <span class="balance-label">{len(balance_rows)} 个月月均结余</span>
-        <strong>{_fmt_money(balance_avg)}</strong>
+        <span class="balance-label">{len(expense_rows)} 个月月均支出</span>
+        <strong>{_fmt_money(expense_avg)}</strong>
       </div>
       </div>
-      {_balance_chart_svg(balance_rows)}
+      {_balance_chart_svg(expense_rows)}
       {_balance_legend_html()}
-      <p class="footnote">结余 = 收入 − 支出；{month_short}按整月口径，包含已记录的未来账单（收入 {_fmt_money(balance_last['income'])}、支出 {_fmt_money(balance_last['expense'])}），其余月份为完整自然月。</p>
-    {_balance_table_html(balance_rows)}
+      <p class="footnote">支出 = 工资及其他收入以外的分类带符号金额之和取反（正数报销、退款会冲减支出）；{month_short}按整月口径，包含已记录的未来账单（收入 {_fmt_money(expense_last['income'])}、支出 {_fmt_money(expense_last['expense'])}），其余月份为完整自然月。</p>
+    {_balance_table_html(expense_rows)}
   </section>
 </main>
 <footer class="site-footer">
   <div class="foot-inner">
     <p><strong>口径</strong>　收入 = 工资 + 其他收入；支出 = 其余分类带符号金额之和取反（正数报销、退款会冲减支出）；结余 = 收入 − 支出。</p>
-    <p>统计截止日为 {_esc(as_of)}（已排除晚于该日的 {stats['excluded_future_count']} 条未来记录）；累计折线图、支出分类与最近 15 个月结余的 {month_short}按整月口径，包含当月已记录的未来账单（折线图在统计日后为虚线）。金额单位为元。</p>
+    <p>统计截止日为 {_esc(as_of)}（已排除晚于该日的 {stats['excluded_future_count']} 条未来记录）；累计折线图、支出分类与最近 15 个月支出的 {month_short}按整月口径，包含当月已记录的未来账单（折线图在统计日后为虚线）。金额单位为元。</p>
     <p>更新于 {_esc(generated_display)} · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
   </div>
 </footer>
