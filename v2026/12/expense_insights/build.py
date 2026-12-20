@@ -457,7 +457,7 @@ main { flex: 1; width: 100%; max-width: 840px; margin: 0 auto; padding: 12px; di
 h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .range { margin: 0 0 1px; font-size: 11px; line-height: 1.5; color: var(--muted); text-align: right; }
 /* 累计支出折线图 */
-.chart-svg { display: block; width: 100%; max-width: none; height: auto; margin: 0; }
+.chart-svg { display: block; width: 100%; max-width: none; height: auto; margin: 0; overflow: visible; }
 .chart-svg text { font-family: inherit; }
 .chart-svg .grid { stroke: #edf0f4; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .chart-svg .grid-zero { stroke: #cbd5e1; }
@@ -668,8 +668,8 @@ def _svg_chart(pace: dict[str, Any], month_days: int, subject: str = "") -> str:
     y_max = ticks[-1]
     if y_max <= y_min:
         y_max = y_min + 1.0
-    # 给固定 14px 的 Y 轴文字留出足够的左侧空间（最窄 320px 视口也完整显示）。
-    left = 82 if y_min < 0 else 78
+    # 固定 14px 字号下，以 overflow:visible 回收左侧留白；这里保留少量边距避免窄屏文字出卡片。
+    left = 60 if y_min < 0 else 56
     right, top, bottom = 10, 12, 28
     plot_w = width - left - right
     plot_h = height - top - bottom
@@ -943,7 +943,7 @@ def _balance_chart_svg(rows: list[dict[str, Any]]) -> str:
     y_min, y_max = ticks[0], ticks[-1]
     if y_max <= y_min:
         y_max = y_min + 1.0
-    left = 76 if y_min < 0 else 66
+    left = 60 if y_min < 0 else 56
     right, top, bottom = 10, 12, 28
     plot_w = width - left - right
     plot_h = height - top - bottom
