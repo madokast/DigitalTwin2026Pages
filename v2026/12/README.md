@@ -225,9 +225,28 @@ JSON 顶层字段：`schema_version`、`generated_at`、`count`、`date_min`、`
 - **分类累计图（点击展开/折叠）**：每个分类用浏览器原生 `<details class="cat-disclosure"><summary>` 包裹，标题与三行进度条都在 `summary` 里，点击该区域任意位置（或键盘 Enter/Space）即可在进度条下方展开该分类的累计支出图，再次点击折叠；6 个分类可独立展开。展开/折叠不依赖 JS；页面内联原生 JS 用于固定所有图表字号以及最近 15 个月支出图、近三个月累计图（含分类展开图）的读数交互，不参与分类的展开/折叠。图与页面主图共用 `_svg_chart` / `_legend_html` / `_chart_footnote_html`，同样是三色线型、12 月实线+面积并由 19 日起转虚线、统计日竖线、全月图例、同文脚注和每日累计数据表，y 轴按分类自适应。CSS 用 `[open]` 旋转箭头并做下滑淡入，支持 `prefers-reduced-motion`；世界 11 月累计为 −520 元，故其分类图 y 轴包含负区（−¥1,000 至 ¥2,000）。默认全部折叠。
 - **近三个月累计图交互（含 6 个分类展开图）**：7 个 `.cumulative-chart` 各包裹一个累计 SVG 与读数浮层，沿用同一套 K 线逻辑：鼠标悬浮按横坐标吸附最近日期，显示虚线竖十字线和三条线的高亮圆点；点击固定、移出保留、继续移动切换，点击图表外或按 Esc 清除；触屏点按/横向拖动逐日更新，浮层固定在绘图区上方，松手保留；键盘聚焦 SVG 后 ←/→ 逐日、Home/End 跳第 1/31 日、Esc 清除。提示内容为「第 N 日」+ `12 月累计` / `11 月累计` / `10 月累计`；缺少该日的月份（如 11 月第 31 日）显示 `—`，当前月超过统计日（第 20–31 日）时标题追加「12 月含未来」。数据在各 `<path class="series">` 的 `data-role` / `data-label` / `data-values` / `data-points`；覆盖绘图区的 `.cumulative-hit-area` 负责命中，`.cumulative-focus-layer` 默认隐藏且被 `CHART_FONT_JS` 排除在包围盒外；`tabindex="0"` 及无 `<title>`（改用 `<desc>`）与支出图的焦点/交互规则一致。
 
-当前（第 54–71 轮）页面做精简显示：CSS 规则 `.eyebrow, .footnote, .data-details, .balance-summary, .site-footer, .cat-detail-title, .legend-month, .legend strong { display: none; }` 隐藏所有 section 的红色小标题（`消费节奏`、`分类`、`月度趋势`）、尾部脚注，以及主累计图的“查看每日累计数据（单位：元）”和结余图的“查看最近 15 个月结余数据（单位：元）”模块；`.data-details` 的 `border-top` 水平分割线随模块一起隐藏。第 55 轮把整个 `.site-footer` 也隐藏（口径说明、统计截止说明、更新时间三行及其顶部横线）。分类展开图内同名的眉题、脚注与数据表也一并隐藏；第 56 轮又把分类展开图的 `<h3 class="cat-detail-title">`「近三个月累计支出」标题隐藏（主图的同名 `h2` 保留，只留下右上角“每月 1 日至月末”）。DOM、统计 JSON 与分类 `<details>` 的展开交互均保留。第 57 轮又把所有图例中的 `.legend-month`「· 全月」隐藏（主图和 6 个分类展开图共 21 处），图例保留色块、月份和金额。第 58 轮又把最近 15 个月结余图上方的两张摘要卡片（“12 月结余 / 含未来记录”“15 个月月均结余”）所在的 `.balance-summary` 隐藏，图表直接接在 section 标题下方。第 59 轮隐藏所有累计图图例中的金额 `.legend strong`（主图 + 6 个分类展开图，共 21 处），并把 `.legend` 由三行/三列 grid 改为横向 `flex-wrap` 紧凑排列，图例仅保留色块与月份。第 60 轮给 `.legend` 增加 `justify-content: center`，所有图例在各自图表下方水平居中。第 61 轮去掉 `.chart-svg` 的 `max-width: 600px` 居中限制，改为 `width: 100%; max-width: none; margin: 0`；主累计图、6 个分类展开累计图和最近 15 个月结余图都铺满卡片内容宽度，与分类进度条所在行一样左右撑满。第 62 轮固定 SVG 字号：`body` 为 14px，`.chart-svg .axis-label` 与 `.cutoff-label` 的字号改用 CSS 变量 `--chart-label-size`，底部内联原生 JS 按 `14 × viewBox.width ÷ 实际宽度` 反向设置用户单位字号，并用 `ResizeObserver` / `resize` 在宽度变化及分类展开时重算；Y 轴左边距相应加宽（主图/分类图 78，负轴 82；结余图 66，负轴 76），结余图 X 轴标签缩为 3 个（2025-10 / 2026-05 / 2026-12）避免窄屏碰撞。第 63 轮收回过宽的左侧留白：主图/分类图和结余图的 `left` 均改为正轴 56、负轴 60，`.chart-svg` 增加 `overflow: visible`，固定 14px 的 Y 轴文字在窄屏可少量伸入卡片左侧内边距而不被裁切；图表主体、字号与数据不变。第 64 轮修正“偏右”的视觉重心：字号脚本在设置字号后用 `svg.getBBox()` 取含 Y 轴文字、圆点和刻度的实际墨迹包围盒，平移 `viewBox` 的 x 原点使左右留白相等（各 SVG 的 `viewBoxX` 约为 9–14 或更小），图表仍铺满 SVG 框、字号仍为 14px。第 65 轮把 Y 轴度数移到各自网格轴线上方（绘图区左侧、左对齐，`dy="-0.32em"` 跟随 14px 字号上移），省出左侧空间：`left` 收为 16（正负轴统一），`top/bottom` 改为 28；刻度文字先于面积与折线写入 SVG，层级较低，允许被折线覆盖。第 66 轮在最近 15 个月结余图中新增灰色虚线「3 个月滑动平均」及两行小图例；第 67 轮把整个 section 改为「最近 15 个月支出」：主折线、3 个月滑动平均、图例文字、aria、meta、隐藏摘要/脚注/表格与页脚文案全部改用支出数据，统计字段由 `balance_ma3` 改为 `expense_ma3`，12 月支出仍取整月口径（含已记录未来账单）。第 68 轮为最近 15 个月支出图增加 K 线式十字光标交互：鼠标悬浮、点击固定、触屏点按/横向拖动及键盘方向键都能按月显示「月份 + 当月支出 + 3 个月均值」，并移除该图根 `<title>` 以避免浏览器原生长提示抢焦点。第 69 轮修复鼠标点击后 SVG 获焦出现黑色矩形轮廓的问题：`pointerdown` 记录指针操作并移除键盘焦点样式，`.balance-svg:focus` 清除默认轮廓，仅键盘操作时加 `.is-keyboard-focus` 显示蓝色焦点环。第 70 轮在最近 15 个月支出图中新增差值柱（月支出 − 3 个月滑动平均），与折线共用 XY 轴并允许负值向下延伸（Y 轴扩展至 −5,000～20,000）；tooltip 及 aria 同步增加差值行。第 71 轮给主累计图与 6 个分类展开累计图加上同款十字光标和读数浮层：按日吸附显示当月、上月、前两月累计支出，支持鼠标悬浮/点击固定、触屏点按/横向拖动与键盘方向键。
+当前（第 54–72 轮）页面做精简显示：CSS 规则 `.eyebrow, .footnote, .data-details, .balance-summary, .site-footer, .cat-detail-title, .legend-month, .legend strong { display: none; }` 隐藏所有 section 的红色小标题（`消费节奏`、`分类`、`月度趋势`）、尾部脚注，以及主累计图的“查看每日累计数据（单位：元）”和结余图的“查看最近 15 个月结余数据（单位：元）”模块；`.data-details` 的 `border-top` 水平分割线随模块一起隐藏。第 55 轮把整个 `.site-footer` 也隐藏（口径说明、统计截止说明、更新时间三行及其顶部横线）。分类展开图内同名的眉题、脚注与数据表也一并隐藏；第 56 轮又把分类展开图的 `<h3 class="cat-detail-title">`「近三个月累计支出」标题隐藏（主图的同名 `h2` 保留，只留下右上角“每月 1 日至月末”）。DOM、统计 JSON 与分类 `<details>` 的展开交互均保留。第 57 轮又把所有图例中的 `.legend-month`「· 全月」隐藏（主图和 6 个分类展开图共 21 处），图例保留色块、月份和金额。第 58 轮又把最近 15 个月结余图上方的两张摘要卡片（“12 月结余 / 含未来记录”“15 个月月均结余”）所在的 `.balance-summary` 隐藏，图表直接接在 section 标题下方。第 59 轮隐藏所有累计图图例中的金额 `.legend strong`（主图 + 6 个分类展开图，共 21 处），并把 `.legend` 由三行/三列 grid 改为横向 `flex-wrap` 紧凑排列，图例仅保留色块与月份。第 60 轮给 `.legend` 增加 `justify-content: center`，所有图例在各自图表下方水平居中。第 61 轮去掉 `.chart-svg` 的 `max-width: 600px` 居中限制，改为 `width: 100%; max-width: none; margin: 0`；主累计图、6 个分类展开累计图和最近 15 个月结余图都铺满卡片内容宽度，与分类进度条所在行一样左右撑满。第 62 轮固定 SVG 字号：`body` 为 14px，`.chart-svg .axis-label` 与 `.cutoff-label` 的字号改用 CSS 变量 `--chart-label-size`，底部内联原生 JS 按 `14 × viewBox.width ÷ 实际宽度` 反向设置用户单位字号，并用 `ResizeObserver` / `resize` 在宽度变化及分类展开时重算；Y 轴左边距相应加宽（主图/分类图 78，负轴 82；结余图 66，负轴 76），结余图 X 轴标签缩为 3 个（2025-10 / 2026-05 / 2026-12）避免窄屏碰撞。第 63 轮收回过宽的左侧留白：主图/分类图和结余图的 `left` 均改为正轴 56、负轴 60，`.chart-svg` 增加 `overflow: visible`，固定 14px 的 Y 轴文字在窄屏可少量伸入卡片左侧内边距而不被裁切；图表主体、字号与数据不变。第 64 轮修正“偏右”的视觉重心：字号脚本在设置字号后用 `svg.getBBox()` 取含 Y 轴文字、圆点和刻度的实际墨迹包围盒，平移 `viewBox` 的 x 原点使左右留白相等（各 SVG 的 `viewBoxX` 约为 9–14 或更小），图表仍铺满 SVG 框、字号仍为 14px。第 65 轮把 Y 轴度数移到各自网格轴线上方（绘图区左侧、左对齐，`dy="-0.32em"` 跟随 14px 字号上移），省出左侧空间：`left` 收为 16（正负轴统一），`top/bottom` 改为 28；刻度文字先于面积与折线写入 SVG，层级较低，允许被折线覆盖。第 66 轮在最近 15 个月结余图中新增灰色虚线「3 个月滑动平均」及两行小图例；第 67 轮把整个 section 改为「最近 15 个月支出」：主折线、3 个月滑动平均、图例文字、aria、meta、隐藏摘要/脚注/表格与页脚文案全部改用支出数据，统计字段由 `balance_ma3` 改为 `expense_ma3`，12 月支出仍取整月口径（含已记录未来账单）。第 68 轮为最近 15 个月支出图增加 K 线式十字光标交互：鼠标悬浮、点击固定、触屏点按/横向拖动及键盘方向键都能按月显示「月份 + 当月支出 + 3 个月均值」，并移除该图根 `<title>` 以避免浏览器原生长提示抢焦点。第 69 轮修复鼠标点击后 SVG 获焦出现黑色矩形轮廓的问题：`pointerdown` 记录指针操作并移除键盘焦点样式，`.balance-svg:focus` 清除默认轮廓，仅键盘操作时加 `.is-keyboard-focus` 显示蓝色焦点环。第 70 轮在最近 15 个月支出图中新增差值柱（月支出 − 3 个月滑动平均），与折线共用 XY 轴并允许负值向下延伸（Y 轴扩展至 −5,000～20,000）；tooltip 及 aria 同步增加差值行。第 71 轮给主累计图与 6 个分类展开累计图加上同款十字光标和读数浮层：按日吸附显示当月、上月、前两月累计支出，支持鼠标悬浮/点击固定、触屏点按/横向拖动与键盘方向键。第 72 轮新增 `v2026/12/refresh.py`，全量从 Obsidian 刷新词云与支出 HTML，并按“仅有目标 HTML 变化才绕过 hooks 提交推送，否则警告不提交”的规则执行。
 
 页面所有相对月份文案（本月、上月、上上月）都按实际数据渲染为具体月份名（当前为 12 月、11 月、10 月）；`stats.json` 的 `label` 与 `summary` 也返回具体月份名。页面只含汇总，不含逐笔明细或备注；`data/stats.json` 与 `index.html` 入库公开，`data/bills.json` 仍被 gitignore 忽略。已用无头 Edge 截图核对 390px 移动端（并检查 320px 无页面级横向溢出）与 1366px 桌面端。
+
+### 一键刷新（`refresh.py`）
+
+`v2026/12/refresh.py` 提供无需人工分步操作的完整刷新入口（本身只用标准库；运行子流程时优先选用仓库 `.venv` 的 Python）：
+
+```
+.venv\Scripts\python.exe v2026/12/refresh.py
+```
+
+执行流程：
+
+1. **词云全量刷新**：`wordcloud/analyze.py --dir Reading --top 150` 重新读取 `.env` 指向的 Obsidian 库内 `Reading` 目录并分词统计（不是复用旧词频），再由 `render.py` 渲染词云 HTML。词频与渲染中间文件写到仓库外临时目录（无法写系统临时目录时退回 `.git` 内的临时目录），不覆盖已跟踪的 `wordcloud/data/wordfreq.json`。
+2. **支出全量刷新**：`expense_insights/build.py` **不带 `--skip-collect`**，重新从 Obsidian 的 `Privacy/Bills/` 收集全部账单，分析并生成支出 HTML；`bills.json`、`stats.json` 与过渡 HTML 均写入同一临时目录（退出即清理），不覆盖已跟踪的 `data/bills.json`（敏感）或 `data/stats.json`。
+3. 两个生成子流程都成功且产物非空后，才把临时 `wordcloud.html`、临时支出 `index.html` 原子替换到 `v2026/12/wordcloud/wordcloud.html` 与 `v2026/12/expense_insights/index.html`；任一步失败则保留原 HTML 不变。
+4. 刷新后用 `git status --porcelain=v1 -z --untracked-files=all` 检查整个工作区：
+   - **无变化**：打印提示并返回 0，不提交、不推送。
+   - **有变化且全部属于两份目标 HTML**：只把这两份 HTML `git add` 进暂存区，然后用 `-c core.hooksPath=<空目录>` + `git commit --no-verify` + `git push --no-verify` 提交并推送到当前分支的 upstream；因此本次刷新提交与 push **不受 `pre-commit` / `pre-push` / `post-commit` hooks 约束**（不要求 README 改动、不会触发 post-commit 自动推送，由脚本显式 push 后输出 hash）。提交信息为 `chore: 一键刷新词云与支出页面`。
+   - **有任何其它路径变化**（源码、README、其它 HTML、未跟踪文件，或暂存区出现意外内容）：不提交、不推送，打印「刷新后的改动不局限于目标 HTML」并列出路径，退出码 **3**；刷新后的 HTML 与其它改动保留在工作区等待人工处理。
+   - 无可用临时目录、子流程失败、找不到 upstream、`git commit` 失败等按失败处理（警告、不提交，退出码 1）；若提交成功但 push 失败，保留本地提交、警告并返回 1。
 
 ## 提交约定（必须遵守）
 
@@ -760,6 +779,13 @@ git config --get core.hooksPath
 - 验证：以 `build.py --skip-collect --as-of 2026-12-19` 重建成功，`stats.json` 仅 `generated_at` 变化。HTML 有 7 个 `.cumulative-chart` / 7 个 `.cumulative-tooltip` / 7 个 `.cumulative-hit-area` / 7 个 `.cumulative-focus-layer`、21 条带 `data-role` 的累计折线路径，8 个 `.chart-svg` 均无 `<title>` 而有 `<desc>`。390/1366px 自动化测试均 22 PASS / 0 FAIL：主图第 19 日显示「第 19 日 / 12 月累计 ¥4,930.86 / 11 月累计 ¥5,838.26 / 10 月累计 ¥7,673.73」，三条高亮点与竖十字线坐标匹配；第 1 日为 ¥144.82 / ¥865.77 / ¥1,530.65；第 31 日显示 12 月 ¥9,985.36、11 月 `—`、10 月 ¥13,891.84 且标题含「12 月含未来」，缺失高亮点隐藏。已验证鼠标 hover→leave 隐藏、click 固定跨 leave、固定后移动到第 20 日、外部点击清除，触屏点按第 31 日/拖动到第 19 日/松手保留、外部 touch 清除，键盘 ArrowRight/End/Escape，分类展开后悬浮显示该图数据（小月第 19 日 ¥3,066.05 / ¥3,591.00 / ¥5,195.46）。焦点层显隐与居中互不影响（1366/390/320px `centerDelta=0`、最大 overlaps=0、`clientWidth == scrollWidth`）；390px 截图确认读数浮层、十字线和高亮圆环正常。
 - 结果：`build.py`、`data/stats.json`、`index.html`、`README.md` 更新并入库；`data/bills.json` 仍被 gitignore 忽略。
 
+### 2026-12-20 · 第 72 轮
+
+- 要求：新增 `v2026/12/refresh.py`，执行后先从 Obsidian 源数据彻底刷新词云与支出 HTML；刷新后检查 Git，有变化且变化仅限 HTML 才提交并 push，否则警告且不提交；该提交与 push 不受 hooks 约束。
+- 处理：新增标准库脚本 `v2026/12/refresh.py`。自动优先使用 `.venv` Python；系统临时目录不可写时退回 `.git` 内的临时目录（不污染工作区）。词云用临时 `wordfreq.json` 跑 `analyze.py --dir Reading --top 150` + `render.py`；支出用临时 `bills.json`/`stats.json`/`index.html` 全量跑不带 `--skip-collect` 的 `build.py`；两步都成功后仅原子替换 `v2026/12/wordcloud/wordcloud.html` 与 `v2026/12/expense_insights/index.html`。随后 `git status --porcelain=v1 -z --untracked-files=all`：无改动返回0；改动集合严格等于两个目标 HTML 才 `git add`，以 `-c core.hooksPath=<空目录>`、`commit --no-verify`、`push --no-verify` 提交（`chore: 一键刷新词云与支出页面`）并显式推到当前分支 upstream；出现其它路径或异常暂存内容则不改索引、不提交、不推送，打印警告并返回3；流程失败返回1。
+- 验证：`py_compile` 通过；在 `.git/refresh-selftest` 的隔离 Git 仓库 + 本地 bare 远端 + 会失败的 `pre-commit`/`commit-msg`/`post-commit`/`pre-push` 测试中：首次运行仅改两份 HTML、提交 changed files 恰为两份 HTML、本地 HEAD 与 bare 远端 HEAD 相同且 hooks 未阻挡（退出0）；第二次运行无变化、HEAD 不变（退出0）；加入未跟踪 `scratch.txt` 后再跑退出3，警告列出 `scratch.txt`，HEAD 与远端不变。`refresh.py` 的临时目录探针在本沙箱把系统临时目录判为不可写时正确退回 `.git`，在真实仓库内也可写。
+- 结果：新增 `v2026/12/refresh.py`，`README.md` 补充一键刷新用法、分支约定与目录树；未改动既有统计/页面。
+
 ## 目录结构
 
 ```
@@ -768,6 +794,7 @@ v2026/
     ├── .env                 # 本机私有配置，不入库
     ├── .env.example         # 示例配置，入库
     ├── README.md
+    ├── refresh.py           # 一键从 Obsidian 全量刷新词云与支出 HTML（仅目标 HTML 变化时绕过 hooks 提交推送）
     ├── wordcloud/           # 词云项目：源码、停用词、数据与产物
     │   ├── analyze.py
     │   ├── render.py
