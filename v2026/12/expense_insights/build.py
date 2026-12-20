@@ -540,6 +540,9 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .chart-svg .balance-dot { fill: #fff; stroke: #0f766e; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
 .chart-svg .balance-dot.last { fill: #0f766e; stroke: #fff; stroke-width: 1.4; }
 
+/* 精简显示：隐藏各 section 的红色小标题、尾部脚注，以及可展开数据模块（其 border-top 分割线随模块隐藏）。 */
+.eyebrow, .footnote, .data-details { display: none; }
+
 .site-footer { width: 100%; max-width: 840px; margin: 0 auto; padding: 2px 16px 28px; color: var(--muted); font-size: 11px; line-height: 1.75; }
 .site-footer .foot-inner { padding-top: 9px; border-top: 1px solid var(--line); }
 .site-footer p { margin: 4px 0; }
