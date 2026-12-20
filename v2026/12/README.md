@@ -223,7 +223,7 @@ JSON 顶层字段：`schema_version`、`generated_at`、`count`、`date_min`、`
 - **最近 15 个月结余曲线（替换原月账单 section）**：原“月账单”整个 section（近 12 个月卡片、更早 36 个月折叠列表、合计行及相关 CSS）已删除。新 section 为单条青色（`#0f766e`）折线 + 15 个点，正结余时曲线下方有淡青色面积；横轴为 2025-10 至 2026-12，显示 2025-10 / 2026-02 / 2026-06 / 2026-12 四个标签，纵轴按数据自适应（当前 0–8000）。上方两个摘要卡展示 12 月结余 7847.47（标“含未来记录”）与 15 个月月均结余 4749.78；脚注说明结余 = 收入 − 支出、12 月整月口径包含未来账单（收入 17832.83、支出 9985.36）。折叠的“查看最近 15 个月结余数据”表列出月份、收入、支出、结余；12 月取 `months` 的整月行（含未来数据）。
 - **分类累计图（点击展开/折叠）**：每个分类用浏览器原生 `<details class="cat-disclosure"><summary>` 包裹，标题与三行进度条都在 `summary` 里，点击该区域任意位置（或键盘 Enter/Space）即可在进度条下方展开该分类的累计支出图，再次点击折叠；6 个分类可独立展开。不依赖任何 JS，页面无 `<script>`。图与页面主图共用 `_svg_chart` / `_legend_html` / `_chart_footnote_html`，同样是三色线型、12 月实线+面积并由 19 日起转虚线、统计日竖线、全月图例、同文脚注和每日累计数据表，y 轴按分类自适应。CSS 用 `[open]` 旋转箭头并做下滑淡入，支持 `prefers-reduced-motion`；世界 11 月累计为 −520 元，故其分类图 y 轴包含负区（−¥1,000 至 ¥2,000）。默认全部折叠。
 
-当前（第 54–57 轮）页面做精简显示：CSS 规则 `.eyebrow, .footnote, .data-details, .site-footer, .cat-detail-title, .legend-month { display: none; }` 隐藏所有 section 的红色小标题（`消费节奏`、`分类`、`月度趋势`）、尾部脚注，以及主累计图的“查看每日累计数据（单位：元）”和结余图的“查看最近 15 个月结余数据（单位：元）”模块；`.data-details` 的 `border-top` 水平分割线随模块一起隐藏。第 55 轮把整个 `.site-footer` 也隐藏（口径说明、统计截止说明、更新时间三行及其顶部横线）。分类展开图内同名的眉题、脚注与数据表也一并隐藏；第 56 轮又把分类展开图的 `<h3 class="cat-detail-title">`「近三个月累计支出」标题隐藏（主图的同名 `h2` 保留，只留下右上角“每月 1 日至月末”）。DOM、统计 JSON 与分类 `<details>` 的展开交互均保留。第 57 轮又把所有图例中的 `.legend-month`「· 全月」隐藏（主图和 6 个分类展开图共 21 处），图例保留色块、月份和金额。
+当前（第 54–58 轮）页面做精简显示：CSS 规则 `.eyebrow, .footnote, .data-details, .balance-summary, .site-footer, .cat-detail-title, .legend-month { display: none; }` 隐藏所有 section 的红色小标题（`消费节奏`、`分类`、`月度趋势`）、尾部脚注，以及主累计图的“查看每日累计数据（单位：元）”和结余图的“查看最近 15 个月结余数据（单位：元）”模块；`.data-details` 的 `border-top` 水平分割线随模块一起隐藏。第 55 轮把整个 `.site-footer` 也隐藏（口径说明、统计截止说明、更新时间三行及其顶部横线）。分类展开图内同名的眉题、脚注与数据表也一并隐藏；第 56 轮又把分类展开图的 `<h3 class="cat-detail-title">`「近三个月累计支出」标题隐藏（主图的同名 `h2` 保留，只留下右上角“每月 1 日至月末”）。DOM、统计 JSON 与分类 `<details>` 的展开交互均保留。第 57 轮又把所有图例中的 `.legend-month`「· 全月」隐藏（主图和 6 个分类展开图共 21 处），图例保留色块、月份和金额。第 58 轮又把最近 15 个月结余图上方的两张摘要卡片（“12 月结余 / 含未来记录”“15 个月月均结余”）所在的 `.balance-summary` 隐藏，图表直接接在 section 标题下方。
 
 页面所有相对月份文案（本月、上月、上上月）都按实际数据渲染为具体月份名（当前为 12 月、11 月、10 月）；`stats.json` 的 `label` 与 `summary` 也返回具体月份名。页面只含汇总，不含逐笔明细或备注；`data/stats.json` 与 `index.html` 入库公开，`data/bills.json` 仍被 gitignore 忽略。已用无头 Edge 截图核对 390px 移动端（并检查 320px 无页面级横向溢出）与 1366px 桌面端。
 
@@ -658,6 +658,13 @@ git config --get core.hooksPath
 - 要求：所有「· 全月」都 `display: none`。
 - 处理：将 `.legend-month` 加入精简显示规则，现为 `.eyebrow, .footnote, .data-details, .site-footer, .cat-detail-title, .legend-month { display: none; }`。主图和 6 个分类展开图的图例共 21 处「· 全月」全部隐藏；色块、月份（12 月 / 11 月 / 10 月）和金额保留。未改图例 DOM 与数据。
 - 验证：以 `build.py --skip-collect --as-of 2026-12-19` 重建成功；Edge computed style：`.legend-month` 共 21 个，全部 `display:none`、`getClientRects()` 合计 0，`document.body.innerText` 不再包含「· 全月」；首条图例只剩「12 月」与金额（如 ¥9,985.36）。390px 截图确认主图图例显示为「色块 + 12 月…金额」。`stats.json` 仅 `generated_at` 变化。
+- 结果：`build.py`、`data/stats.json`、`index.html`、`README.md` 更新并入库；`data/bills.json` 仍被 gitignore 忽略。
+
+### 2026-12-20 · 第 58 轮
+
+- 要求：最近 15 个月结余图上方的两张摘要 cards 也 `display: none`。
+- 处理：把 `.balance-summary` 加入精简显示规则，现为 `.eyebrow, .footnote, .data-details, .balance-summary, .site-footer, .cat-detail-title, .legend-month { display: none; }`。隐藏的是包含两卡片的整个容器（12 月结余 / 含未来记录、15 个月月均结余），DOM 与数值保留。
+- 验证：以 `build.py --skip-collect --as-of 2026-12-19` 重建成功；Edge 390px 读取 `.balance-summary` 为 `display:none`、`getClientRects().length=0`，页面可见文本不再包含“15 个月月均结余”或“¥4,749.78”；390px 截图确认结余图直接接在「最近 15 个月结余」标题下方，图表与坐标轴保留。`stats.json` 仅 `generated_at` 变化。
 - 结果：`build.py`、`data/stats.json`、`index.html`、`README.md` 更新并入库；`data/bills.json` 仍被 gitignore 忽略。
 
 ## 目录结构

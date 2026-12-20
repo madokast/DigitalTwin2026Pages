@@ -541,7 +541,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .chart-svg .balance-dot.last { fill: #0f766e; stroke: #fff; stroke-width: 1.4; }
 
 /* 精简显示：隐藏各 section 的红色小标题、尾部脚注、可展开数据模块及整个页脚（伴随的水平分割线一并隐藏）；分类展开图的 h3 标题也隐藏。 */
-.eyebrow, .footnote, .data-details, .site-footer, .cat-detail-title, .legend-month { display: none; }
+.eyebrow, .footnote, .data-details, .balance-summary, .site-footer, .cat-detail-title, .legend-month { display: none; }
 
 .site-footer { width: 100%; max-width: 840px; margin: 0 auto; padding: 2px 16px 28px; color: var(--muted); font-size: 11px; line-height: 1.75; }
 .site-footer .foot-inner { padding-top: 9px; border-top: 1px solid var(--line); }
