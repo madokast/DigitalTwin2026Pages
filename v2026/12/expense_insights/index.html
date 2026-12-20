@@ -137,7 +137,8 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .chart-svg .balance-dot.last { fill: #0f766e; stroke: #fff; stroke-width: 1.4; }
 .expense-chart { position: relative; }
 .expense-chart .balance-svg { cursor: crosshair; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.expense-chart .balance-svg:focus-visible { outline: 2px solid var(--last); outline-offset: 3px; border-radius: 8px; }
+.expense-chart .balance-svg:focus { outline: none; }
+.expense-chart.is-keyboard-focus .balance-svg:focus { outline: 2px solid var(--last); outline-offset: 3px; border-radius: 8px; }
 .expense-hit-area { pointer-events: all; }
 .expense-focus-layer { display: none; pointer-events: none; }
 .expense-chart.is-active .expense-focus-layer { display: inline; }
@@ -187,7 +188,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
       <h1>账单洞察</h1>
       <p class="header-sub">截至 2026-12-19 · 48 个月 · 6,403 笔</p>
     </div>
-    <p class="updated">更新于<time datetime="2026-12-20T14:28:51+08:00">2026-12-20 14:28</time></p>
+    <p class="updated">更新于<time datetime="2026-12-20T16:43:10+08:00">2026-12-20 16:43</time></p>
   </div>
 </header>
 <main>
@@ -862,7 +863,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
   <div class="foot-inner">
     <p><strong>口径</strong>　收入 = 工资 + 其他收入；支出 = 其余分类带符号金额之和取反（正数报销、退款会冲减支出）；结余 = 收入 − 支出。</p>
     <p>统计截止日为 2026-12-19（已排除晚于该日的 23 条未来记录）；累计折线图、支出分类与最近 15 个月支出的 12 月按整月口径，包含当月已记录的未来账单（折线图在统计日后为虚线）。金额单位为元。</p>
-    <p>更新于 2026-12-20 14:28 · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
+    <p>更新于 2026-12-20 16:43 · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
   </div>
 </footer>
 <script>
@@ -919,6 +920,20 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
     var focusDot = svg.querySelector(".expense-focus-dot");
     var focusAverage = svg.querySelector(".expense-focus-average");
     var state = { index: -1, pinned: false, pointerId: null, pointerType: "mouse", clientX: 0, clientY: 0 };
+    var keyboardMode = true;
+
+    function setKeyboardFocus(on) {
+      if (on) wrapper.classList.add("is-keyboard-focus");
+      else wrapper.classList.remove("is-keyboard-focus");
+    }
+
+    document.addEventListener("keydown", function () { keyboardMode = true; }, true);
+    document.addEventListener("pointerdown", function () {
+      keyboardMode = false;
+      setKeyboardFocus(false);
+    }, true);
+    svg.addEventListener("focus", function () { setKeyboardFocus(keyboardMode); });
+    svg.addEventListener("blur", function () { setKeyboardFocus(false); });
 
     function nearestIndex(clientX) {
       var best = 0;
@@ -1052,6 +1067,8 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
         index = dots.length - 1;
       }
       state.pinned = true;
+      keyboardMode = true;
+      setKeyboardFocus(true);
       showIndex(index, 0, 0, "keyboard");
     });
 

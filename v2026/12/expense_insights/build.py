@@ -548,7 +548,8 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .chart-svg .balance-dot.last { fill: #0f766e; stroke: #fff; stroke-width: 1.4; }
 .expense-chart { position: relative; }
 .expense-chart .balance-svg { cursor: crosshair; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.expense-chart .balance-svg:focus-visible { outline: 2px solid var(--last); outline-offset: 3px; border-radius: 8px; }
+.expense-chart .balance-svg:focus { outline: none; }
+.expense-chart.is-keyboard-focus .balance-svg:focus { outline: 2px solid var(--last); outline-offset: 3px; border-radius: 8px; }
 .expense-hit-area { pointer-events: all; }
 .expense-focus-layer { display: none; pointer-events: none; }
 .expense-chart.is-active .expense-focus-layer { display: inline; }
@@ -645,6 +646,20 @@ EXPENSE_INTERACTION_JS = r"""
     var focusDot = svg.querySelector(".expense-focus-dot");
     var focusAverage = svg.querySelector(".expense-focus-average");
     var state = { index: -1, pinned: false, pointerId: null, pointerType: "mouse", clientX: 0, clientY: 0 };
+    var keyboardMode = true;
+
+    function setKeyboardFocus(on) {
+      if (on) wrapper.classList.add("is-keyboard-focus");
+      else wrapper.classList.remove("is-keyboard-focus");
+    }
+
+    document.addEventListener("keydown", function () { keyboardMode = true; }, true);
+    document.addEventListener("pointerdown", function () {
+      keyboardMode = false;
+      setKeyboardFocus(false);
+    }, true);
+    svg.addEventListener("focus", function () { setKeyboardFocus(keyboardMode); });
+    svg.addEventListener("blur", function () { setKeyboardFocus(false); });
 
     function nearestIndex(clientX) {
       var best = 0;
@@ -778,6 +793,8 @@ EXPENSE_INTERACTION_JS = r"""
         index = dots.length - 1;
       }
       state.pinned = true;
+      keyboardMode = true;
+      setKeyboardFocus(true);
       showIndex(index, 0, 0, "keyboard");
     });
 
