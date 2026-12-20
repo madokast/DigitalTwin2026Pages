@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="description" content="截至 2026-12-19 的账单洞察：12 月账单、近三个月累计支出对比与最近 15 个月结余曲线。">
+<meta name="description" content="截至 2026-12-19 的账单洞察：近三个月累计支出、支出分类与最近 15 个月结余曲线。">
 <title>账单洞察 · 2026 年 12 月</title>
 <style>
 :root {
@@ -50,31 +50,6 @@ main { flex: 1; width: 100%; max-width: 840px; margin: 0 auto; padding: 12px; di
 .eyebrow { margin: 0 0 2px; font-size: 10px; font-weight: 700; letter-spacing: .12em; color: var(--current); }
 h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .range { margin: 0 0 1px; font-size: 11px; line-height: 1.5; color: var(--muted); text-align: right; }
-.period { color: var(--muted); font-size: 12px; font-weight: 500; white-space: nowrap; }
-
-/* 当月账单速览 */
-.hero { padding: 18px 16px; }
-.hero .eyebrow { margin-bottom: 3px; }
-.hero-label { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
-.hero-amount { margin: 0; font-size: clamp(38px, 11.5vw, 48px); line-height: 1.15; font-weight: 750; letter-spacing: -.015em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.verdict { display: inline-flex; align-items: center; gap: 5px; margin: 4px 0 0; padding: 4px 10px 4px 8px; border-radius: 999px; font-size: 12px; line-height: 1.5; font-weight: 700; }
-.verdict .arrow { font-size: 14px; line-height: 1; font-weight: 700; }
-.verdict.slower { color: var(--pos); background: #e9f9f1; }
-.verdict.faster { color: #b45309; background: #fff7ed; }
-.verdict.mixed, .verdict.similar { color: #475569; background: #eef2f7; }
-.hero-substats { list-style: none; margin: 11px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 3px 16px; font-size: 12px; color: var(--muted); }
-.hero-substats strong { margin-left: 3px; color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.negative { color: var(--neg); }
-.cmp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 13px; }
-.cmp { background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 10px 11px; min-width: 0; }
-.cmp-title { margin: 0; color: var(--muted); font-size: 11px; }
-.cmp-value { margin: 2px 0 1px; font-size: 19px; line-height: 1.35; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.cmp-value.down { color: var(--pos); }
-.cmp-value.up { color: #b45309; }
-.cmp-note { margin: 0; font-size: 11px; line-height: 1.5; color: var(--muted); font-variant-numeric: tabular-nums; }
-.cmp-note span { display: block; }
-.cmp-pct { color: #475569; font-weight: 600; }
-
 /* 累计支出折线图 */
 .chart-svg { display: block; width: 100%; max-width: 600px; height: auto; margin: 0 auto; }
 .chart-svg text { font-family: inherit; }
@@ -171,24 +146,12 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
   .card { padding: 20px 22px; border-radius: 16px; }
   h2 { font-size: 19px; }
   .cat-detail-title { font-size: 19px; }
-  .hero { padding: 22px 24px; }
-  .hero-label { margin-top: 7px; font-size: 13px; }
-  .hero-amount { font-size: 54px; }
-  .verdict { font-size: 13px; margin-top: 5px; }
-  .hero-substats { margin-top: 13px; font-size: 13px; }
-  .cmp-grid { gap: 12px; margin-top: 16px; }
-  .cmp { padding: 12px 14px; }
-  .cmp-value { font-size: 22px; }
-  .cmp-title, .cmp-note { font-size: 12px; }
   .site-footer { padding: 4px 24px 34px; }
 }
 @media (min-width: 700px) {
   .legend { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 16px; }
 }
 @media (max-width: 359px) {
-  .cmp-grid { gap: 6px; }
-  .cmp { padding: 9px; }
-  .cmp-value { font-size: 17px; }
   .balance-summary strong { font-size: 17px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -205,26 +168,10 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
       <h1>账单洞察</h1>
       <p class="header-sub">截至 2026-12-19 · 48 个月 · 6,403 笔</p>
     </div>
-    <p class="updated">更新于<time datetime="2026-12-20T09:25:10+08:00">2026-12-20 09:25</time></p>
+    <p class="updated">更新于<time datetime="2026-12-20T09:55:06+08:00">2026-12-20 09:55</time></p>
   </div>
 </header>
 <main>
-  <section class="card hero" aria-labelledby="current-bill-title">
-    <p class="eyebrow">12 月账单</p>
-    <h2 id="current-bill-title">2026 年 12 月 <span class="period">· 截至 19 日</span></h2>
-    <p class="hero-label">12 月支出</p>
-    <p class="hero-amount">¥4,930.86</p>
-    <p class="verdict slower"><span class="arrow" aria-hidden="true">↓</span>比 11 月、10 月同期都慢</p>
-    <ul class="hero-substats">
-      <li>收入 <strong>¥0.00</strong></li>
-      <li>结余 <strong class="negative">−¥4,930.86</strong></li>
-      <li>12 月至今 <strong>85 笔</strong></li>
-    </ul>
-    <div class="cmp-grid">
-      <div class="cmp"><p class="cmp-title">较 11 月同期</p><p class="cmp-value down">−¥907.40</p><p class="cmp-note"><span>11 月同期 ¥5,838.26</span><span class="cmp-pct">少 15.5%</span></p></div><div class="cmp"><p class="cmp-title">较 10 月同期</p><p class="cmp-value down">−¥2,742.87</p><p class="cmp-note"><span>10 月同期 ¥7,673.73</span><span class="cmp-pct">少 35.7%</span></p></div>
-    </div>
-  </section>
-
   <section class="card chart-card" aria-labelledby="chart-heading">
     <div class="card-head">
       <div>
@@ -813,7 +760,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 </div>
 </details></div></details></li>
 </ol>
-    <p class="footnote">长虚线 = 该分类整月支出占当月整月总支出的比例；短实线 = 各月 1 日至统计截点（19 日；该月没有这一天则取全月）的分类累计占当月整月总支出的比例，叠在长虚线上。分子为负按 0，对应分母 ≤ 0 时该线长度为 0；颜色与该月累计折线一致。分类按 12 月整月支出从高到低，组内顺序为 12 月 → 11 月 → 10 月；本区与累计折线图的 12 月 都含已记录未来账单（折线图统计日后为虚线），顶部速览仍截至 19 日。三个月支出都低于 300 元的分类不展示。</p>
+    <p class="footnote">长虚线 = 该分类整月支出占当月整月总支出的比例；短实线 = 各月 1 日至统计截点（19 日；该月没有这一天则取全月）的分类累计占当月整月总支出的比例，叠在长虚线上。分子为负按 0，对应分母 ≤ 0 时该线长度为 0；颜色与该月累计折线一致。分类按 12 月整月支出从高到低，组内顺序为 12 月 → 11 月 → 10 月；本区与累计折线图的 12 月 都含已记录未来账单（折线图统计日后为虚线）。三个月支出都低于 300 元的分类不展示。</p>
   </section>
 
   <section class="card balance-card" aria-labelledby="balance-heading">
@@ -887,8 +834,8 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 <footer class="site-footer">
   <div class="foot-inner">
     <p><strong>口径</strong>　收入 = 工资 + 其他收入；支出 = 其余分类带符号金额之和取反（正数报销、退款会冲减支出）；结余 = 收入 − 支出。</p>
-    <p>顶部速览截至 2026-12-19（已排除晚于该日的 23 条未来记录）；累计折线图、支出分类与最近 15 个月结余的 12 月按整月口径，包含当月已记录的未来账单（折线图在统计日后为虚线）。金额单位为元。</p>
-    <p>更新于 2026-12-20 09:25 · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
+    <p>统计截止日为 2026-12-19（已排除晚于该日的 23 条未来记录）；累计折线图、支出分类与最近 15 个月结余的 12 月按整月口径，包含当月已记录的未来账单（折线图在统计日后为虚线）。金额单位为元。</p>
+    <p>更新于 2026-12-20 09:55 · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
   </div>
 </footer>
 </body>

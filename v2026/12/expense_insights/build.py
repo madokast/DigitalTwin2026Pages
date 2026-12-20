@@ -456,31 +456,6 @@ main { flex: 1; width: 100%; max-width: 840px; margin: 0 auto; padding: 12px; di
 .eyebrow { margin: 0 0 2px; font-size: 10px; font-weight: 700; letter-spacing: .12em; color: var(--current); }
 h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .range { margin: 0 0 1px; font-size: 11px; line-height: 1.5; color: var(--muted); text-align: right; }
-.period { color: var(--muted); font-size: 12px; font-weight: 500; white-space: nowrap; }
-
-/* 当月账单速览 */
-.hero { padding: 18px 16px; }
-.hero .eyebrow { margin-bottom: 3px; }
-.hero-label { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
-.hero-amount { margin: 0; font-size: clamp(38px, 11.5vw, 48px); line-height: 1.15; font-weight: 750; letter-spacing: -.015em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.verdict { display: inline-flex; align-items: center; gap: 5px; margin: 4px 0 0; padding: 4px 10px 4px 8px; border-radius: 999px; font-size: 12px; line-height: 1.5; font-weight: 700; }
-.verdict .arrow { font-size: 14px; line-height: 1; font-weight: 700; }
-.verdict.slower { color: var(--pos); background: #e9f9f1; }
-.verdict.faster { color: #b45309; background: #fff7ed; }
-.verdict.mixed, .verdict.similar { color: #475569; background: #eef2f7; }
-.hero-substats { list-style: none; margin: 11px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 3px 16px; font-size: 12px; color: var(--muted); }
-.hero-substats strong { margin-left: 3px; color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.negative { color: var(--neg); }
-.cmp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 13px; }
-.cmp { background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 10px 11px; min-width: 0; }
-.cmp-title { margin: 0; color: var(--muted); font-size: 11px; }
-.cmp-value { margin: 2px 0 1px; font-size: 19px; line-height: 1.35; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.cmp-value.down { color: var(--pos); }
-.cmp-value.up { color: #b45309; }
-.cmp-note { margin: 0; font-size: 11px; line-height: 1.5; color: var(--muted); font-variant-numeric: tabular-nums; }
-.cmp-note span { display: block; }
-.cmp-pct { color: #475569; font-weight: 600; }
-
 /* 累计支出折线图 */
 .chart-svg { display: block; width: 100%; max-width: 600px; height: auto; margin: 0 auto; }
 .chart-svg text { font-family: inherit; }
@@ -577,24 +552,12 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
   .card { padding: 20px 22px; border-radius: 16px; }
   h2 { font-size: 19px; }
   .cat-detail-title { font-size: 19px; }
-  .hero { padding: 22px 24px; }
-  .hero-label { margin-top: 7px; font-size: 13px; }
-  .hero-amount { font-size: 54px; }
-  .verdict { font-size: 13px; margin-top: 5px; }
-  .hero-substats { margin-top: 13px; font-size: 13px; }
-  .cmp-grid { gap: 12px; margin-top: 16px; }
-  .cmp { padding: 12px 14px; }
-  .cmp-value { font-size: 22px; }
-  .cmp-title, .cmp-note { font-size: 12px; }
   .site-footer { padding: 4px 24px 34px; }
 }
 @media (min-width: 700px) {
   .legend { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 16px; }
 }
 @media (max-width: 359px) {
-  .cmp-grid { gap: 6px; }
-  .cmp { padding: 9px; }
-  .cmp-value { font-size: 17px; }
   .balance-summary strong { font-size: 17px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1058,31 +1021,6 @@ def render_html(stats: dict[str, Any]) -> str:
     cutoff = int(pace["cutoff_day"])
     month_days = int(current["days_in_month"])
 
-    arrow = {"slower": "↓", "faster": "↑", "similar": "→"}.get(pace["status"], "↔")
-
-    comparison_cards = []
-    for comp in pace["comparisons"]:
-        diff = comp["diff"]
-        direction = "down" if diff < 0 else "up" if diff > 0 else "flat"
-        if diff < 0:
-            pct_phrase = (
-                f"少 {abs(diff / comp['expense'] * 100):.1f}%" if comp["pct"] is not None else ""
-            )
-        elif diff > 0:
-            pct_phrase = (
-                f"多 {abs(diff / comp['expense'] * 100):.1f}%" if comp["pct"] is not None else ""
-            )
-        else:
-            pct_phrase = "持平"
-        pct_html = f'<span class="cmp-pct">{pct_phrase}</span>' if pct_phrase else ""
-        comparison_cards.append(
-            '<div class="cmp">'
-            f'<p class="cmp-title">较 {_esc(comp["label"])}</p>'
-            f'<p class="cmp-value {direction}">{_fmt_signed(diff)}</p>'
-            f'<p class="cmp-note"><span>{_esc(comp["label"])} {_fmt_money(comp["expense"])}</span>{pct_html}</p>'
-            "</div>"
-        )
-
     balance_rows = months[-15:]
     balance_last = balance_rows[-1]
     balance_avg = round(sum(float(row["balance"]) for row in balance_rows) / len(balance_rows), 2)
@@ -1093,7 +1031,7 @@ def render_html(stats: dict[str, Any]) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="description" content="截至 {_esc(as_of)} 的账单洞察：{month_short}账单、近三个月累计支出对比与最近 15 个月结余曲线。">
+<meta name="description" content="截至 {_esc(as_of)} 的账单洞察：近三个月累计支出、支出分类与最近 15 个月结余曲线。">
 <title>账单洞察 · {_esc(month_title)}</title>
 <style>{PAGE_CSS}</style>
 </head>
@@ -1109,22 +1047,6 @@ def render_html(stats: dict[str, Any]) -> str:
   </div>
 </header>
 <main>
-  <section class="card hero" aria-labelledby="current-bill-title">
-    <p class="eyebrow">{month_short}账单</p>
-    <h2 id="current-bill-title">{_esc(month_title)} <span class="period">· 截至 {cutoff} 日</span></h2>
-    <p class="hero-label">{month_short}支出</p>
-    <p class="hero-amount">{_fmt_money(current['expense'])}</p>
-    <p class="verdict {_esc(pace['status'])}"><span class="arrow" aria-hidden="true">{arrow}</span>{_esc(pace['summary'])}</p>
-    <ul class="hero-substats">
-      <li>收入 <strong>{_fmt_money(current['income'])}</strong></li>
-      <li>结余 <strong{(' class="negative"' if current['balance'] < 0 else '')}>{_fmt_money(current['balance'])}</strong></li>
-      <li>{month_short}至今 <strong>{current['count']} 笔</strong></li>
-    </ul>
-    <div class="cmp-grid">
-      {''.join(comparison_cards)}
-    </div>
-  </section>
-
   <section class="card chart-card" aria-labelledby="chart-heading">
     <div class="card-head">
       <div>
@@ -1148,7 +1070,7 @@ def render_html(stats: dict[str, Any]) -> str:
       <p class="range">占各月支出</p>
     </div>
     {_category_comparison_html(category_comparison)}
-    <p class="footnote">长虚线 = 该分类整月支出占当月整月总支出的比例；短实线 = 各月 1 日至统计截点（{cutoff} 日；该月没有这一天则取全月）的分类累计占当月整月总支出的比例，叠在长虚线上。分子为负按 0，对应分母 ≤ 0 时该线长度为 0；颜色与该月累计折线一致。分类按 {month_short}整月支出从高到低，组内顺序为 {month_short} → {prev1_short} → {prev2_short}；本区与累计折线图的 {month_short} 都含已记录未来账单（折线图统计日后为虚线），顶部速览仍截至 {cutoff} 日。三个月支出都低于 {CATEGORY_DISPLAY_MIN_YUAN} 元的分类不展示。</p>
+    <p class="footnote">长虚线 = 该分类整月支出占当月整月总支出的比例；短实线 = 各月 1 日至统计截点（{cutoff} 日；该月没有这一天则取全月）的分类累计占当月整月总支出的比例，叠在长虚线上。分子为负按 0，对应分母 ≤ 0 时该线长度为 0；颜色与该月累计折线一致。分类按 {month_short}整月支出从高到低，组内顺序为 {month_short} → {prev1_short} → {prev2_short}；本区与累计折线图的 {month_short} 都含已记录未来账单（折线图统计日后为虚线）。三个月支出都低于 {CATEGORY_DISPLAY_MIN_YUAN} 元的分类不展示。</p>
   </section>
 
   <section class="card balance-card" aria-labelledby="balance-heading">
@@ -1177,7 +1099,7 @@ def render_html(stats: dict[str, Any]) -> str:
 <footer class="site-footer">
   <div class="foot-inner">
     <p><strong>口径</strong>　收入 = 工资 + 其他收入；支出 = 其余分类带符号金额之和取反（正数报销、退款会冲减支出）；结余 = 收入 − 支出。</p>
-    <p>顶部速览截至 {_esc(as_of)}（已排除晚于该日的 {stats['excluded_future_count']} 条未来记录）；累计折线图、支出分类与最近 15 个月结余的 {month_short}按整月口径，包含当月已记录的未来账单（折线图在统计日后为虚线）。金额单位为元。</p>
+    <p>统计截止日为 {_esc(as_of)}（已排除晚于该日的 {stats['excluded_future_count']} 条未来记录）；累计折线图、支出分类与最近 15 个月结余的 {month_short}按整月口径，包含当月已记录的未来账单（折线图在统计日后为虚线）。金额单位为元。</p>
     <p>更新于 {_esc(generated_display)} · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
   </div>
 </footer>
