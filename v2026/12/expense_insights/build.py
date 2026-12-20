@@ -457,7 +457,7 @@ main { flex: 1; width: 100%; max-width: 840px; margin: 0 auto; padding: 12px; di
 h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .range { margin: 0 0 1px; font-size: 11px; line-height: 1.5; color: var(--muted); text-align: right; }
 /* 累计支出折线图 */
-.chart-svg { display: block; width: 100%; max-width: 600px; height: auto; margin: 0 auto; }
+.chart-svg { display: block; width: 100%; max-width: none; height: auto; margin: 0; }
 .chart-svg text { font-family: inherit; }
 .chart-svg .grid { stroke: #edf0f4; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .chart-svg .grid-zero { stroke: #cbd5e1; }
