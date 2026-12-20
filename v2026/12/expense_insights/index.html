@@ -168,7 +168,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
       <h1>账单洞察</h1>
       <p class="header-sub">截至 2026-12-19 · 48 个月 · 6,403 笔</p>
     </div>
-    <p class="updated">更新于<time datetime="2026-12-20T11:49:58+08:00">2026-12-20 11:49</time></p>
+    <p class="updated">更新于<time datetime="2026-12-20T12:10:40+08:00">2026-12-20 12:10</time></p>
   </div>
 </header>
 <main>
@@ -833,7 +833,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
   <div class="foot-inner">
     <p><strong>口径</strong>　收入 = 工资 + 其他收入；支出 = 其余分类带符号金额之和取反（正数报销、退款会冲减支出）；结余 = 收入 − 支出。</p>
     <p>统计截止日为 2026-12-19（已排除晚于该日的 23 条未来记录）；累计折线图、支出分类与最近 15 个月结余的 12 月按整月口径，包含当月已记录的未来账单（折线图在统计日后为虚线）。金额单位为元。</p>
-    <p>更新于 2026-12-20 11:49 · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
+    <p>更新于 2026-12-20 12:10 · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
   </div>
 </footer>
 <script>
@@ -845,6 +845,16 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
     var width = svg.getBoundingClientRect().width;
     if (!viewBox || !viewBox.width || !width) return;
     svg.style.setProperty("--chart-label-size", (14 * viewBox.width / width).toFixed(3) + "px");
+    var box;
+    try {
+      box = svg.getBBox();
+    } catch (error) {
+      return;
+    }
+    if (!box.width) return;
+    // 以实际墨迹包围盒（含 Y 轴标签和圆点）为中心平移 viewBox，左右留白相等。
+    var shift = box.x + box.width / 2 - viewBox.width / 2;
+    svg.setAttribute("viewBox", shift.toFixed(3) + " 0 " + viewBox.width + " " + viewBox.height);
   }
 
   charts.forEach(function (svg) {

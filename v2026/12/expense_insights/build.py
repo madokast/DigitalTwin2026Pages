@@ -575,6 +575,16 @@ CHART_FONT_JS = r"""
     var width = svg.getBoundingClientRect().width;
     if (!viewBox || !viewBox.width || !width) return;
     svg.style.setProperty("--chart-label-size", (14 * viewBox.width / width).toFixed(3) + "px");
+    var box;
+    try {
+      box = svg.getBBox();
+    } catch (error) {
+      return;
+    }
+    if (!box.width) return;
+    // 以实际墨迹包围盒（含 Y 轴标签和圆点）为中心平移 viewBox，左右留白相等。
+    var shift = box.x + box.width / 2 - viewBox.width / 2;
+    svg.setAttribute("viewBox", shift.toFixed(3) + " 0 " + viewBox.width + " " + viewBox.height);
   }
 
   charts.forEach(function (svg) {
