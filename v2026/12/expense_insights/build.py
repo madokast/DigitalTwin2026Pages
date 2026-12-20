@@ -431,9 +431,9 @@ PAGE_CSS = r"""
   --current: #c2410c;
   --last: #2563eb;
   --prev2: #0f766e;
-  --current-soft: #fdba74;
-  --last-soft: #93c5fd;
-  --prev2-soft: #5eead4;
+  --current-soft: #dcbca8;
+  --last-soft: #b4c4da;
+  --prev2-soft: #adcdc6;
   --neg: #b42318;
   --pos: #047857;
 }
