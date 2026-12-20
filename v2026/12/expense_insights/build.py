@@ -468,8 +468,8 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .chart-svg .series { fill: none; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .chart-svg .dot { stroke: #fff; stroke-width: 1.3; vector-effect: non-scaling-stroke; }
 .chart-svg .dot.future { stroke: #c2410c; stroke-width: 1.6; }
-.legend { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 7px; }
-.legend li { display: flex; align-items: center; gap: 8px; font-size: 12px; min-width: 0; }
+.legend { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.legend li { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; min-width: 0; }
 .legend-key { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); white-space: nowrap; }
 .legend-month { color: var(--faint); font-variant-numeric: tabular-nums; }
 .legend strong { margin-left: auto; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -541,7 +541,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .chart-svg .balance-dot.last { fill: #0f766e; stroke: #fff; stroke-width: 1.4; }
 
 /* 精简显示：隐藏各 section 的红色小标题、尾部脚注、可展开数据模块及整个页脚（伴随的水平分割线一并隐藏）；分类展开图的 h3 标题也隐藏。 */
-.eyebrow, .footnote, .data-details, .balance-summary, .site-footer, .cat-detail-title, .legend-month { display: none; }
+.eyebrow, .footnote, .data-details, .balance-summary, .site-footer, .cat-detail-title, .legend-month, .legend strong { display: none; }
 
 .site-footer { width: 100%; max-width: 840px; margin: 0 auto; padding: 2px 16px 28px; color: var(--muted); font-size: 11px; line-height: 1.75; }
 .site-footer .foot-inner { padding-top: 9px; border-top: 1px solid var(--line); }
@@ -556,9 +556,6 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
   h2 { font-size: 19px; }
   .cat-detail-title { font-size: 19px; }
   .site-footer { padding: 4px 24px 34px; }
-}
-@media (min-width: 700px) {
-  .legend { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 16px; }
 }
 @media (max-width: 359px) {
   .balance-summary strong { font-size: 17px; }
