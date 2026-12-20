@@ -678,9 +678,9 @@ def _svg_chart(pace: dict[str, Any], month_days: int, subject: str = "") -> str:
     y_max = ticks[-1]
     if y_max <= y_min:
         y_max = y_min + 1.0
-    # 固定 14px 字号下，以 overflow:visible 回收左侧留白；这里保留少量边距避免窄屏文字出卡片。
-    left = 60 if y_min < 0 else 56
-    right, top, bottom = 10, 12, 28
+    # Y 轴刻度标签移到各自轴线上方（绘图区内、左对齐），把横向空间留给折线。
+    left = 16
+    right, top, bottom = 10, 28, 28
     plot_w = width - left - right
     plot_h = height - top - bottom
 
@@ -707,6 +707,7 @@ def _svg_chart(pace: dict[str, Any], month_days: int, subject: str = "") -> str:
         f"<title>{_esc(aria)}</title>",
     ]
 
+    # 刻度标签先于面积和折线写入 SVG，层级更低，允许被折线覆盖。
     for tick in ticks:
         y = y_at(tick)
         grid_class = "grid grid-zero" if tick == 0 else "grid"
@@ -716,7 +717,7 @@ def _svg_chart(pace: dict[str, Any], month_days: int, subject: str = "") -> str:
         else:
             tick_text = f"{abs(tick):,.0f}" if abs(tick) >= 10 else f"{abs(tick):,.1f}"
             label = ("−¥" if tick < 0 else "¥") + tick_text
-        parts.append(f'<text class="axis-label" x="{left - 6}" y="{y + 3.5:.1f}" text-anchor="end">{label}</text>')
+        parts.append(f'<text class="axis-label" x="{left + 6}" y="{y:.1f}" dy="-0.32em" text-anchor="start">{label}</text>')
 
     for day in _day_ticks(month_days):
         x = x_at(day)
@@ -953,8 +954,8 @@ def _balance_chart_svg(rows: list[dict[str, Any]]) -> str:
     y_min, y_max = ticks[0], ticks[-1]
     if y_max <= y_min:
         y_max = y_min + 1.0
-    left = 60 if y_min < 0 else 56
-    right, top, bottom = 10, 12, 28
+    left = 16
+    right, top, bottom = 10, 28, 28
     plot_w = width - left - right
     plot_h = height - top - bottom
 
@@ -975,6 +976,7 @@ def _balance_chart_svg(rows: list[dict[str, Any]]) -> str:
         f"<title>{_esc(aria)}</title>",
     ]
 
+    # 刻度标签先于面积和折线写入 SVG，层级更低，允许被折线覆盖。
     for tick in ticks:
         y = y_at(tick)
         grid_class = "grid grid-zero" if tick == 0 else "grid"
@@ -984,7 +986,7 @@ def _balance_chart_svg(rows: list[dict[str, Any]]) -> str:
         else:
             tick_text = f"{abs(tick):,.0f}" if abs(tick) >= 10 else f"{abs(tick):,.1f}"
             label = ("−¥" if tick < 0 else "¥") + tick_text
-        parts.append(f'<text class="axis-label" x="{left - 6}" y="{y + 3.5:.1f}" text-anchor="end">{label}</text>')
+        parts.append(f'<text class="axis-label" x="{left + 6}" y="{y:.1f}" dy="-0.32em" text-anchor="start">{label}</text>')
 
     if n == 15:
         tick_indices = [0, 7, 14]
