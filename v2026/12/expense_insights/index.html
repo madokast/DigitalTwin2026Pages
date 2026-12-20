@@ -135,6 +135,23 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .chip { display: inline-block; padding: 1px 6px; border-radius: 999px; background: #ffedd5; color: #9a3412; font-size: 10px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
 .chart-svg .balance-dot { fill: #fff; stroke: #0f766e; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
 .chart-svg .balance-dot.last { fill: #0f766e; stroke: #fff; stroke-width: 1.4; }
+.expense-chart { position: relative; }
+.expense-chart .balance-svg { cursor: crosshair; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.expense-chart .balance-svg:focus-visible { outline: 2px solid var(--last); outline-offset: 3px; border-radius: 8px; }
+.expense-hit-area { pointer-events: all; }
+.expense-focus-layer { display: none; pointer-events: none; }
+.expense-chart.is-active .expense-focus-layer { display: inline; }
+.expense-crosshair { stroke: #94a3b8; stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.expense-focus-dot { fill: none; stroke: #0f766e; stroke-width: 1.8; vector-effect: non-scaling-stroke; }
+.expense-focus-average { fill: #fff; stroke: #64748b; stroke-width: 1.8; vector-effect: non-scaling-stroke; }
+.expense-tooltip { position: absolute; top: 0; left: 0; z-index: 5; min-width: 178px; max-width: calc(100% - 8px); padding: 8px 10px 9px; border: 1px solid #cbd5e1; border-radius: 8px; background: rgba(255, 255, 255, .97); box-shadow: 0 6px 18px rgba(15, 23, 42, .16); color: var(--ink); font-size: 12px; line-height: 1.55; pointer-events: none; }
+.expense-tooltip[hidden] { display: none; }
+.expense-tooltip-month { margin: 0 0 4px; font-size: 13px; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.expense-tooltip-row { display: flex; align-items: center; gap: 6px; margin: 1px 0 0; color: var(--muted); white-space: nowrap; }
+.expense-tooltip-row strong { margin-left: auto; padding-left: 14px; color: var(--ink); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.expense-tooltip-mark { width: 16px; height: 0; flex: none; border-top: 3px solid transparent; border-radius: 2px; }
+.expense-tooltip-mark.balance { border-top-color: #0f766e; }
+.expense-tooltip-mark.average { border-top: 3px dashed #64748b; }
 
 /* 精简显示：隐藏各 section 的红色小标题、尾部脚注、可展开数据模块及整个页脚（伴随的水平分割线一并隐藏）；分类展开图的 h3 标题也隐藏。 */
 .eyebrow, .footnote, .data-details, .balance-summary, .site-footer, .cat-detail-title, .legend-month, .legend strong { display: none; }
@@ -170,7 +187,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
       <h1>账单洞察</h1>
       <p class="header-sub">截至 2026-12-19 · 48 个月 · 6,403 笔</p>
     </div>
-    <p class="updated">更新于<time datetime="2026-12-20T13:30:52+08:00">2026-12-20 13:30</time></p>
+    <p class="updated">更新于<time datetime="2026-12-20T14:28:51+08:00">2026-12-20 14:28</time></p>
   </div>
 </header>
 <main>
@@ -783,8 +800,9 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
         <strong>¥13,138.71</strong>
       </div>
       </div>
-      <svg class="chart-svg balance-svg" viewBox="0 0 340 228" role="img" aria-label="最近 15 个月支出曲线图（2025-10 至 2026-12；12 月按整月口径，含已记录未来账单；含 3 月滑动平均灰色虚线）：2025-10 12,882.61 元，2025-11 10,322.47 元，2025-12 13,563.89 元，2026-01 12,638.64 元，2026-02 11,598.68 元，2026-03 13,940.45 元，2026-04 12,752.25 元，2026-05 14,310.10 元，2026-06 14,747.36 元，2026-07 13,098.23 元，2026-08 16,212.27 元，2026-09 13,834.19 元，2026-10 13,891.84 元，2026-11 13,302.35 元，2026-12 9,985.36 元；3 月滑动平均：2025-10 13,030.58 元，2025-11 11,493.11 元，2025-12 12,256.32 元，2026-01 12,175.00 元，2026-02 12,600.40 元，2026-03 12,725.92 元，2026-04 12,763.79 元，2026-05 13,667.60 元，2026-06 13,936.57 元，2026-07 14,051.90 元，2026-08 14,685.95 元，2026-09 14,381.56 元，2026-10 14,646.10 元，2026-11 13,676.13 元，2026-12 12,393.18 元" xmlns="http://www.w3.org/2000/svg">
-<title>最近 15 个月支出曲线图（2025-10 至 2026-12；12 月按整月口径，含已记录未来账单；含 3 月滑动平均灰色虚线）：2025-10 12,882.61 元，2025-11 10,322.47 元，2025-12 13,563.89 元，2026-01 12,638.64 元，2026-02 11,598.68 元，2026-03 13,940.45 元，2026-04 12,752.25 元，2026-05 14,310.10 元，2026-06 14,747.36 元，2026-07 13,098.23 元，2026-08 16,212.27 元，2026-09 13,834.19 元，2026-10 13,891.84 元，2026-11 13,302.35 元，2026-12 9,985.36 元；3 月滑动平均：2025-10 13,030.58 元，2025-11 11,493.11 元，2025-12 12,256.32 元，2026-01 12,175.00 元，2026-02 12,600.40 元，2026-03 12,725.92 元，2026-04 12,763.79 元，2026-05 13,667.60 元，2026-06 13,936.57 元，2026-07 14,051.90 元，2026-08 14,685.95 元，2026-09 14,381.56 元，2026-10 14,646.10 元，2026-11 13,676.13 元，2026-12 12,393.18 元</title>
+      <div class="expense-chart" id="expense-trend-chart">
+        <svg class="chart-svg balance-svg" viewBox="0 0 340 228" role="img" tabindex="0" aria-label="最近 15 个月支出曲线图。悬停、点击、触摸滑动或方向键查看每月支出与 3 个月均值。" xmlns="http://www.w3.org/2000/svg">
+<desc>最近 15 个月支出曲线图（2025-10 至 2026-12；12 月按整月口径，含已记录未来账单；含 3 月滑动平均灰色虚线）：2025-10 12,882.61 元，2025-11 10,322.47 元，2025-12 13,563.89 元，2026-01 12,638.64 元，2026-02 11,598.68 元，2026-03 13,940.45 元，2026-04 12,752.25 元，2026-05 14,310.10 元，2026-06 14,747.36 元，2026-07 13,098.23 元，2026-08 16,212.27 元，2026-09 13,834.19 元，2026-10 13,891.84 元，2026-11 13,302.35 元，2026-12 9,985.36 元；3 月滑动平均：2025-10 13,030.58 元，2025-11 11,493.11 元，2025-12 12,256.32 元，2026-01 12,175.00 元，2026-02 12,600.40 元，2026-03 12,725.92 元，2026-04 12,763.79 元，2026-05 13,667.60 元，2026-06 13,936.57 元，2026-07 14,051.90 元，2026-08 14,685.95 元，2026-09 14,381.56 元，2026-10 14,646.10 元，2026-11 13,676.13 元，2026-12 12,393.18 元</desc>
 <line class="grid grid-zero" x1="16" y1="200.0" x2="330" y2="200.0"/>
 <text class="axis-label" x="22" y="200.0" dy="-0.32em" text-anchor="start">0</text>
 <line class="grid" x1="16" y1="157.0" x2="330" y2="157.0"/>
@@ -804,22 +822,29 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 <polygon points="16.0,200.0 16.0,89.2 38.4,111.2 60.9,83.4 83.3,91.3 105.7,100.3 128.1,80.1 150.6,90.3 173.0,76.9 195.4,73.2 217.9,87.4 240.3,60.6 262.7,81.0 285.1,80.5 307.6,85.6 330.0,114.1 330.0,200.0" fill="#0f766e" fill-opacity="0.07" stroke="none"/>
 <path class="series balance-average" d="M 16.0 87.9 L 38.4 101.2 L 60.9 94.6 L 83.3 95.3 L 105.7 91.6 L 128.1 90.6 L 150.6 90.2 L 173.0 82.5 L 195.4 80.1 L 217.9 79.2 L 240.3 73.7 L 262.7 76.3 L 285.1 74.0 L 307.6 82.4 L 330.0 93.4" stroke="#64748b" stroke-width="2" stroke-dasharray="6 4"/>
 <path class="series" d="M 16.0 89.2 L 38.4 111.2 L 60.9 83.4 L 83.3 91.3 L 105.7 100.3 L 128.1 80.1 L 150.6 90.3 L 173.0 76.9 L 195.4 73.2 L 217.9 87.4 L 240.3 60.6 L 262.7 81.0 L 285.1 80.5 L 307.6 85.6 L 330.0 114.1" stroke="#0f766e" stroke-width="2.4"/>
-<circle class="balance-dot" cx="16.0" cy="89.2" r="2.2"/>
-<circle class="balance-dot" cx="38.4" cy="111.2" r="2.2"/>
-<circle class="balance-dot" cx="60.9" cy="83.4" r="2.2"/>
-<circle class="balance-dot" cx="83.3" cy="91.3" r="2.2"/>
-<circle class="balance-dot" cx="105.7" cy="100.3" r="2.2"/>
-<circle class="balance-dot" cx="128.1" cy="80.1" r="2.2"/>
-<circle class="balance-dot" cx="150.6" cy="90.3" r="2.2"/>
-<circle class="balance-dot" cx="173.0" cy="76.9" r="2.2"/>
-<circle class="balance-dot" cx="195.4" cy="73.2" r="2.2"/>
-<circle class="balance-dot" cx="217.9" cy="87.4" r="2.2"/>
-<circle class="balance-dot" cx="240.3" cy="60.6" r="2.2"/>
-<circle class="balance-dot" cx="262.7" cy="81.0" r="2.2"/>
-<circle class="balance-dot" cx="285.1" cy="80.5" r="2.2"/>
-<circle class="balance-dot" cx="307.6" cy="85.6" r="2.2"/>
-<circle class="balance-dot last" cx="330.0" cy="114.1" r="3.4"/>
+<circle class="balance-dot" cx="16.0" cy="89.2" r="2.2" data-month="2025-10" data-expense-label="¥12,882.61" data-average-label="¥13,030.58" data-average-y="87.9"/>
+<circle class="balance-dot" cx="38.4" cy="111.2" r="2.2" data-month="2025-11" data-expense-label="¥10,322.47" data-average-label="¥11,493.11" data-average-y="101.2"/>
+<circle class="balance-dot" cx="60.9" cy="83.4" r="2.2" data-month="2025-12" data-expense-label="¥13,563.89" data-average-label="¥12,256.32" data-average-y="94.6"/>
+<circle class="balance-dot" cx="83.3" cy="91.3" r="2.2" data-month="2026-01" data-expense-label="¥12,638.64" data-average-label="¥12,175.00" data-average-y="95.3"/>
+<circle class="balance-dot" cx="105.7" cy="100.3" r="2.2" data-month="2026-02" data-expense-label="¥11,598.68" data-average-label="¥12,600.40" data-average-y="91.6"/>
+<circle class="balance-dot" cx="128.1" cy="80.1" r="2.2" data-month="2026-03" data-expense-label="¥13,940.45" data-average-label="¥12,725.92" data-average-y="90.6"/>
+<circle class="balance-dot" cx="150.6" cy="90.3" r="2.2" data-month="2026-04" data-expense-label="¥12,752.25" data-average-label="¥12,763.79" data-average-y="90.2"/>
+<circle class="balance-dot" cx="173.0" cy="76.9" r="2.2" data-month="2026-05" data-expense-label="¥14,310.10" data-average-label="¥13,667.60" data-average-y="82.5"/>
+<circle class="balance-dot" cx="195.4" cy="73.2" r="2.2" data-month="2026-06" data-expense-label="¥14,747.36" data-average-label="¥13,936.57" data-average-y="80.1"/>
+<circle class="balance-dot" cx="217.9" cy="87.4" r="2.2" data-month="2026-07" data-expense-label="¥13,098.23" data-average-label="¥14,051.90" data-average-y="79.2"/>
+<circle class="balance-dot" cx="240.3" cy="60.6" r="2.2" data-month="2026-08" data-expense-label="¥16,212.27" data-average-label="¥14,685.95" data-average-y="73.7"/>
+<circle class="balance-dot" cx="262.7" cy="81.0" r="2.2" data-month="2026-09" data-expense-label="¥13,834.19" data-average-label="¥14,381.56" data-average-y="76.3"/>
+<circle class="balance-dot" cx="285.1" cy="80.5" r="2.2" data-month="2026-10" data-expense-label="¥13,891.84" data-average-label="¥14,646.10" data-average-y="74.0"/>
+<circle class="balance-dot" cx="307.6" cy="85.6" r="2.2" data-month="2026-11" data-expense-label="¥13,302.35" data-average-label="¥13,676.13" data-average-y="82.4"/>
+<circle class="balance-dot last" cx="330.0" cy="114.1" r="3.4" data-month="2026-12" data-expense-label="¥9,985.36" data-average-label="¥12,393.18" data-average-y="93.4"/>
+<rect class="expense-hit-area" x="16" y="28" width="314" height="172" fill="transparent" aria-hidden="true"/><g class="expense-focus-layer" aria-hidden="true"><line class="expense-crosshair expense-crosshair-v" x1="16" y1="28" x2="16" y2="200"/><line class="expense-crosshair expense-crosshair-h" x1="16" y1="200" x2="330" y2="200"/><circle class="expense-focus-dot" cx="16" cy="200" r="5.4"/><circle class="expense-focus-average" cx="16" cy="200" r="4.4"/></g>
 </svg>
+        <div class="expense-tooltip" id="expense-trend-tooltip" role="status" aria-live="polite" hidden>
+          <p class="expense-tooltip-month"></p>
+          <p class="expense-tooltip-row"><span class="expense-tooltip-mark balance" aria-hidden="true"></span><span>当月支出</span><strong class="expense-tooltip-expense"></strong></p>
+          <p class="expense-tooltip-row"><span class="expense-tooltip-mark average" aria-hidden="true"></span><span>3 个月均值</span><strong class="expense-tooltip-average"></strong></p>
+        </div>
+      </div>
       <ul class="legend balance-legend" aria-label="最近 15 个月支出图例"><li><span class="legend-key"><span class="swatch balance" aria-hidden="true"></span>月度支出</span></li><li><span class="legend-key"><span class="swatch moving-average" aria-hidden="true"></span>3 个月滑动平均</span></li></ul>
       <p class="footnote">支出 = 工资及其他收入以外的分类带符号金额之和取反（正数报销、退款会冲减支出）；12 月按整月口径，包含已记录的未来账单（收入 ¥17,832.83、支出 ¥9,985.36），其余月份为完整自然月。</p>
     <details class="data-details">
@@ -837,7 +862,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
   <div class="foot-inner">
     <p><strong>口径</strong>　收入 = 工资 + 其他收入；支出 = 其余分类带符号金额之和取反（正数报销、退款会冲减支出）；结余 = 收入 − 支出。</p>
     <p>统计截止日为 2026-12-19（已排除晚于该日的 23 条未来记录）；累计折线图、支出分类与最近 15 个月支出的 12 月按整月口径，包含当月已记录的未来账单（折线图在统计日后为虚线）。金额单位为元。</p>
-    <p>更新于 2026-12-20 13:30 · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
+    <p>更新于 2026-12-20 14:28 · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
   </div>
 </footer>
 <script>
@@ -849,12 +874,16 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
     var width = svg.getBoundingClientRect().width;
     if (!viewBox || !viewBox.width || !width) return;
     svg.style.setProperty("--chart-label-size", (14 * viewBox.width / width).toFixed(3) + "px");
+    var focusLayer = svg.querySelector(".expense-focus-layer");
+    if (focusLayer) focusLayer.style.display = "none";
     var box;
     try {
       box = svg.getBBox();
     } catch (error) {
+      if (focusLayer) focusLayer.style.display = "";
       return;
     }
+    if (focusLayer) focusLayer.style.display = "";
     if (!box.width) return;
     // 以实际墨迹包围盒（含 Y 轴标签和圆点）为中心平移 viewBox，左右留白相等。
     var shift = box.x + box.width / 2 - viewBox.width / 2;
@@ -870,6 +899,169 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 
   window.addEventListener("resize", function () {
     charts.forEach(fitChartText);
+  });
+})();
+
+
+(function () {
+  var charts = document.querySelectorAll(".expense-chart");
+  Array.prototype.forEach.call(charts, function (wrapper) {
+    var svg = wrapper.querySelector("svg.balance-svg");
+    var tooltip = wrapper.querySelector(".expense-tooltip");
+    if (!svg || !tooltip) return;
+    var dots = Array.prototype.slice.call(svg.querySelectorAll(".balance-dot"));
+    if (!dots.length) return;
+    var monthEl = tooltip.querySelector(".expense-tooltip-month");
+    var expenseEl = tooltip.querySelector(".expense-tooltip-expense");
+    var averageEl = tooltip.querySelector(".expense-tooltip-average");
+    var vLine = svg.querySelector(".expense-crosshair-v");
+    var hLine = svg.querySelector(".expense-crosshair-h");
+    var focusDot = svg.querySelector(".expense-focus-dot");
+    var focusAverage = svg.querySelector(".expense-focus-average");
+    var state = { index: -1, pinned: false, pointerId: null, pointerType: "mouse", clientX: 0, clientY: 0 };
+
+    function nearestIndex(clientX) {
+      var best = 0;
+      var bestDist = Infinity;
+      for (var i = 0; i < dots.length; i++) {
+        var rect = dots[i].getBoundingClientRect();
+        var center = rect.left + rect.width / 2;
+        var distance = Math.abs(clientX - center);
+        if (distance < bestDist) {
+          best = i;
+          bestDist = distance;
+        }
+      }
+      return best;
+    }
+
+    function positionTooltip() {
+      if (tooltip.hidden) return;
+      var wrapperRect = wrapper.getBoundingClientRect();
+      var tipRect = tooltip.getBoundingClientRect();
+      var tipWidth = tipRect.width;
+      var tipHeight = tipRect.height;
+      var left;
+      var top;
+      if (state.pointerType === "touch" || state.pointerType === "keyboard") {
+        var dotRect = dots[state.index].getBoundingClientRect();
+        var pointX = dotRect.left + dotRect.width / 2 - wrapperRect.left;
+        left = pointX - tipWidth / 2;
+        top = 4;
+      } else {
+        var pointerX = state.clientX - wrapperRect.left;
+        var pointerY = state.clientY - wrapperRect.top;
+        left = pointerX + 14;
+        top = pointerY + 14;
+        if (left + tipWidth > wrapperRect.width - 4) left = pointerX - tipWidth - 14;
+        if (top + tipHeight > wrapperRect.height - 4) top = pointerY - tipHeight - 14;
+      }
+      left = Math.max(4, Math.min(left, wrapperRect.width - tipWidth - 4));
+      top = Math.max(4, Math.min(top, wrapperRect.height - tipHeight - 4));
+      tooltip.style.left = Math.round(left) + "px";
+      tooltip.style.top = Math.round(top) + "px";
+    }
+
+    function showIndex(index, clientX, clientY, pointerType) {
+      state.index = index;
+      state.pointerType = pointerType;
+      state.clientX = clientX;
+      state.clientY = clientY;
+      var dot = dots[index];
+      var cx = dot.getAttribute("cx");
+      var cy = dot.getAttribute("cy");
+      var averageY = dot.getAttribute("data-average-y");
+      monthEl.textContent = dot.getAttribute("data-month");
+      expenseEl.textContent = dot.getAttribute("data-expense-label");
+      averageEl.textContent = dot.getAttribute("data-average-label");
+      vLine.setAttribute("x1", cx);
+      vLine.setAttribute("x2", cx);
+      hLine.setAttribute("y1", cy);
+      hLine.setAttribute("y2", cy);
+      focusDot.setAttribute("cx", cx);
+      focusDot.setAttribute("cy", cy);
+      focusAverage.setAttribute("cx", cx);
+      focusAverage.setAttribute("cy", averageY);
+      wrapper.classList.add("is-active");
+      tooltip.hidden = false;
+      positionTooltip();
+    }
+
+    function clearSelection() {
+      state.index = -1;
+      state.pinned = false;
+      state.pointerId = null;
+      wrapper.classList.remove("is-active");
+      tooltip.hidden = true;
+    }
+
+    svg.addEventListener("pointermove", function (event) {
+      if (event.pointerType === "touch" && state.pointerId !== event.pointerId) return;
+      if (state.pointerId !== null && state.pointerId !== event.pointerId) return;
+      showIndex(nearestIndex(event.clientX), event.clientX, event.clientY, event.pointerType);
+    });
+
+    svg.addEventListener("pointerdown", function (event) {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      state.pointerId = event.pointerId;
+      state.pinned = true;
+      showIndex(nearestIndex(event.clientX), event.clientX, event.clientY, event.pointerType);
+      try {
+        svg.setPointerCapture(event.pointerId);
+      } catch (error) {}
+    });
+
+    function endPointer(event) {
+      if (state.pointerId === event.pointerId) state.pointerId = null;
+    }
+    svg.addEventListener("pointerup", endPointer);
+    svg.addEventListener("pointercancel", endPointer);
+    svg.addEventListener("pointerleave", function () {
+      if (state.pointerId !== null) return;
+      if (state.pinned) return;
+      clearSelection();
+    });
+
+    document.addEventListener("pointerdown", function (event) {
+      if (state.index < 0) return;
+      if (wrapper.contains(event.target)) return;
+      clearSelection();
+    });
+
+    svg.addEventListener("keydown", function (event) {
+      var key = event.key;
+      if (key === "Escape") {
+        if (state.index >= 0) {
+          event.preventDefault();
+          clearSelection();
+        }
+        return;
+      }
+      if (key !== "ArrowLeft" && key !== "ArrowRight" && key !== "Home" && key !== "End") return;
+      event.preventDefault();
+      var index = state.index;
+      if (index < 0) {
+        index = (key === "ArrowLeft" || key === "End") ? dots.length - 1 : 0;
+      } else if (key === "ArrowLeft") {
+        index = Math.max(0, index - 1);
+      } else if (key === "ArrowRight") {
+        index = Math.min(dots.length - 1, index + 1);
+      } else if (key === "Home") {
+        index = 0;
+      } else {
+        index = dots.length - 1;
+      }
+      state.pinned = true;
+      showIndex(index, 0, 0, "keyboard");
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && state.index >= 0) clearSelection();
+    });
+
+    window.addEventListener("resize", function () {
+      if (state.index >= 0) positionTooltip();
+    });
   });
 })();
 </script>

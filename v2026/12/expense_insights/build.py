@@ -546,6 +546,23 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .chip { display: inline-block; padding: 1px 6px; border-radius: 999px; background: #ffedd5; color: #9a3412; font-size: 10px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
 .chart-svg .balance-dot { fill: #fff; stroke: #0f766e; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
 .chart-svg .balance-dot.last { fill: #0f766e; stroke: #fff; stroke-width: 1.4; }
+.expense-chart { position: relative; }
+.expense-chart .balance-svg { cursor: crosshair; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.expense-chart .balance-svg:focus-visible { outline: 2px solid var(--last); outline-offset: 3px; border-radius: 8px; }
+.expense-hit-area { pointer-events: all; }
+.expense-focus-layer { display: none; pointer-events: none; }
+.expense-chart.is-active .expense-focus-layer { display: inline; }
+.expense-crosshair { stroke: #94a3b8; stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.expense-focus-dot { fill: none; stroke: #0f766e; stroke-width: 1.8; vector-effect: non-scaling-stroke; }
+.expense-focus-average { fill: #fff; stroke: #64748b; stroke-width: 1.8; vector-effect: non-scaling-stroke; }
+.expense-tooltip { position: absolute; top: 0; left: 0; z-index: 5; min-width: 178px; max-width: calc(100% - 8px); padding: 8px 10px 9px; border: 1px solid #cbd5e1; border-radius: 8px; background: rgba(255, 255, 255, .97); box-shadow: 0 6px 18px rgba(15, 23, 42, .16); color: var(--ink); font-size: 12px; line-height: 1.55; pointer-events: none; }
+.expense-tooltip[hidden] { display: none; }
+.expense-tooltip-month { margin: 0 0 4px; font-size: 13px; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.expense-tooltip-row { display: flex; align-items: center; gap: 6px; margin: 1px 0 0; color: var(--muted); white-space: nowrap; }
+.expense-tooltip-row strong { margin-left: auto; padding-left: 14px; color: var(--ink); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.expense-tooltip-mark { width: 16px; height: 0; flex: none; border-top: 3px solid transparent; border-radius: 2px; }
+.expense-tooltip-mark.balance { border-top-color: #0f766e; }
+.expense-tooltip-mark.average { border-top: 3px dashed #64748b; }
 
 /* 精简显示：隐藏各 section 的红色小标题、尾部脚注、可展开数据模块及整个页脚（伴随的水平分割线一并隐藏）；分类展开图的 h3 标题也隐藏。 */
 .eyebrow, .footnote, .data-details, .balance-summary, .site-footer, .cat-detail-title, .legend-month, .legend strong { display: none; }
@@ -582,12 +599,16 @@ CHART_FONT_JS = r"""
     var width = svg.getBoundingClientRect().width;
     if (!viewBox || !viewBox.width || !width) return;
     svg.style.setProperty("--chart-label-size", (14 * viewBox.width / width).toFixed(3) + "px");
+    var focusLayer = svg.querySelector(".expense-focus-layer");
+    if (focusLayer) focusLayer.style.display = "none";
     var box;
     try {
       box = svg.getBBox();
     } catch (error) {
+      if (focusLayer) focusLayer.style.display = "";
       return;
     }
+    if (focusLayer) focusLayer.style.display = "";
     if (!box.width) return;
     // 以实际墨迹包围盒（含 Y 轴标签和圆点）为中心平移 viewBox，左右留白相等。
     var shift = box.x + box.width / 2 - viewBox.width / 2;
@@ -603,6 +624,170 @@ CHART_FONT_JS = r"""
 
   window.addEventListener("resize", function () {
     charts.forEach(fitChartText);
+  });
+})();
+"""
+
+EXPENSE_INTERACTION_JS = r"""
+(function () {
+  var charts = document.querySelectorAll(".expense-chart");
+  Array.prototype.forEach.call(charts, function (wrapper) {
+    var svg = wrapper.querySelector("svg.balance-svg");
+    var tooltip = wrapper.querySelector(".expense-tooltip");
+    if (!svg || !tooltip) return;
+    var dots = Array.prototype.slice.call(svg.querySelectorAll(".balance-dot"));
+    if (!dots.length) return;
+    var monthEl = tooltip.querySelector(".expense-tooltip-month");
+    var expenseEl = tooltip.querySelector(".expense-tooltip-expense");
+    var averageEl = tooltip.querySelector(".expense-tooltip-average");
+    var vLine = svg.querySelector(".expense-crosshair-v");
+    var hLine = svg.querySelector(".expense-crosshair-h");
+    var focusDot = svg.querySelector(".expense-focus-dot");
+    var focusAverage = svg.querySelector(".expense-focus-average");
+    var state = { index: -1, pinned: false, pointerId: null, pointerType: "mouse", clientX: 0, clientY: 0 };
+
+    function nearestIndex(clientX) {
+      var best = 0;
+      var bestDist = Infinity;
+      for (var i = 0; i < dots.length; i++) {
+        var rect = dots[i].getBoundingClientRect();
+        var center = rect.left + rect.width / 2;
+        var distance = Math.abs(clientX - center);
+        if (distance < bestDist) {
+          best = i;
+          bestDist = distance;
+        }
+      }
+      return best;
+    }
+
+    function positionTooltip() {
+      if (tooltip.hidden) return;
+      var wrapperRect = wrapper.getBoundingClientRect();
+      var tipRect = tooltip.getBoundingClientRect();
+      var tipWidth = tipRect.width;
+      var tipHeight = tipRect.height;
+      var left;
+      var top;
+      if (state.pointerType === "touch" || state.pointerType === "keyboard") {
+        var dotRect = dots[state.index].getBoundingClientRect();
+        var pointX = dotRect.left + dotRect.width / 2 - wrapperRect.left;
+        left = pointX - tipWidth / 2;
+        top = 4;
+      } else {
+        var pointerX = state.clientX - wrapperRect.left;
+        var pointerY = state.clientY - wrapperRect.top;
+        left = pointerX + 14;
+        top = pointerY + 14;
+        if (left + tipWidth > wrapperRect.width - 4) left = pointerX - tipWidth - 14;
+        if (top + tipHeight > wrapperRect.height - 4) top = pointerY - tipHeight - 14;
+      }
+      left = Math.max(4, Math.min(left, wrapperRect.width - tipWidth - 4));
+      top = Math.max(4, Math.min(top, wrapperRect.height - tipHeight - 4));
+      tooltip.style.left = Math.round(left) + "px";
+      tooltip.style.top = Math.round(top) + "px";
+    }
+
+    function showIndex(index, clientX, clientY, pointerType) {
+      state.index = index;
+      state.pointerType = pointerType;
+      state.clientX = clientX;
+      state.clientY = clientY;
+      var dot = dots[index];
+      var cx = dot.getAttribute("cx");
+      var cy = dot.getAttribute("cy");
+      var averageY = dot.getAttribute("data-average-y");
+      monthEl.textContent = dot.getAttribute("data-month");
+      expenseEl.textContent = dot.getAttribute("data-expense-label");
+      averageEl.textContent = dot.getAttribute("data-average-label");
+      vLine.setAttribute("x1", cx);
+      vLine.setAttribute("x2", cx);
+      hLine.setAttribute("y1", cy);
+      hLine.setAttribute("y2", cy);
+      focusDot.setAttribute("cx", cx);
+      focusDot.setAttribute("cy", cy);
+      focusAverage.setAttribute("cx", cx);
+      focusAverage.setAttribute("cy", averageY);
+      wrapper.classList.add("is-active");
+      tooltip.hidden = false;
+      positionTooltip();
+    }
+
+    function clearSelection() {
+      state.index = -1;
+      state.pinned = false;
+      state.pointerId = null;
+      wrapper.classList.remove("is-active");
+      tooltip.hidden = true;
+    }
+
+    svg.addEventListener("pointermove", function (event) {
+      if (event.pointerType === "touch" && state.pointerId !== event.pointerId) return;
+      if (state.pointerId !== null && state.pointerId !== event.pointerId) return;
+      showIndex(nearestIndex(event.clientX), event.clientX, event.clientY, event.pointerType);
+    });
+
+    svg.addEventListener("pointerdown", function (event) {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      state.pointerId = event.pointerId;
+      state.pinned = true;
+      showIndex(nearestIndex(event.clientX), event.clientX, event.clientY, event.pointerType);
+      try {
+        svg.setPointerCapture(event.pointerId);
+      } catch (error) {}
+    });
+
+    function endPointer(event) {
+      if (state.pointerId === event.pointerId) state.pointerId = null;
+    }
+    svg.addEventListener("pointerup", endPointer);
+    svg.addEventListener("pointercancel", endPointer);
+    svg.addEventListener("pointerleave", function () {
+      if (state.pointerId !== null) return;
+      if (state.pinned) return;
+      clearSelection();
+    });
+
+    document.addEventListener("pointerdown", function (event) {
+      if (state.index < 0) return;
+      if (wrapper.contains(event.target)) return;
+      clearSelection();
+    });
+
+    svg.addEventListener("keydown", function (event) {
+      var key = event.key;
+      if (key === "Escape") {
+        if (state.index >= 0) {
+          event.preventDefault();
+          clearSelection();
+        }
+        return;
+      }
+      if (key !== "ArrowLeft" && key !== "ArrowRight" && key !== "Home" && key !== "End") return;
+      event.preventDefault();
+      var index = state.index;
+      if (index < 0) {
+        index = (key === "ArrowLeft" || key === "End") ? dots.length - 1 : 0;
+      } else if (key === "ArrowLeft") {
+        index = Math.max(0, index - 1);
+      } else if (key === "ArrowRight") {
+        index = Math.min(dots.length - 1, index + 1);
+      } else if (key === "Home") {
+        index = 0;
+      } else {
+        index = dots.length - 1;
+      }
+      state.pinned = true;
+      showIndex(index, 0, 0, "keyboard");
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && state.index >= 0) clearSelection();
+    });
+
+    window.addEventListener("resize", function () {
+      if (state.index >= 0) positionTooltip();
+    });
   });
 })();
 """
@@ -981,9 +1166,10 @@ def _balance_chart_svg(rows: list[dict[str, Any]]) -> str:
         f"{current_label}按整月口径，含已记录未来账单；含 3 月滑动平均灰色虚线）：{values_text}；"
         f"3 月滑动平均：{averages_text}"
     )
+    aria_label = "最近 15 个月支出曲线图。悬停、点击、触摸滑动或方向键查看每月支出与 3 个月均值。"
     parts = [
-        f'<svg class="chart-svg balance-svg" viewBox="0 0 {width} {height}" role="img" aria-label="{_esc(aria)}" xmlns="http://www.w3.org/2000/svg">',
-        f"<title>{_esc(aria)}</title>",
+        f'<svg class="chart-svg balance-svg" viewBox="0 0 {width} {height}" role="img" tabindex="0" aria-label="{_esc(aria_label)}" xmlns="http://www.w3.org/2000/svg">',
+        f"<desc>{_esc(aria)}</desc>",
     ]
 
     # 刻度标签先于面积和折线写入 SVG，层级更低，允许被折线覆盖。
@@ -1025,10 +1211,25 @@ def _balance_chart_svg(rows: list[dict[str, Any]]) -> str:
     path = "M " + " L ".join(f"{x:.1f} {y:.1f}" for x, y in points)
     parts.append(f'<path class="series" d="{path}" stroke="#0f766e" stroke-width="2.4"/>')
     for index, (x, y) in enumerate(points):
+        dot_data = (
+            f' data-month="{_esc(rows[index]["month"])}"'
+            f' data-expense-label="{_esc(_fmt_money(rows[index]["expense"]))}"'
+            f' data-average-label="{_esc(_fmt_money(averages[index]))}"'
+            f' data-average-y="{y_at(averages[index]):.1f}"'
+        )
         if index == n - 1:
-            parts.append(f'<circle class="balance-dot last" cx="{x:.1f}" cy="{y:.1f}" r="3.4"/>')
+            parts.append(f'<circle class="balance-dot last" cx="{x:.1f}" cy="{y:.1f}" r="3.4"{dot_data}/>')
         else:
-            parts.append(f'<circle class="balance-dot" cx="{x:.1f}" cy="{y:.1f}" r="2.2"/>')
+            parts.append(f'<circle class="balance-dot" cx="{x:.1f}" cy="{y:.1f}" r="2.2"{dot_data}/>')
+    parts.append(
+        f'<rect class="expense-hit-area" x="{left}" y="{top}" width="{plot_w}" height="{plot_h}" fill="transparent" aria-hidden="true"/>'
+        '<g class="expense-focus-layer" aria-hidden="true">'
+        f'<line class="expense-crosshair expense-crosshair-v" x1="{left}" y1="{top}" x2="{left}" y2="{top + plot_h}"/>'
+        f'<line class="expense-crosshair expense-crosshair-h" x1="{left}" y1="{top + plot_h}" x2="{width - right}" y2="{top + plot_h}"/>'
+        f'<circle class="expense-focus-dot" cx="{left}" cy="{top + plot_h}" r="5.4"/>'
+        f'<circle class="expense-focus-average" cx="{left}" cy="{top + plot_h}" r="4.4"/>'
+        "</g>"
+    )
 
     parts.append("</svg>")
     return "\n".join(parts)
@@ -1153,7 +1354,14 @@ def render_html(stats: dict[str, Any]) -> str:
         <strong>{_fmt_money(expense_avg)}</strong>
       </div>
       </div>
-      {_balance_chart_svg(expense_rows)}
+      <div class="expense-chart" id="expense-trend-chart">
+        {_balance_chart_svg(expense_rows)}
+        <div class="expense-tooltip" id="expense-trend-tooltip" role="status" aria-live="polite" hidden>
+          <p class="expense-tooltip-month"></p>
+          <p class="expense-tooltip-row"><span class="expense-tooltip-mark balance" aria-hidden="true"></span><span>当月支出</span><strong class="expense-tooltip-expense"></strong></p>
+          <p class="expense-tooltip-row"><span class="expense-tooltip-mark average" aria-hidden="true"></span><span>3 个月均值</span><strong class="expense-tooltip-average"></strong></p>
+        </div>
+      </div>
       {_balance_legend_html()}
       <p class="footnote">支出 = 工资及其他收入以外的分类带符号金额之和取反（正数报销、退款会冲减支出）；{month_short}按整月口径，包含已记录的未来账单（收入 {_fmt_money(expense_last['income'])}、支出 {_fmt_money(expense_last['expense'])}），其余月份为完整自然月。</p>
     {_balance_table_html(expense_rows)}
@@ -1166,7 +1374,8 @@ def render_html(stats: dict[str, Any]) -> str:
     <p>更新于 {_esc(generated_display)} · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
   </div>
 </footer>
-<script>{CHART_FONT_JS}</script>
+<script>{CHART_FONT_JS}
+{EXPENSE_INTERACTION_JS}</script>
 </body>
 </html>
 """
