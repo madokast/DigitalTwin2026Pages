@@ -219,6 +219,7 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
     for index, row in enumerate(month_rows):
         window = month_rows[max(0, index - 2): index + 1]
         row["expense_ma3"] = round(sum(item["expense"] for item in window) / len(window), 2)
+        row["expense_diff_ma3"] = round(row["expense"] - row["expense_ma3"], 2)
 
     # 近三个月：三条累计线都画到各自月末（当前月含已记录未来账单，绘制时段用虚线）；
     # 同期快慢对比仍取三条线在第 as_of.day 天的值。
@@ -473,7 +474,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .chart-svg .series { fill: none; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .chart-svg .dot { stroke: #fff; stroke-width: 1.3; vector-effect: non-scaling-stroke; }
 .chart-svg .dot.future { stroke: #c2410c; stroke-width: 1.6; }
-.legend { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px; }
+.legend { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; }
 .legend li { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; min-width: 0; }
 .legend-key { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); white-space: nowrap; }
 .legend-month { color: var(--faint); font-variant-numeric: tabular-nums; }
@@ -484,6 +485,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .swatch.prev2 { border-top: 3px dotted var(--prev2); }
 .swatch.balance { border-top-color: #0f766e; }
 .swatch.moving-average { border-top: 3px dashed #64748b; }
+.swatch.difference { width: 16px; height: 10px; border-top: 0; background: linear-gradient(90deg, #f59e0b 0 48%, transparent 48% 52%, #60a5fa 52% 100%); }
 .footnote { margin: 10px 0 0; font-size: 11px; line-height: 1.65; color: var(--muted); }
 .data-details { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
 .data-details summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--muted); }
@@ -546,6 +548,8 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .chip { display: inline-block; padding: 1px 6px; border-radius: 999px; background: #ffedd5; color: #9a3412; font-size: 10px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
 .chart-svg .balance-dot { fill: #fff; stroke: #0f766e; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
 .chart-svg .balance-dot.last { fill: #0f766e; stroke: #fff; stroke-width: 1.4; }
+.chart-svg .expense-diff-bar { fill: #f59e0b; fill-opacity: .62; }
+.chart-svg .expense-diff-bar.negative { fill: #60a5fa; fill-opacity: .72; }
 .expense-chart { position: relative; }
 .expense-chart .balance-svg { cursor: crosshair; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .expense-chart .balance-svg:focus { outline: none; }
@@ -564,6 +568,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .expense-tooltip-mark { width: 16px; height: 0; flex: none; border-top: 3px solid transparent; border-radius: 2px; }
 .expense-tooltip-mark.balance { border-top-color: #0f766e; }
 .expense-tooltip-mark.average { border-top: 3px dashed #64748b; }
+.expense-tooltip-mark.difference { height: 8px; border-top: 0; background: linear-gradient(90deg, #f59e0b 0 48%, transparent 48% 52%, #60a5fa 52% 100%); }
 
 /* 精简显示：隐藏各 section 的红色小标题、尾部脚注、可展开数据模块及整个页脚（伴随的水平分割线一并隐藏）；分类展开图的 h3 标题也隐藏。 */
 .eyebrow, .footnote, .data-details, .balance-summary, .site-footer, .cat-detail-title, .legend-month, .legend strong { display: none; }
@@ -641,6 +646,7 @@ EXPENSE_INTERACTION_JS = r"""
     var monthEl = tooltip.querySelector(".expense-tooltip-month");
     var expenseEl = tooltip.querySelector(".expense-tooltip-expense");
     var averageEl = tooltip.querySelector(".expense-tooltip-average");
+    var diffEl = tooltip.querySelector(".expense-tooltip-diff");
     var vLine = svg.querySelector(".expense-crosshair-v");
     var hLine = svg.querySelector(".expense-crosshair-h");
     var focusDot = svg.querySelector(".expense-focus-dot");
@@ -715,6 +721,7 @@ EXPENSE_INTERACTION_JS = r"""
       monthEl.textContent = dot.getAttribute("data-month");
       expenseEl.textContent = dot.getAttribute("data-expense-label");
       averageEl.textContent = dot.getAttribute("data-average-label");
+      diffEl.textContent = dot.getAttribute("data-diff-label");
       vLine.setAttribute("x1", cx);
       vLine.setAttribute("x2", cx);
       hLine.setAttribute("y1", cy);
@@ -1159,8 +1166,10 @@ def _balance_chart_svg(rows: list[dict[str, Any]]) -> str:
     n = len(rows)
     expenses = [float(row["expense"]) for row in rows]
     averages = [float(row["expense_ma3"]) for row in rows]
+    differences = [float(row["expense_diff_ma3"]) for row in rows]
     width, height = 340, 228
-    ticks = _axis_ticks(min(0.0, min(expenses + averages)), max(max(expenses + averages), 1.0))
+    values = expenses + averages + differences
+    ticks = _axis_ticks(min(0.0, min(values)), max(max(values), 1.0))
     y_min, y_max = ticks[0], ticks[-1]
     if y_max <= y_min:
         y_max = y_min + 1.0
@@ -1178,12 +1187,13 @@ def _balance_chart_svg(rows: list[dict[str, Any]]) -> str:
     current_label = _month_label(rows[-1]["month"])
     values_text = "，".join(f"{row['month']} {row['expense']:,.2f} 元" for row in rows)
     averages_text = "，".join(f"{row['month']} {value:,.2f} 元" for row, value in zip(rows, averages))
+    differences_text = "，".join(f"{row['month']} {_fmt_signed(value)}" for row, value in zip(rows, differences))
     aria = (
         f"最近 {n} 个月支出曲线图（{rows[0]['month']} 至 {rows[-1]['month']}；"
         f"{current_label}按整月口径，含已记录未来账单；含 3 月滑动平均灰色虚线）：{values_text}；"
-        f"3 月滑动平均：{averages_text}"
+        f"3 月滑动平均：{averages_text}；差值（月支出 − 3 月滑动平均）：{differences_text}"
     )
-    aria_label = "最近 15 个月支出曲线图。悬停、点击、触摸滑动或方向键查看每月支出与 3 个月均值。"
+    aria_label = "最近 15 个月支出曲线图。悬停、点击、触摸滑动或方向键查看每月支出、3 个月均值与差值。"
     parts = [
         f'<svg class="chart-svg balance-svg" viewBox="0 0 {width} {height}" role="img" tabindex="0" aria-label="{_esc(aria_label)}" xmlns="http://www.w3.org/2000/svg">',
         f"<desc>{_esc(aria)}</desc>",
@@ -1219,6 +1229,21 @@ def _balance_chart_svg(rows: list[dict[str, Any]]) -> str:
         area = [(points[0][0], y_at(0)), *points, (points[-1][0], y_at(0))]
         area_text = " ".join(f"{x:.1f},{y:.1f}" for x, y in area)
         parts.append(f'<polygon points="{area_text}" fill="#0f766e" fill-opacity="0.07" stroke="none"/>')
+    # 差值柱：月支出 − 3 月滑动平均，与折线共用 XY 轴，从 0 基线向上/向下画正/负值。
+    zero_y = y_at(0.0)
+    bar_width = 12.0
+    for index, difference in enumerate(differences):
+        value_y = y_at(difference)
+        bar_height = abs(value_y - zero_y)
+        if bar_height < 0.01:
+            continue
+        bar_x = max(float(left), min(x_at(index) - bar_width / 2, float(width - right) - bar_width))
+        bar_y = min(zero_y, value_y)
+        sign_class = "negative" if difference < 0 else "positive"
+        parts.append(
+            f'<rect class="expense-diff-bar {sign_class}" x="{bar_x:.2f}" y="{bar_y:.2f}" '
+            f'width="{bar_width:.1f}" height="{bar_height:.2f}"/>'
+        )
     average_points = [(x_at(index), y_at(value)) for index, value in enumerate(averages)]
     average_path = "M " + " L ".join(f"{x:.1f} {y:.1f}" for x, y in average_points)
     parts.append(
@@ -1232,6 +1257,7 @@ def _balance_chart_svg(rows: list[dict[str, Any]]) -> str:
             f' data-month="{_esc(rows[index]["month"])}"'
             f' data-expense-label="{_esc(_fmt_money(rows[index]["expense"]))}"'
             f' data-average-label="{_esc(_fmt_money(averages[index]))}"'
+            f' data-diff-label="{_esc(_fmt_signed(differences[index]))}"'
             f' data-average-y="{y_at(averages[index]):.1f}"'
         )
         if index == n - 1:
@@ -1257,13 +1283,14 @@ def _balance_table_html(rows: list[dict[str, Any]]) -> str:
     for row in rows:
         body.append(
             f'<tr><th scope="row">{_esc(row["month"])}</th>'
-            f'<td>{row["expense"]:,.2f}</td><td>{row["expense_ma3"]:,.2f}</td></tr>'
+            f'<td>{row["expense"]:,.2f}</td><td>{row["expense_ma3"]:,.2f}</td>'
+            f'<td>{row["expense_diff_ma3"]:+,.2f}</td></tr>'
         )
     return (
         '<details class="data-details">\n'
         f"<summary>查看最近 {len(rows)} 个月支出数据（单位：元）</summary>\n"
         '<div class="table-scroll">\n<table class="daily-table">\n'
-        '<thead><tr><th scope="col">月份</th><th scope="col">支出</th><th scope="col">3 个月滑动平均</th></tr></thead>\n'
+        '<thead><tr><th scope="col">月份</th><th scope="col">支出</th><th scope="col">3 个月滑动平均</th><th scope="col">差值</th></tr></thead>\n'
         f"<tbody>{''.join(body)}</tbody>\n"
         "</table>\n</div>\n</details>"
     )
@@ -1274,6 +1301,7 @@ def _balance_legend_html() -> str:
         '<ul class="legend balance-legend" aria-label="最近 15 个月支出图例">'
         '<li><span class="legend-key"><span class="swatch balance" aria-hidden="true"></span>月度支出</span></li>'
         '<li><span class="legend-key"><span class="swatch moving-average" aria-hidden="true"></span>3 个月滑动平均</span></li>'
+        '<li title="差值 = 月支出 − 3 个月滑动平均；橙色向上为正，蓝色向下为负"><span class="legend-key"><span class="swatch difference" aria-hidden="true"></span>差值</span></li>'
         "</ul>"
     )
 
@@ -1377,10 +1405,11 @@ def render_html(stats: dict[str, Any]) -> str:
           <p class="expense-tooltip-month"></p>
           <p class="expense-tooltip-row"><span class="expense-tooltip-mark balance" aria-hidden="true"></span><span>当月支出</span><strong class="expense-tooltip-expense"></strong></p>
           <p class="expense-tooltip-row"><span class="expense-tooltip-mark average" aria-hidden="true"></span><span>3 个月均值</span><strong class="expense-tooltip-average"></strong></p>
+          <p class="expense-tooltip-row"><span class="expense-tooltip-mark difference" aria-hidden="true"></span><span>差值</span><strong class="expense-tooltip-diff"></strong></p>
         </div>
       </div>
       {_balance_legend_html()}
-      <p class="footnote">支出 = 工资及其他收入以外的分类带符号金额之和取反（正数报销、退款会冲减支出）；{month_short}按整月口径，包含已记录的未来账单（收入 {_fmt_money(expense_last['income'])}、支出 {_fmt_money(expense_last['expense'])}），其余月份为完整自然月。</p>
+      <p class="footnote">支出 = 工资及其他收入以外的分类带符号金额之和取反（正数报销、退款会冲减支出）；{month_short}按整月口径，包含已记录的未来账单（收入 {_fmt_money(expense_last['income'])}、支出 {_fmt_money(expense_last['expense'])}），其余月份为完整自然月。柱形差值 = 当月支出 − 3 个月滑动平均，正值橙色向上、负值蓝色向下，与两条折线共用 XY 轴。</p>
     {_balance_table_html(expense_rows)}
   </section>
 </main>

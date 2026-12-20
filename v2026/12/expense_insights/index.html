@@ -62,7 +62,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .chart-svg .series { fill: none; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .chart-svg .dot { stroke: #fff; stroke-width: 1.3; vector-effect: non-scaling-stroke; }
 .chart-svg .dot.future { stroke: #c2410c; stroke-width: 1.6; }
-.legend { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px; }
+.legend { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; }
 .legend li { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; min-width: 0; }
 .legend-key { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); white-space: nowrap; }
 .legend-month { color: var(--faint); font-variant-numeric: tabular-nums; }
@@ -73,6 +73,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .swatch.prev2 { border-top: 3px dotted var(--prev2); }
 .swatch.balance { border-top-color: #0f766e; }
 .swatch.moving-average { border-top: 3px dashed #64748b; }
+.swatch.difference { width: 16px; height: 10px; border-top: 0; background: linear-gradient(90deg, #f59e0b 0 48%, transparent 48% 52%, #60a5fa 52% 100%); }
 .footnote { margin: 10px 0 0; font-size: 11px; line-height: 1.65; color: var(--muted); }
 .data-details { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
 .data-details summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--muted); }
@@ -135,6 +136,8 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .chip { display: inline-block; padding: 1px 6px; border-radius: 999px; background: #ffedd5; color: #9a3412; font-size: 10px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
 .chart-svg .balance-dot { fill: #fff; stroke: #0f766e; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
 .chart-svg .balance-dot.last { fill: #0f766e; stroke: #fff; stroke-width: 1.4; }
+.chart-svg .expense-diff-bar { fill: #f59e0b; fill-opacity: .62; }
+.chart-svg .expense-diff-bar.negative { fill: #60a5fa; fill-opacity: .72; }
 .expense-chart { position: relative; }
 .expense-chart .balance-svg { cursor: crosshair; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .expense-chart .balance-svg:focus { outline: none; }
@@ -153,6 +156,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .expense-tooltip-mark { width: 16px; height: 0; flex: none; border-top: 3px solid transparent; border-radius: 2px; }
 .expense-tooltip-mark.balance { border-top-color: #0f766e; }
 .expense-tooltip-mark.average { border-top: 3px dashed #64748b; }
+.expense-tooltip-mark.difference { height: 8px; border-top: 0; background: linear-gradient(90deg, #f59e0b 0 48%, transparent 48% 52%, #60a5fa 52% 100%); }
 
 /* 精简显示：隐藏各 section 的红色小标题、尾部脚注、可展开数据模块及整个页脚（伴随的水平分割线一并隐藏）；分类展开图的 h3 标题也隐藏。 */
 .eyebrow, .footnote, .data-details, .balance-summary, .site-footer, .cat-detail-title, .legend-month, .legend strong { display: none; }
@@ -188,7 +192,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
       <h1>账单洞察</h1>
       <p class="header-sub">截至 2026-12-19 · 48 个月 · 6,403 笔</p>
     </div>
-    <p class="updated">更新于<time datetime="2026-12-20T16:43:10+08:00">2026-12-20 16:43</time></p>
+    <p class="updated">更新于<time datetime="2026-12-20T17:44:25+08:00">2026-12-20 17:44</time></p>
   </div>
 </header>
 <main>
@@ -802,16 +806,18 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
       </div>
       </div>
       <div class="expense-chart" id="expense-trend-chart">
-        <svg class="chart-svg balance-svg" viewBox="0 0 340 228" role="img" tabindex="0" aria-label="最近 15 个月支出曲线图。悬停、点击、触摸滑动或方向键查看每月支出与 3 个月均值。" xmlns="http://www.w3.org/2000/svg">
-<desc>最近 15 个月支出曲线图（2025-10 至 2026-12；12 月按整月口径，含已记录未来账单；含 3 月滑动平均灰色虚线）：2025-10 12,882.61 元，2025-11 10,322.47 元，2025-12 13,563.89 元，2026-01 12,638.64 元，2026-02 11,598.68 元，2026-03 13,940.45 元，2026-04 12,752.25 元，2026-05 14,310.10 元，2026-06 14,747.36 元，2026-07 13,098.23 元，2026-08 16,212.27 元，2026-09 13,834.19 元，2026-10 13,891.84 元，2026-11 13,302.35 元，2026-12 9,985.36 元；3 月滑动平均：2025-10 13,030.58 元，2025-11 11,493.11 元，2025-12 12,256.32 元，2026-01 12,175.00 元，2026-02 12,600.40 元，2026-03 12,725.92 元，2026-04 12,763.79 元，2026-05 13,667.60 元，2026-06 13,936.57 元，2026-07 14,051.90 元，2026-08 14,685.95 元，2026-09 14,381.56 元，2026-10 14,646.10 元，2026-11 13,676.13 元，2026-12 12,393.18 元</desc>
-<line class="grid grid-zero" x1="16" y1="200.0" x2="330" y2="200.0"/>
-<text class="axis-label" x="22" y="200.0" dy="-0.32em" text-anchor="start">0</text>
-<line class="grid" x1="16" y1="157.0" x2="330" y2="157.0"/>
-<text class="axis-label" x="22" y="157.0" dy="-0.32em" text-anchor="start">¥5,000</text>
-<line class="grid" x1="16" y1="114.0" x2="330" y2="114.0"/>
-<text class="axis-label" x="22" y="114.0" dy="-0.32em" text-anchor="start">¥10,000</text>
-<line class="grid" x1="16" y1="71.0" x2="330" y2="71.0"/>
-<text class="axis-label" x="22" y="71.0" dy="-0.32em" text-anchor="start">¥15,000</text>
+        <svg class="chart-svg balance-svg" viewBox="0 0 340 228" role="img" tabindex="0" aria-label="最近 15 个月支出曲线图。悬停、点击、触摸滑动或方向键查看每月支出、3 个月均值与差值。" xmlns="http://www.w3.org/2000/svg">
+<desc>最近 15 个月支出曲线图（2025-10 至 2026-12；12 月按整月口径，含已记录未来账单；含 3 月滑动平均灰色虚线）：2025-10 12,882.61 元，2025-11 10,322.47 元，2025-12 13,563.89 元，2026-01 12,638.64 元，2026-02 11,598.68 元，2026-03 13,940.45 元，2026-04 12,752.25 元，2026-05 14,310.10 元，2026-06 14,747.36 元，2026-07 13,098.23 元，2026-08 16,212.27 元，2026-09 13,834.19 元，2026-10 13,891.84 元，2026-11 13,302.35 元，2026-12 9,985.36 元；3 月滑动平均：2025-10 13,030.58 元，2025-11 11,493.11 元，2025-12 12,256.32 元，2026-01 12,175.00 元，2026-02 12,600.40 元，2026-03 12,725.92 元，2026-04 12,763.79 元，2026-05 13,667.60 元，2026-06 13,936.57 元，2026-07 14,051.90 元，2026-08 14,685.95 元，2026-09 14,381.56 元，2026-10 14,646.10 元，2026-11 13,676.13 元，2026-12 12,393.18 元；差值（月支出 − 3 月滑动平均）：2025-10 −¥147.97，2025-11 −¥1,170.64，2025-12 +¥1,307.57，2026-01 +¥463.64，2026-02 −¥1,001.72，2026-03 +¥1,214.53，2026-04 −¥11.54，2026-05 +¥642.50，2026-06 +¥810.79，2026-07 −¥953.67，2026-08 +¥1,526.32，2026-09 −¥547.37，2026-10 −¥754.26，2026-11 −¥373.78，2026-12 −¥2,407.82</desc>
+<line class="grid" x1="16" y1="200.0" x2="330" y2="200.0"/>
+<text class="axis-label" x="22" y="200.0" dy="-0.32em" text-anchor="start">−¥5,000</text>
+<line class="grid grid-zero" x1="16" y1="165.6" x2="330" y2="165.6"/>
+<text class="axis-label" x="22" y="165.6" dy="-0.32em" text-anchor="start">0</text>
+<line class="grid" x1="16" y1="131.2" x2="330" y2="131.2"/>
+<text class="axis-label" x="22" y="131.2" dy="-0.32em" text-anchor="start">¥5,000</text>
+<line class="grid" x1="16" y1="96.8" x2="330" y2="96.8"/>
+<text class="axis-label" x="22" y="96.8" dy="-0.32em" text-anchor="start">¥10,000</text>
+<line class="grid" x1="16" y1="62.4" x2="330" y2="62.4"/>
+<text class="axis-label" x="22" y="62.4" dy="-0.32em" text-anchor="start">¥15,000</text>
 <line class="grid" x1="16" y1="28.0" x2="330" y2="28.0"/>
 <text class="axis-label" x="22" y="28.0" dy="-0.32em" text-anchor="start">¥20,000</text>
 <line class="tick" x1="16.0" y1="200" x2="16.0" y2="203"/>
@@ -820,40 +826,56 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 <text class="axis-label" x="173.0" y="220" text-anchor="middle">2026-05</text>
 <line class="tick" x1="330.0" y1="200" x2="330.0" y2="203"/>
 <text class="axis-label" x="330.0" y="220" text-anchor="end">2026-12</text>
-<polygon points="16.0,200.0 16.0,89.2 38.4,111.2 60.9,83.4 83.3,91.3 105.7,100.3 128.1,80.1 150.6,90.3 173.0,76.9 195.4,73.2 217.9,87.4 240.3,60.6 262.7,81.0 285.1,80.5 307.6,85.6 330.0,114.1 330.0,200.0" fill="#0f766e" fill-opacity="0.07" stroke="none"/>
-<path class="series balance-average" d="M 16.0 87.9 L 38.4 101.2 L 60.9 94.6 L 83.3 95.3 L 105.7 91.6 L 128.1 90.6 L 150.6 90.2 L 173.0 82.5 L 195.4 80.1 L 217.9 79.2 L 240.3 73.7 L 262.7 76.3 L 285.1 74.0 L 307.6 82.4 L 330.0 93.4" stroke="#64748b" stroke-width="2" stroke-dasharray="6 4"/>
-<path class="series" d="M 16.0 89.2 L 38.4 111.2 L 60.9 83.4 L 83.3 91.3 L 105.7 100.3 L 128.1 80.1 L 150.6 90.3 L 173.0 76.9 L 195.4 73.2 L 217.9 87.4 L 240.3 60.6 L 262.7 81.0 L 285.1 80.5 L 307.6 85.6 L 330.0 114.1" stroke="#0f766e" stroke-width="2.4"/>
-<circle class="balance-dot" cx="16.0" cy="89.2" r="2.2" data-month="2025-10" data-expense-label="¥12,882.61" data-average-label="¥13,030.58" data-average-y="87.9"/>
-<circle class="balance-dot" cx="38.4" cy="111.2" r="2.2" data-month="2025-11" data-expense-label="¥10,322.47" data-average-label="¥11,493.11" data-average-y="101.2"/>
-<circle class="balance-dot" cx="60.9" cy="83.4" r="2.2" data-month="2025-12" data-expense-label="¥13,563.89" data-average-label="¥12,256.32" data-average-y="94.6"/>
-<circle class="balance-dot" cx="83.3" cy="91.3" r="2.2" data-month="2026-01" data-expense-label="¥12,638.64" data-average-label="¥12,175.00" data-average-y="95.3"/>
-<circle class="balance-dot" cx="105.7" cy="100.3" r="2.2" data-month="2026-02" data-expense-label="¥11,598.68" data-average-label="¥12,600.40" data-average-y="91.6"/>
-<circle class="balance-dot" cx="128.1" cy="80.1" r="2.2" data-month="2026-03" data-expense-label="¥13,940.45" data-average-label="¥12,725.92" data-average-y="90.6"/>
-<circle class="balance-dot" cx="150.6" cy="90.3" r="2.2" data-month="2026-04" data-expense-label="¥12,752.25" data-average-label="¥12,763.79" data-average-y="90.2"/>
-<circle class="balance-dot" cx="173.0" cy="76.9" r="2.2" data-month="2026-05" data-expense-label="¥14,310.10" data-average-label="¥13,667.60" data-average-y="82.5"/>
-<circle class="balance-dot" cx="195.4" cy="73.2" r="2.2" data-month="2026-06" data-expense-label="¥14,747.36" data-average-label="¥13,936.57" data-average-y="80.1"/>
-<circle class="balance-dot" cx="217.9" cy="87.4" r="2.2" data-month="2026-07" data-expense-label="¥13,098.23" data-average-label="¥14,051.90" data-average-y="79.2"/>
-<circle class="balance-dot" cx="240.3" cy="60.6" r="2.2" data-month="2026-08" data-expense-label="¥16,212.27" data-average-label="¥14,685.95" data-average-y="73.7"/>
-<circle class="balance-dot" cx="262.7" cy="81.0" r="2.2" data-month="2026-09" data-expense-label="¥13,834.19" data-average-label="¥14,381.56" data-average-y="76.3"/>
-<circle class="balance-dot" cx="285.1" cy="80.5" r="2.2" data-month="2026-10" data-expense-label="¥13,891.84" data-average-label="¥14,646.10" data-average-y="74.0"/>
-<circle class="balance-dot" cx="307.6" cy="85.6" r="2.2" data-month="2026-11" data-expense-label="¥13,302.35" data-average-label="¥13,676.13" data-average-y="82.4"/>
-<circle class="balance-dot last" cx="330.0" cy="114.1" r="3.4" data-month="2026-12" data-expense-label="¥9,985.36" data-average-label="¥12,393.18" data-average-y="93.4"/>
+<polygon points="16.0,165.6 16.0,77.0 38.4,94.6 60.9,72.3 83.3,78.6 105.7,85.8 128.1,69.7 150.6,77.9 173.0,67.1 195.4,64.1 217.9,75.5 240.3,54.1 262.7,70.4 285.1,70.0 307.6,74.1 330.0,96.9 330.0,165.6" fill="#0f766e" fill-opacity="0.07" stroke="none"/>
+<rect class="expense-diff-bar negative" x="16.00" y="165.60" width="12.0" height="1.02"/>
+<rect class="expense-diff-bar negative" x="32.43" y="165.60" width="12.0" height="8.05"/>
+<rect class="expense-diff-bar positive" x="54.86" y="156.60" width="12.0" height="9.00"/>
+<rect class="expense-diff-bar positive" x="77.29" y="162.41" width="12.0" height="3.19"/>
+<rect class="expense-diff-bar negative" x="99.71" y="165.60" width="12.0" height="6.89"/>
+<rect class="expense-diff-bar positive" x="122.14" y="157.24" width="12.0" height="8.36"/>
+<rect class="expense-diff-bar negative" x="144.57" y="165.60" width="12.0" height="0.08"/>
+<rect class="expense-diff-bar positive" x="167.00" y="161.18" width="12.0" height="4.42"/>
+<rect class="expense-diff-bar positive" x="189.43" y="160.02" width="12.0" height="5.58"/>
+<rect class="expense-diff-bar negative" x="211.86" y="165.60" width="12.0" height="6.56"/>
+<rect class="expense-diff-bar positive" x="234.29" y="155.10" width="12.0" height="10.50"/>
+<rect class="expense-diff-bar negative" x="256.71" y="165.60" width="12.0" height="3.77"/>
+<rect class="expense-diff-bar negative" x="279.14" y="165.60" width="12.0" height="5.19"/>
+<rect class="expense-diff-bar negative" x="301.57" y="165.60" width="12.0" height="2.57"/>
+<rect class="expense-diff-bar negative" x="318.00" y="165.60" width="12.0" height="16.57"/>
+<path class="series balance-average" d="M 16.0 75.9 L 38.4 86.5 L 60.9 81.3 L 83.3 81.8 L 105.7 78.9 L 128.1 78.0 L 150.6 77.8 L 173.0 71.6 L 195.4 69.7 L 217.9 68.9 L 240.3 64.6 L 262.7 66.7 L 285.1 64.8 L 307.6 71.5 L 330.0 80.3" stroke="#64748b" stroke-width="2" stroke-dasharray="6 4"/>
+<path class="series" d="M 16.0 77.0 L 38.4 94.6 L 60.9 72.3 L 83.3 78.6 L 105.7 85.8 L 128.1 69.7 L 150.6 77.9 L 173.0 67.1 L 195.4 64.1 L 217.9 75.5 L 240.3 54.1 L 262.7 70.4 L 285.1 70.0 L 307.6 74.1 L 330.0 96.9" stroke="#0f766e" stroke-width="2.4"/>
+<circle class="balance-dot" cx="16.0" cy="77.0" r="2.2" data-month="2025-10" data-expense-label="¥12,882.61" data-average-label="¥13,030.58" data-diff-label="−¥147.97" data-average-y="75.9"/>
+<circle class="balance-dot" cx="38.4" cy="94.6" r="2.2" data-month="2025-11" data-expense-label="¥10,322.47" data-average-label="¥11,493.11" data-diff-label="−¥1,170.64" data-average-y="86.5"/>
+<circle class="balance-dot" cx="60.9" cy="72.3" r="2.2" data-month="2025-12" data-expense-label="¥13,563.89" data-average-label="¥12,256.32" data-diff-label="+¥1,307.57" data-average-y="81.3"/>
+<circle class="balance-dot" cx="83.3" cy="78.6" r="2.2" data-month="2026-01" data-expense-label="¥12,638.64" data-average-label="¥12,175.00" data-diff-label="+¥463.64" data-average-y="81.8"/>
+<circle class="balance-dot" cx="105.7" cy="85.8" r="2.2" data-month="2026-02" data-expense-label="¥11,598.68" data-average-label="¥12,600.40" data-diff-label="−¥1,001.72" data-average-y="78.9"/>
+<circle class="balance-dot" cx="128.1" cy="69.7" r="2.2" data-month="2026-03" data-expense-label="¥13,940.45" data-average-label="¥12,725.92" data-diff-label="+¥1,214.53" data-average-y="78.0"/>
+<circle class="balance-dot" cx="150.6" cy="77.9" r="2.2" data-month="2026-04" data-expense-label="¥12,752.25" data-average-label="¥12,763.79" data-diff-label="−¥11.54" data-average-y="77.8"/>
+<circle class="balance-dot" cx="173.0" cy="67.1" r="2.2" data-month="2026-05" data-expense-label="¥14,310.10" data-average-label="¥13,667.60" data-diff-label="+¥642.50" data-average-y="71.6"/>
+<circle class="balance-dot" cx="195.4" cy="64.1" r="2.2" data-month="2026-06" data-expense-label="¥14,747.36" data-average-label="¥13,936.57" data-diff-label="+¥810.79" data-average-y="69.7"/>
+<circle class="balance-dot" cx="217.9" cy="75.5" r="2.2" data-month="2026-07" data-expense-label="¥13,098.23" data-average-label="¥14,051.90" data-diff-label="−¥953.67" data-average-y="68.9"/>
+<circle class="balance-dot" cx="240.3" cy="54.1" r="2.2" data-month="2026-08" data-expense-label="¥16,212.27" data-average-label="¥14,685.95" data-diff-label="+¥1,526.32" data-average-y="64.6"/>
+<circle class="balance-dot" cx="262.7" cy="70.4" r="2.2" data-month="2026-09" data-expense-label="¥13,834.19" data-average-label="¥14,381.56" data-diff-label="−¥547.37" data-average-y="66.7"/>
+<circle class="balance-dot" cx="285.1" cy="70.0" r="2.2" data-month="2026-10" data-expense-label="¥13,891.84" data-average-label="¥14,646.10" data-diff-label="−¥754.26" data-average-y="64.8"/>
+<circle class="balance-dot" cx="307.6" cy="74.1" r="2.2" data-month="2026-11" data-expense-label="¥13,302.35" data-average-label="¥13,676.13" data-diff-label="−¥373.78" data-average-y="71.5"/>
+<circle class="balance-dot last" cx="330.0" cy="96.9" r="3.4" data-month="2026-12" data-expense-label="¥9,985.36" data-average-label="¥12,393.18" data-diff-label="−¥2,407.82" data-average-y="80.3"/>
 <rect class="expense-hit-area" x="16" y="28" width="314" height="172" fill="transparent" aria-hidden="true"/><g class="expense-focus-layer" aria-hidden="true"><line class="expense-crosshair expense-crosshair-v" x1="16" y1="28" x2="16" y2="200"/><line class="expense-crosshair expense-crosshair-h" x1="16" y1="200" x2="330" y2="200"/><circle class="expense-focus-dot" cx="16" cy="200" r="5.4"/><circle class="expense-focus-average" cx="16" cy="200" r="4.4"/></g>
 </svg>
         <div class="expense-tooltip" id="expense-trend-tooltip" role="status" aria-live="polite" hidden>
           <p class="expense-tooltip-month"></p>
           <p class="expense-tooltip-row"><span class="expense-tooltip-mark balance" aria-hidden="true"></span><span>当月支出</span><strong class="expense-tooltip-expense"></strong></p>
           <p class="expense-tooltip-row"><span class="expense-tooltip-mark average" aria-hidden="true"></span><span>3 个月均值</span><strong class="expense-tooltip-average"></strong></p>
+          <p class="expense-tooltip-row"><span class="expense-tooltip-mark difference" aria-hidden="true"></span><span>差值</span><strong class="expense-tooltip-diff"></strong></p>
         </div>
       </div>
-      <ul class="legend balance-legend" aria-label="最近 15 个月支出图例"><li><span class="legend-key"><span class="swatch balance" aria-hidden="true"></span>月度支出</span></li><li><span class="legend-key"><span class="swatch moving-average" aria-hidden="true"></span>3 个月滑动平均</span></li></ul>
-      <p class="footnote">支出 = 工资及其他收入以外的分类带符号金额之和取反（正数报销、退款会冲减支出）；12 月按整月口径，包含已记录的未来账单（收入 ¥17,832.83、支出 ¥9,985.36），其余月份为完整自然月。</p>
+      <ul class="legend balance-legend" aria-label="最近 15 个月支出图例"><li><span class="legend-key"><span class="swatch balance" aria-hidden="true"></span>月度支出</span></li><li><span class="legend-key"><span class="swatch moving-average" aria-hidden="true"></span>3 个月滑动平均</span></li><li title="差值 = 月支出 − 3 个月滑动平均；橙色向上为正，蓝色向下为负"><span class="legend-key"><span class="swatch difference" aria-hidden="true"></span>差值</span></li></ul>
+      <p class="footnote">支出 = 工资及其他收入以外的分类带符号金额之和取反（正数报销、退款会冲减支出）；12 月按整月口径，包含已记录的未来账单（收入 ¥17,832.83、支出 ¥9,985.36），其余月份为完整自然月。柱形差值 = 当月支出 − 3 个月滑动平均，正值橙色向上、负值蓝色向下，与两条折线共用 XY 轴。</p>
     <details class="data-details">
 <summary>查看最近 15 个月支出数据（单位：元）</summary>
 <div class="table-scroll">
 <table class="daily-table">
-<thead><tr><th scope="col">月份</th><th scope="col">支出</th><th scope="col">3 个月滑动平均</th></tr></thead>
-<tbody><tr><th scope="row">2025-10</th><td>12,882.61</td><td>13,030.58</td></tr><tr><th scope="row">2025-11</th><td>10,322.47</td><td>11,493.11</td></tr><tr><th scope="row">2025-12</th><td>13,563.89</td><td>12,256.32</td></tr><tr><th scope="row">2026-01</th><td>12,638.64</td><td>12,175.00</td></tr><tr><th scope="row">2026-02</th><td>11,598.68</td><td>12,600.40</td></tr><tr><th scope="row">2026-03</th><td>13,940.45</td><td>12,725.92</td></tr><tr><th scope="row">2026-04</th><td>12,752.25</td><td>12,763.79</td></tr><tr><th scope="row">2026-05</th><td>14,310.10</td><td>13,667.60</td></tr><tr><th scope="row">2026-06</th><td>14,747.36</td><td>13,936.57</td></tr><tr><th scope="row">2026-07</th><td>13,098.23</td><td>14,051.90</td></tr><tr><th scope="row">2026-08</th><td>16,212.27</td><td>14,685.95</td></tr><tr><th scope="row">2026-09</th><td>13,834.19</td><td>14,381.56</td></tr><tr><th scope="row">2026-10</th><td>13,891.84</td><td>14,646.10</td></tr><tr><th scope="row">2026-11</th><td>13,302.35</td><td>13,676.13</td></tr><tr><th scope="row">2026-12</th><td>9,985.36</td><td>12,393.18</td></tr></tbody>
+<thead><tr><th scope="col">月份</th><th scope="col">支出</th><th scope="col">3 个月滑动平均</th><th scope="col">差值</th></tr></thead>
+<tbody><tr><th scope="row">2025-10</th><td>12,882.61</td><td>13,030.58</td><td>-147.97</td></tr><tr><th scope="row">2025-11</th><td>10,322.47</td><td>11,493.11</td><td>-1,170.64</td></tr><tr><th scope="row">2025-12</th><td>13,563.89</td><td>12,256.32</td><td>+1,307.57</td></tr><tr><th scope="row">2026-01</th><td>12,638.64</td><td>12,175.00</td><td>+463.64</td></tr><tr><th scope="row">2026-02</th><td>11,598.68</td><td>12,600.40</td><td>-1,001.72</td></tr><tr><th scope="row">2026-03</th><td>13,940.45</td><td>12,725.92</td><td>+1,214.53</td></tr><tr><th scope="row">2026-04</th><td>12,752.25</td><td>12,763.79</td><td>-11.54</td></tr><tr><th scope="row">2026-05</th><td>14,310.10</td><td>13,667.60</td><td>+642.50</td></tr><tr><th scope="row">2026-06</th><td>14,747.36</td><td>13,936.57</td><td>+810.79</td></tr><tr><th scope="row">2026-07</th><td>13,098.23</td><td>14,051.90</td><td>-953.67</td></tr><tr><th scope="row">2026-08</th><td>16,212.27</td><td>14,685.95</td><td>+1,526.32</td></tr><tr><th scope="row">2026-09</th><td>13,834.19</td><td>14,381.56</td><td>-547.37</td></tr><tr><th scope="row">2026-10</th><td>13,891.84</td><td>14,646.10</td><td>-754.26</td></tr><tr><th scope="row">2026-11</th><td>13,302.35</td><td>13,676.13</td><td>-373.78</td></tr><tr><th scope="row">2026-12</th><td>9,985.36</td><td>12,393.18</td><td>-2,407.82</td></tr></tbody>
 </table>
 </div>
 </details>
@@ -863,7 +885,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
   <div class="foot-inner">
     <p><strong>口径</strong>　收入 = 工资 + 其他收入；支出 = 其余分类带符号金额之和取反（正数报销、退款会冲减支出）；结余 = 收入 − 支出。</p>
     <p>统计截止日为 2026-12-19（已排除晚于该日的 23 条未来记录）；累计折线图、支出分类与最近 15 个月支出的 12 月按整月口径，包含当月已记录的未来账单（折线图在统计日后为虚线）。金额单位为元。</p>
-    <p>更新于 2026-12-20 16:43 · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
+    <p>更新于 2026-12-20 17:44 · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
   </div>
 </footer>
 <script>
@@ -915,6 +937,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
     var monthEl = tooltip.querySelector(".expense-tooltip-month");
     var expenseEl = tooltip.querySelector(".expense-tooltip-expense");
     var averageEl = tooltip.querySelector(".expense-tooltip-average");
+    var diffEl = tooltip.querySelector(".expense-tooltip-diff");
     var vLine = svg.querySelector(".expense-crosshair-v");
     var hLine = svg.querySelector(".expense-crosshair-h");
     var focusDot = svg.querySelector(".expense-focus-dot");
@@ -989,6 +1012,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
       monthEl.textContent = dot.getAttribute("data-month");
       expenseEl.textContent = dot.getAttribute("data-expense-label");
       averageEl.textContent = dot.getAttribute("data-average-label");
+      diffEl.textContent = dot.getAttribute("data-diff-label");
       vLine.setAttribute("x1", cx);
       vLine.setAttribute("x2", cx);
       hLine.setAttribute("y1", cy);
