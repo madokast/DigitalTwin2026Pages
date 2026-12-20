@@ -556,26 +556,14 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* 月账单列表 */
-.totals-line { margin: 0 0 11px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--soft); font-size: 11px; line-height: 1.7; color: var(--muted); font-variant-numeric: tabular-nums; }
-.totals-line strong { color: var(--ink); font-weight: 600; white-space: nowrap; }
-.totals-line .sep { margin: 0 4px; color: var(--faint); }
-.month-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.month-item { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; min-width: 0; }
-.month-item.is-current { border-color: #fdba74; background: #fffbf7; }
-.month-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 7px; }
-.month-name { font-size: 13px; font-weight: 700; white-space: nowrap; }
+/* 最近 15 个月结余曲线 */
+.balance-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 8px; }
+.balance-summary > div { border: 1px solid var(--line); border-radius: 10px; background: var(--soft); padding: 9px 11px; min-width: 0; }
+.balance-label { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 5px; font-size: 11px; color: var(--muted); }
+.balance-summary strong { display: block; margin-top: 2px; font-size: 19px; line-height: 1.35; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .chip { display: inline-block; padding: 1px 6px; border-radius: 999px; background: #ffedd5; color: #9a3412; font-size: 10px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
-.month-count { margin-left: auto; color: var(--muted); font-size: 11px; white-space: nowrap; }
-.month-values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 7px 0 0; }
-.month-values div { min-width: 0; }
-.month-values dt { margin: 0; font-size: 10px; color: var(--muted); }
-.month-values dd { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.45; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.older-months { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
-.older-months summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--muted); }
-.older-months summary:hover { color: var(--ink); }
-.older-range { font-weight: 400; color: var(--faint); font-variant-numeric: tabular-nums; }
-.older-months .month-grid { margin-top: 10px; }
+.chart-svg .balance-dot { fill: #fff; stroke: #0f766e; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+.chart-svg .balance-dot.last { fill: #0f766e; stroke: #fff; stroke-width: 1.4; }
 
 .site-footer { width: 100%; max-width: 840px; margin: 0 auto; padding: 2px 16px 28px; color: var(--muted); font-size: 11px; line-height: 1.75; }
 .site-footer .foot-inner { padding-top: 9px; border-top: 1px solid var(--line); }
@@ -602,14 +590,12 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 }
 @media (min-width: 700px) {
   .legend { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 16px; }
-  .month-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 }
 @media (max-width: 359px) {
   .cmp-grid { gap: 6px; }
   .cmp { padding: 9px; }
   .cmp-value { font-size: 17px; }
-  .month-values { gap: 2px; }
-  .month-values dd { font-size: 11.5px; }
+  .balance-summary strong { font-size: 17px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cat-disclosure[open] .cat-detail { animation: none; }
@@ -960,29 +946,92 @@ def _category_comparison_html(comparison: dict[str, Any]) -> str:
     )
 
 
-def _month_item(entry: dict[str, Any], current_month: str) -> str:
-    year, month = entry["month"].split("-")
-    current = entry["month"] == current_month
-    badges = ""
-    if current:
-        if entry.get("includes_future"):
-            label = "含未来记录"
+def _balance_chart_svg(rows: list[dict[str, Any]]) -> str:
+    """最近 N 个月的月结余折线图；样式沿用主图的坐标轴与 SVG 类。"""
+    n = len(rows)
+    balances = [float(row["balance"]) for row in rows]
+    width, height = 340, 228
+    ticks = _axis_ticks(min(0.0, min(balances)), max(max(balances), 1.0))
+    y_min, y_max = ticks[0], ticks[-1]
+    if y_max <= y_min:
+        y_max = y_min + 1.0
+    left = 52 if y_min < 0 else 44
+    right, top, bottom = 10, 12, 28
+    plot_w = width - left - right
+    plot_h = height - top - bottom
+
+    def x_at(index: int) -> float:
+        return left + plot_w * index / (n - 1) if n > 1 else left + plot_w / 2
+
+    def y_at(value: float) -> float:
+        return top + plot_h * (1 - (value - y_min) / (y_max - y_min))
+
+    current_label = _month_label(rows[-1]["month"])
+    values_text = "，".join(f"{row['month']} {row['balance']:,.2f} 元" for row in rows)
+    aria = (
+        f"最近 {n} 个月结余曲线图（{rows[0]['month']} 至 {rows[-1]['month']}；"
+        f"{current_label}按整月口径，含已记录未来账单）：{values_text}"
+    )
+    parts = [
+        f'<svg class="chart-svg balance-svg" viewBox="0 0 {width} {height}" role="img" aria-label="{_esc(aria)}" xmlns="http://www.w3.org/2000/svg">',
+        f"<title>{_esc(aria)}</title>",
+    ]
+
+    for tick in ticks:
+        y = y_at(tick)
+        grid_class = "grid grid-zero" if tick == 0 else "grid"
+        parts.append(f'<line class="{grid_class}" x1="{left}" y1="{y:.1f}" x2="{width - right}" y2="{y:.1f}"/>')
+        if tick == 0:
+            label = "0"
         else:
-            label = f"{int(month)} 月至今" if entry["is_partial"] else f"{int(month)} 月"
-        badges = f'<span class="chip">{label}</span>'
-    balance_class = ' class="negative"' if entry["balance"] < 0 else ""
+            tick_text = f"{abs(tick):,.0f}" if abs(tick) >= 10 else f"{abs(tick):,.1f}"
+            label = ("−¥" if tick < 0 else "¥") + tick_text
+        parts.append(f'<text class="axis-label" x="{left - 6}" y="{y + 3.5:.1f}" text-anchor="end">{label}</text>')
+
+    if n == 15:
+        tick_indices = [0, 4, 8, 14]
+    elif n <= 1:
+        tick_indices = [0]
+    else:
+        tick_indices = sorted(set(round(i * (n - 1) / 4) for i in range(5)))
+    for index in tick_indices:
+        x = x_at(index)
+        parts.append(f'<line class="tick" x1="{x:.1f}" y1="{top + plot_h}" x2="{x:.1f}" y2="{top + plot_h + 3}"/>')
+        anchor = "start" if index == 0 else "end" if index == n - 1 else "middle"
+        parts.append(f'<text class="axis-label" x="{x:.1f}" y="{height - 8}" text-anchor="{anchor}">{_esc(rows[index]["month"])}</text>')
+
+    points = [(x_at(index), y_at(value)) for index, value in enumerate(balances)]
+    # 所有结余均为正时，给曲线下方加淡色面积；出现负结余时只画曲线避免面积跨过零线。
+    if min(balances) >= 0:
+        area = [(points[0][0], y_at(0)), *points, (points[-1][0], y_at(0))]
+        area_text = " ".join(f"{x:.1f},{y:.1f}" for x, y in area)
+        parts.append(f'<polygon points="{area_text}" fill="#0f766e" fill-opacity="0.07" stroke="none"/>')
+    path = "M " + " L ".join(f"{x:.1f} {y:.1f}" for x, y in points)
+    parts.append(f'<path class="series" d="{path}" stroke="#0f766e" stroke-width="2.4"/>')
+    for index, (x, y) in enumerate(points):
+        if index == n - 1:
+            parts.append(f'<circle class="balance-dot last" cx="{x:.1f}" cy="{y:.1f}" r="3.4"/>')
+        else:
+            parts.append(f'<circle class="balance-dot" cx="{x:.1f}" cy="{y:.1f}" r="2.2"/>')
+
+    parts.append("</svg>")
+    return "\n".join(parts)
+
+
+def _balance_table_html(rows: list[dict[str, Any]]) -> str:
+    body = []
+    for row in rows:
+        body.append(
+            f'<tr><th scope="row">{_esc(row["month"])}</th>'
+            f'<td>{row["income"]:,.2f}</td><td>{row["expense"]:,.2f}</td><td>{row["balance"]:,.2f}</td></tr>'
+        )
     return (
-        f'<li class="month-item{" is-current" if current else ""}">'
-        '<div class="month-meta">'
-        f'<span class="month-name">{year} 年 {int(month)} 月</span>{badges}'
-        f'<span class="month-count">{entry["count"]} 笔</span>'
-        "</div>"
-        '<dl class="month-values">'
-        f'<div><dt>收入</dt><dd>{_fmt_money(entry["income"])}</dd></div>'
-        f'<div><dt>支出</dt><dd>{_fmt_money(entry["expense"])}</dd></div>'
-        f'<div><dt>结余</dt><dd{balance_class}>{_fmt_money(entry["balance"])}</dd></div>'
-        "</dl>"
-        "</li>"
+        '<details class="data-details">\n'
+        f"<summary>查看最近 {len(rows)} 个月结余数据（单位：元）</summary>\n"
+        '<div class="table-scroll">\n<table class="daily-table">\n'
+        '<thead><tr><th scope="col">月份</th><th scope="col">收入</th><th scope="col">支出</th><th scope="col">结余</th></tr></thead>\n'
+        f"<tbody>{''.join(body)}</tbody>\n"
+        "</table>\n</div>\n</details>"
     )
 
 
@@ -998,7 +1047,6 @@ def render_html(stats: dict[str, Any]) -> str:
     pace = stats["pace"]
     category_comparison = stats["category_comparison"]
     months = stats["months"]
-    totals = stats["totals"]
     as_of = stats["as_of"]
     generated_display = _display_datetime(stats["generated_at"])
     current_ym = current["month"]
@@ -1035,18 +1083,9 @@ def render_html(stats: dict[str, Any]) -> str:
             "</div>"
         )
 
-    recent = months[-12:][::-1]
-    older = months[:-12][::-1]
-    recent_html = "\n".join(_month_item(entry, current_ym) for entry in recent)
-    older_html = ""
-    if older:
-        older_html = (
-            '<details class="older-months">'
-            f'<summary>更早的 {len(older)} 个月<span class="older-range">（{_esc(older[-1]["month"])} 至 {_esc(older[0]["month"])}）</span></summary>'
-            '<ol class="month-grid">\n'
-            + "\n".join(_month_item(entry, current_ym) for entry in older)
-            + "\n</ol></details>"
-        )
+    balance_rows = months[-15:]
+    balance_last = balance_rows[-1]
+    balance_avg = round(sum(float(row["balance"]) for row in balance_rows) / len(balance_rows), 2)
 
     page = f"""<!DOCTYPE html>
 <html lang="zh-CN">
@@ -1054,7 +1093,7 @@ def render_html(stats: dict[str, Any]) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="description" content="截至 {_esc(as_of)} 的账单洞察：{month_short}账单、近三个月累计支出对比与月度账单。">
+<meta name="description" content="截至 {_esc(as_of)} 的账单洞察：{month_short}账单、近三个月累计支出对比与最近 15 个月结余曲线。">
 <title>账单洞察 · {_esc(month_title)}</title>
 <style>{PAGE_CSS}</style>
 </head>
@@ -1109,29 +1148,36 @@ def render_html(stats: dict[str, Any]) -> str:
       <p class="range">占各月支出</p>
     </div>
     {_category_comparison_html(category_comparison)}
-    <p class="footnote">长虚线 = 该分类整月支出占当月整月总支出的比例；短实线 = 各月 1 日至统计截点（{cutoff} 日；该月没有这一天则取全月）的分类累计占当月整月总支出的比例，叠在长虚线上。分子为负按 0，对应分母 ≤ 0 时该线长度为 0；颜色与该月累计折线一致。分类按 {month_short}整月支出从高到低，组内顺序为 {month_short} → {prev1_short} → {prev2_short}；本区、月账单与累计折线图的 {month_short} 都含已记录未来账单（折线图统计日后为虚线），顶部速览仍截至 {cutoff} 日。三个月支出都低于 {CATEGORY_DISPLAY_MIN_YUAN} 元的分类不展示。</p>
+    <p class="footnote">长虚线 = 该分类整月支出占当月整月总支出的比例；短实线 = 各月 1 日至统计截点（{cutoff} 日；该月没有这一天则取全月）的分类累计占当月整月总支出的比例，叠在长虚线上。分子为负按 0，对应分母 ≤ 0 时该线长度为 0；颜色与该月累计折线一致。分类按 {month_short}整月支出从高到低，组内顺序为 {month_short} → {prev1_short} → {prev2_short}；本区与累计折线图的 {month_short} 都含已记录未来账单（折线图统计日后为虚线），顶部速览仍截至 {cutoff} 日。三个月支出都低于 {CATEGORY_DISPLAY_MIN_YUAN} 元的分类不展示。</p>
   </section>
 
-  <section class="card" aria-labelledby="months-heading">
+  <section class="card balance-card" aria-labelledby="balance-heading">
     <div class="card-head">
       <div>
-        <p class="eyebrow">历史记录</p>
-        <h2 id="months-heading">月账单</h2>
+        <p class="eyebrow">月度趋势</p>
+        <h2 id="balance-heading">最近 15 个月结余</h2>
       </div>
-      <p class="range">{_esc(months[0]['month'])} 至 {_esc(months[-1]['month'])}</p>
+      <p class="range">{_esc(balance_rows[0]['month'])} 至 {_esc(balance_rows[-1]['month'])}</p>
     </div>
-    <p class="totals-line">已纳入 {len(months)} 个月合计（{month_short}按整月口径）：收入 <strong>{_fmt_money(totals['income'])}</strong><span class="sep">·</span>支出 <strong>{_fmt_money(totals['expense'])}</strong><span class="sep">·</span>结余 <strong{(' class="negative"' if totals['balance'] < 0 else '')}>{_fmt_money(totals['balance'])}</strong></p>
-    <ol class="month-grid">
-{recent_html}
-    </ol>
-    {older_html}
-    <p class="footnote">{month_short}按整月口径，包含统计日后已记录的未来账单（收入、支出、结余与笔数）；顶部速览仍截至 {cutoff} 日。</p>
+    <div class="balance-summary">
+      <div>
+        <span class="balance-label">{month_short}结余 {('<span class="chip">含未来记录</span>' if balance_last.get('includes_future') else '')}</span>
+        <strong>{_fmt_money(balance_last['balance'])}</strong>
+      </div>
+      <div>
+        <span class="balance-label">{len(balance_rows)} 个月月均结余</span>
+        <strong>{_fmt_money(balance_avg)}</strong>
+      </div>
+    </div>
+    {_balance_chart_svg(balance_rows)}
+    <p class="footnote">结余 = 收入 − 支出；{month_short}按整月口径，包含已记录的未来账单（收入 {_fmt_money(balance_last['income'])}、支出 {_fmt_money(balance_last['expense'])}），其余月份为完整自然月。</p>
+    {_balance_table_html(balance_rows)}
   </section>
 </main>
 <footer class="site-footer">
   <div class="foot-inner">
     <p><strong>口径</strong>　收入 = 工资 + 其他收入；支出 = 其余分类带符号金额之和取反（正数报销、退款会冲减支出）；结余 = 收入 − 支出。</p>
-    <p>顶部速览截至 {_esc(as_of)}（已排除晚于该日的 {stats['excluded_future_count']} 条未来记录）；累计折线图、“月账单”与“支出分类”的 {month_short}按整月口径，包含当月已记录的未来账单（折线图在统计日后为虚线）。金额单位为元。</p>
+    <p>顶部速览截至 {_esc(as_of)}（已排除晚于该日的 {stats['excluded_future_count']} 条未来记录）；累计折线图、支出分类与最近 15 个月结余的 {month_short}按整月口径，包含当月已记录的未来账单（折线图在统计日后为虚线）。金额单位为元。</p>
     <p>更新于 {_esc(generated_display)} · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
   </div>
 </footer>

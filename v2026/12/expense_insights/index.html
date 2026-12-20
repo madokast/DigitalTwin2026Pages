@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="description" content="截至 2026-12-19 的账单洞察：12 月账单、近三个月累计支出对比与月度账单。">
+<meta name="description" content="截至 2026-12-19 的账单洞察：12 月账单、近三个月累计支出对比与最近 15 个月结余曲线。">
 <title>账单洞察 · 2026 年 12 月</title>
 <style>
 :root {
@@ -150,26 +150,14 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* 月账单列表 */
-.totals-line { margin: 0 0 11px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--soft); font-size: 11px; line-height: 1.7; color: var(--muted); font-variant-numeric: tabular-nums; }
-.totals-line strong { color: var(--ink); font-weight: 600; white-space: nowrap; }
-.totals-line .sep { margin: 0 4px; color: var(--faint); }
-.month-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.month-item { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; min-width: 0; }
-.month-item.is-current { border-color: #fdba74; background: #fffbf7; }
-.month-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 7px; }
-.month-name { font-size: 13px; font-weight: 700; white-space: nowrap; }
+/* 最近 15 个月结余曲线 */
+.balance-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 8px; }
+.balance-summary > div { border: 1px solid var(--line); border-radius: 10px; background: var(--soft); padding: 9px 11px; min-width: 0; }
+.balance-label { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 5px; font-size: 11px; color: var(--muted); }
+.balance-summary strong { display: block; margin-top: 2px; font-size: 19px; line-height: 1.35; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .chip { display: inline-block; padding: 1px 6px; border-radius: 999px; background: #ffedd5; color: #9a3412; font-size: 10px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
-.month-count { margin-left: auto; color: var(--muted); font-size: 11px; white-space: nowrap; }
-.month-values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 7px 0 0; }
-.month-values div { min-width: 0; }
-.month-values dt { margin: 0; font-size: 10px; color: var(--muted); }
-.month-values dd { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.45; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.older-months { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
-.older-months summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--muted); }
-.older-months summary:hover { color: var(--ink); }
-.older-range { font-weight: 400; color: var(--faint); font-variant-numeric: tabular-nums; }
-.older-months .month-grid { margin-top: 10px; }
+.chart-svg .balance-dot { fill: #fff; stroke: #0f766e; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+.chart-svg .balance-dot.last { fill: #0f766e; stroke: #fff; stroke-width: 1.4; }
 
 .site-footer { width: 100%; max-width: 840px; margin: 0 auto; padding: 2px 16px 28px; color: var(--muted); font-size: 11px; line-height: 1.75; }
 .site-footer .foot-inner { padding-top: 9px; border-top: 1px solid var(--line); }
@@ -196,14 +184,12 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 }
 @media (min-width: 700px) {
   .legend { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 16px; }
-  .month-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 }
 @media (max-width: 359px) {
   .cmp-grid { gap: 6px; }
   .cmp { padding: 9px; }
   .cmp-value { font-size: 17px; }
-  .month-values { gap: 2px; }
-  .month-values dd { font-size: 11.5px; }
+  .balance-summary strong { font-size: 17px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cat-disclosure[open] .cat-detail { animation: none; }
@@ -219,7 +205,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
       <h1>账单洞察</h1>
       <p class="header-sub">截至 2026-12-19 · 48 个月 · 6,403 笔</p>
     </div>
-    <p class="updated">更新于<time datetime="2026-12-19T22:36:35+08:00">2026-12-19 22:36</time></p>
+    <p class="updated">更新于<time datetime="2026-12-20T09:25:10+08:00">2026-12-20 09:25</time></p>
   </div>
 </header>
 <main>
@@ -827,78 +813,82 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 </div>
 </details></div></details></li>
 </ol>
-    <p class="footnote">长虚线 = 该分类整月支出占当月整月总支出的比例；短实线 = 各月 1 日至统计截点（19 日；该月没有这一天则取全月）的分类累计占当月整月总支出的比例，叠在长虚线上。分子为负按 0，对应分母 ≤ 0 时该线长度为 0；颜色与该月累计折线一致。分类按 12 月整月支出从高到低，组内顺序为 12 月 → 11 月 → 10 月；本区、月账单与累计折线图的 12 月 都含已记录未来账单（折线图统计日后为虚线），顶部速览仍截至 19 日。三个月支出都低于 300 元的分类不展示。</p>
+    <p class="footnote">长虚线 = 该分类整月支出占当月整月总支出的比例；短实线 = 各月 1 日至统计截点（19 日；该月没有这一天则取全月）的分类累计占当月整月总支出的比例，叠在长虚线上。分子为负按 0，对应分母 ≤ 0 时该线长度为 0；颜色与该月累计折线一致。分类按 12 月整月支出从高到低，组内顺序为 12 月 → 11 月 → 10 月；本区与累计折线图的 12 月 都含已记录未来账单（折线图统计日后为虚线），顶部速览仍截至 19 日。三个月支出都低于 300 元的分类不展示。</p>
   </section>
 
-  <section class="card" aria-labelledby="months-heading">
+  <section class="card balance-card" aria-labelledby="balance-heading">
     <div class="card-head">
       <div>
-        <p class="eyebrow">历史记录</p>
-        <h2 id="months-heading">月账单</h2>
+        <p class="eyebrow">月度趋势</p>
+        <h2 id="balance-heading">最近 15 个月结余</h2>
       </div>
-      <p class="range">2023-01 至 2026-12</p>
+      <p class="range">2025-10 至 2026-12</p>
     </div>
-    <p class="totals-line">已纳入 48 个月合计（12 月按整月口径）：收入 <strong>¥851,302.01</strong><span class="sep">·</span>支出 <strong>¥742,193.05</strong><span class="sep">·</span>结余 <strong>¥109,108.96</strong></p>
-    <ol class="month-grid">
-<li class="month-item is-current"><div class="month-meta"><span class="month-name">2026 年 12 月</span><span class="chip">含未来记录</span><span class="month-count">90 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥17,832.83</dd></div><div><dt>支出</dt><dd>¥9,985.36</dd></div><div><dt>结余</dt><dd>¥7,847.47</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2026 年 11 月</span><span class="month-count">177 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥18,102.82</dd></div><div><dt>支出</dt><dd>¥13,302.35</dd></div><div><dt>结余</dt><dd>¥4,800.47</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2026 年 10 月</span><span class="month-count">203 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥21,702.82</dd></div><div><dt>支出</dt><dd>¥13,891.84</dd></div><div><dt>结余</dt><dd>¥7,810.98</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2026 年 9 月</span><span class="month-count">188 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥18,102.83</dd></div><div><dt>支出</dt><dd>¥13,834.19</dd></div><div><dt>结余</dt><dd>¥4,268.64</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2026 年 8 月</span><span class="month-count">172 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥16,757.82</dd></div><div><dt>支出</dt><dd>¥16,212.27</dd></div><div><dt>结余</dt><dd>¥545.55</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2026 年 7 月</span><span class="month-count">168 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥17,657.82</dd></div><div><dt>支出</dt><dd>¥13,098.23</dd></div><div><dt>结余</dt><dd>¥4,559.59</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2026 年 6 月</span><span class="month-count">171 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥16,487.83</dd></div><div><dt>支出</dt><dd>¥14,747.36</dd></div><div><dt>结余</dt><dd>¥1,740.47</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2026 年 5 月</span><span class="month-count">157 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥17,496.61</dd></div><div><dt>支出</dt><dd>¥14,310.10</dd></div><div><dt>结余</dt><dd>¥3,186.51</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2026 年 4 月</span><span class="month-count">143 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥17,036.37</dd></div><div><dt>支出</dt><dd>¥12,752.25</dd></div><div><dt>结余</dt><dd>¥4,284.12</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2026 年 3 月</span><span class="month-count">157 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥17,033.38</dd></div><div><dt>支出</dt><dd>¥13,940.45</dd></div><div><dt>结余</dt><dd>¥3,092.93</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2026 年 2 月</span><span class="month-count">113 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥18,976.37</dd></div><div><dt>支出</dt><dd>¥11,598.68</dd></div><div><dt>结余</dt><dd>¥7,377.69</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2026 年 1 月</span><span class="month-count">171 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥18,006.38</dd></div><div><dt>支出</dt><dd>¥12,638.64</dd></div><div><dt>结余</dt><dd>¥5,367.74</dd></div></dl></li>
-    </ol>
-    <details class="older-months"><summary>更早的 36 个月<span class="older-range">（2023-01 至 2025-12）</span></summary><ol class="month-grid">
-<li class="month-item"><div class="month-meta"><span class="month-name">2025 年 12 月</span><span class="month-count">132 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥19,787.83</dd></div><div><dt>支出</dt><dd>¥13,563.89</dd></div><div><dt>结余</dt><dd>¥6,223.94</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2025 年 11 月</span><span class="month-count">119 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥16,787.82</dd></div><div><dt>支出</dt><dd>¥10,322.47</dd></div><div><dt>结余</dt><dd>¥6,465.35</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2025 年 10 月</span><span class="month-count">112 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥16,557.82</dd></div><div><dt>支出</dt><dd>¥12,882.61</dd></div><div><dt>结余</dt><dd>¥3,675.21</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2025 年 9 月</span><span class="month-count">114 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥16,757.83</dd></div><div><dt>支出</dt><dd>¥11,274.25</dd></div><div><dt>结余</dt><dd>¥5,483.58</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2025 年 8 月</span><span class="month-count">150 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥16,457.82</dd></div><div><dt>支出</dt><dd>¥14,934.89</dd></div><div><dt>结余</dt><dd>¥1,522.93</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2025 年 7 月</span><span class="month-count">134 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥16,818.36</dd></div><div><dt>支出</dt><dd>¥11,029.39</dd></div><div><dt>结余</dt><dd>¥5,788.97</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2025 年 6 月</span><span class="month-count">120 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥17,448.37</dd></div><div><dt>支出</dt><dd>¥12,836.79</dd></div><div><dt>结余</dt><dd>¥4,611.58</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2025 年 5 月</span><span class="month-count">152 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥18,741.58</dd></div><div><dt>支出</dt><dd>¥13,042.60</dd></div><div><dt>结余</dt><dd>¥5,698.98</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2025 年 4 月</span><span class="month-count">88 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥17,101.63</dd></div><div><dt>支出</dt><dd>¥12,336.47</dd></div><div><dt>结余</dt><dd>¥4,765.16</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2025 年 3 月</span><span class="month-count">98 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥17,108.62</dd></div><div><dt>支出</dt><dd>¥13,059.04</dd></div><div><dt>结余</dt><dd>¥4,049.58</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2025 年 2 月</span><span class="month-count">98 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥17,741.63</dd></div><div><dt>支出</dt><dd>¥14,062.62</dd></div><div><dt>结余</dt><dd>¥3,679.01</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2025 年 1 月</span><span class="month-count">138 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥18,020.38</dd></div><div><dt>支出</dt><dd>¥17,784.82</dd></div><div><dt>结余</dt><dd>¥235.56</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2024 年 12 月</span><span class="month-count">144 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥16,502.11</dd></div><div><dt>支出</dt><dd>¥15,810.32</dd></div><div><dt>结余</dt><dd>¥691.79</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2024 年 11 月</span><span class="month-count">176 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥17,942.12</dd></div><div><dt>支出</dt><dd>¥16,352.59</dd></div><div><dt>结余</dt><dd>¥1,589.53</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2024 年 10 月</span><span class="month-count">163 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥18,560.62</dd></div><div><dt>支出</dt><dd>¥18,081.33</dd></div><div><dt>结余</dt><dd>¥479.29</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2024 年 9 月</span><span class="month-count">150 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥16,770.61</dd></div><div><dt>支出</dt><dd>¥17,420.73</dd></div><div><dt>结余</dt><dd class="negative">−¥650.12</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2024 年 8 月</span><span class="month-count">145 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥16,770.62</dd></div><div><dt>支出</dt><dd>¥27,986.09</dd></div><div><dt>结余</dt><dd class="negative">−¥11,215.47</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2024 年 7 月</span><span class="month-count">298 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥17,017.37</dd></div><div><dt>支出</dt><dd>¥17,175.26</dd></div><div><dt>结余</dt><dd class="negative">−¥157.89</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2024 年 6 月</span><span class="month-count">270 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥17,644.95</dd></div><div><dt>支出</dt><dd>¥17,624.29</dd></div><div><dt>结余</dt><dd>¥20.66</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2024 年 5 月</span><span class="month-count">234 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥17,643.87</dd></div><div><dt>支出</dt><dd>¥17,339.74</dd></div><div><dt>结余</dt><dd>¥304.13</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2024 年 4 月</span><span class="month-count">206 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥17,774.36</dd></div><div><dt>支出</dt><dd>¥17,684.06</dd></div><div><dt>结余</dt><dd>¥90.30</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2024 年 3 月</span><span class="month-count">139 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥19,849.45</dd></div><div><dt>支出</dt><dd>¥19,690.18</dd></div><div><dt>结余</dt><dd>¥159.27</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2024 年 2 月</span><span class="month-count">98 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥19,216.96</dd></div><div><dt>支出</dt><dd>¥17,260.21</dd></div><div><dt>结余</dt><dd>¥1,956.75</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2024 年 1 月</span><span class="month-count">103 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥18,232.90</dd></div><div><dt>支出</dt><dd>¥15,162.85</dd></div><div><dt>结余</dt><dd>¥3,070.05</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2023 年 12 月</span><span class="month-count">84 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥15,080.61</dd></div><div><dt>支出</dt><dd>¥14,918.43</dd></div><div><dt>结余</dt><dd>¥162.18</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2023 年 11 月</span><span class="month-count">111 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥15,369.42</dd></div><div><dt>支出</dt><dd>¥14,445.09</dd></div><div><dt>结余</dt><dd>¥924.33</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2023 年 10 月</span><span class="month-count">106 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥16,911.41</dd></div><div><dt>支出</dt><dd>¥15,319.94</dd></div><div><dt>结余</dt><dd>¥1,591.47</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2023 年 9 月</span><span class="month-count">91 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥16,444.56</dd></div><div><dt>支出</dt><dd>¥16,448.65</dd></div><div><dt>结余</dt><dd class="negative">−¥4.09</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2023 年 8 月</span><span class="month-count">142 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥16,609.34</dd></div><div><dt>支出</dt><dd>¥15,993.00</dd></div><div><dt>结余</dt><dd>¥616.34</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2023 年 7 月</span><span class="month-count">163 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥19,069.28</dd></div><div><dt>支出</dt><dd>¥20,264.77</dd></div><div><dt>结余</dt><dd class="negative">−¥1,195.49</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2023 年 6 月</span><span class="month-count">44 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥18,190.74</dd></div><div><dt>支出</dt><dd>¥18,003.73</dd></div><div><dt>结余</dt><dd>¥187.01</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2023 年 5 月</span><span class="month-count">55 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥18,471.63</dd></div><div><dt>支出</dt><dd>¥19,283.87</dd></div><div><dt>结余</dt><dd class="negative">−¥812.24</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2023 年 4 月</span><span class="month-count">45 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥19,150.73</dd></div><div><dt>支出</dt><dd>¥17,180.90</dd></div><div><dt>结余</dt><dd>¥1,969.83</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2023 年 3 月</span><span class="month-count">57 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥18,001.63</dd></div><div><dt>支出</dt><dd>¥33,192.07</dd></div><div><dt>结余</dt><dd class="negative">−¥15,190.44</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2023 年 2 月</span><span class="month-count">13 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥18,726.65</dd></div><div><dt>支出</dt><dd>¥12,622.00</dd></div><div><dt>结余</dt><dd>¥6,104.65</dd></div></dl></li>
-<li class="month-item"><div class="month-meta"><span class="month-name">2023 年 1 月</span><span class="month-count">6 笔</span></div><dl class="month-values"><div><dt>收入</dt><dd>¥20,826.50</dd></div><div><dt>支出</dt><dd>¥9,491.39</dd></div><div><dt>结余</dt><dd>¥11,335.11</dd></div></dl></li>
-</ol></details>
-    <p class="footnote">12 月按整月口径，包含统计日后已记录的未来账单（收入、支出、结余与笔数）；顶部速览仍截至 19 日。</p>
+    <div class="balance-summary">
+      <div>
+        <span class="balance-label">12 月结余 <span class="chip">含未来记录</span></span>
+        <strong>¥7,847.47</strong>
+      </div>
+      <div>
+        <span class="balance-label">15 个月月均结余</span>
+        <strong>¥4,749.78</strong>
+      </div>
+    </div>
+    <svg class="chart-svg balance-svg" viewBox="0 0 340 228" role="img" aria-label="最近 15 个月结余曲线图（2025-10 至 2026-12；12 月按整月口径，含已记录未来账单）：2025-10 3,675.21 元，2025-11 6,465.35 元，2025-12 6,223.94 元，2026-01 5,367.74 元，2026-02 7,377.69 元，2026-03 3,092.93 元，2026-04 4,284.12 元，2026-05 3,186.51 元，2026-06 1,740.47 元，2026-07 4,559.59 元，2026-08 545.55 元，2026-09 4,268.64 元，2026-10 7,810.98 元，2026-11 4,800.47 元，2026-12 7,847.47 元" xmlns="http://www.w3.org/2000/svg">
+<title>最近 15 个月结余曲线图（2025-10 至 2026-12；12 月按整月口径，含已记录未来账单）：2025-10 3,675.21 元，2025-11 6,465.35 元，2025-12 6,223.94 元，2026-01 5,367.74 元，2026-02 7,377.69 元，2026-03 3,092.93 元，2026-04 4,284.12 元，2026-05 3,186.51 元，2026-06 1,740.47 元，2026-07 4,559.59 元，2026-08 545.55 元，2026-09 4,268.64 元，2026-10 7,810.98 元，2026-11 4,800.47 元，2026-12 7,847.47 元</title>
+<line class="grid grid-zero" x1="44" y1="200.0" x2="330" y2="200.0"/>
+<text class="axis-label" x="38" y="203.5" text-anchor="end">0</text>
+<line class="grid" x1="44" y1="153.0" x2="330" y2="153.0"/>
+<text class="axis-label" x="38" y="156.5" text-anchor="end">¥2,000</text>
+<line class="grid" x1="44" y1="106.0" x2="330" y2="106.0"/>
+<text class="axis-label" x="38" y="109.5" text-anchor="end">¥4,000</text>
+<line class="grid" x1="44" y1="59.0" x2="330" y2="59.0"/>
+<text class="axis-label" x="38" y="62.5" text-anchor="end">¥6,000</text>
+<line class="grid" x1="44" y1="12.0" x2="330" y2="12.0"/>
+<text class="axis-label" x="38" y="15.5" text-anchor="end">¥8,000</text>
+<line class="tick" x1="44.0" y1="200" x2="44.0" y2="203"/>
+<text class="axis-label" x="44.0" y="220" text-anchor="start">2025-10</text>
+<line class="tick" x1="125.7" y1="200" x2="125.7" y2="203"/>
+<text class="axis-label" x="125.7" y="220" text-anchor="middle">2026-02</text>
+<line class="tick" x1="207.4" y1="200" x2="207.4" y2="203"/>
+<text class="axis-label" x="207.4" y="220" text-anchor="middle">2026-06</text>
+<line class="tick" x1="330.0" y1="200" x2="330.0" y2="203"/>
+<text class="axis-label" x="330.0" y="220" text-anchor="end">2026-12</text>
+<polygon points="44.0,200.0 44.0,113.6 64.4,48.1 84.9,53.7 105.3,73.9 125.7,26.6 146.1,127.3 166.6,99.3 187.0,125.1 207.4,159.1 227.9,92.8 248.3,187.2 268.7,99.7 289.1,16.4 309.6,87.2 330.0,15.6 330.0,200.0" fill="#0f766e" fill-opacity="0.07" stroke="none"/>
+<path class="series" d="M 44.0 113.6 L 64.4 48.1 L 84.9 53.7 L 105.3 73.9 L 125.7 26.6 L 146.1 127.3 L 166.6 99.3 L 187.0 125.1 L 207.4 159.1 L 227.9 92.8 L 248.3 187.2 L 268.7 99.7 L 289.1 16.4 L 309.6 87.2 L 330.0 15.6" stroke="#0f766e" stroke-width="2.4"/>
+<circle class="balance-dot" cx="44.0" cy="113.6" r="2.2"/>
+<circle class="balance-dot" cx="64.4" cy="48.1" r="2.2"/>
+<circle class="balance-dot" cx="84.9" cy="53.7" r="2.2"/>
+<circle class="balance-dot" cx="105.3" cy="73.9" r="2.2"/>
+<circle class="balance-dot" cx="125.7" cy="26.6" r="2.2"/>
+<circle class="balance-dot" cx="146.1" cy="127.3" r="2.2"/>
+<circle class="balance-dot" cx="166.6" cy="99.3" r="2.2"/>
+<circle class="balance-dot" cx="187.0" cy="125.1" r="2.2"/>
+<circle class="balance-dot" cx="207.4" cy="159.1" r="2.2"/>
+<circle class="balance-dot" cx="227.9" cy="92.8" r="2.2"/>
+<circle class="balance-dot" cx="248.3" cy="187.2" r="2.2"/>
+<circle class="balance-dot" cx="268.7" cy="99.7" r="2.2"/>
+<circle class="balance-dot" cx="289.1" cy="16.4" r="2.2"/>
+<circle class="balance-dot" cx="309.6" cy="87.2" r="2.2"/>
+<circle class="balance-dot last" cx="330.0" cy="15.6" r="3.4"/>
+</svg>
+    <p class="footnote">结余 = 收入 − 支出；12 月按整月口径，包含已记录的未来账单（收入 ¥17,832.83、支出 ¥9,985.36），其余月份为完整自然月。</p>
+    <details class="data-details">
+<summary>查看最近 15 个月结余数据（单位：元）</summary>
+<div class="table-scroll">
+<table class="daily-table">
+<thead><tr><th scope="col">月份</th><th scope="col">收入</th><th scope="col">支出</th><th scope="col">结余</th></tr></thead>
+<tbody><tr><th scope="row">2025-10</th><td>16,557.82</td><td>12,882.61</td><td>3,675.21</td></tr><tr><th scope="row">2025-11</th><td>16,787.82</td><td>10,322.47</td><td>6,465.35</td></tr><tr><th scope="row">2025-12</th><td>19,787.83</td><td>13,563.89</td><td>6,223.94</td></tr><tr><th scope="row">2026-01</th><td>18,006.38</td><td>12,638.64</td><td>5,367.74</td></tr><tr><th scope="row">2026-02</th><td>18,976.37</td><td>11,598.68</td><td>7,377.69</td></tr><tr><th scope="row">2026-03</th><td>17,033.38</td><td>13,940.45</td><td>3,092.93</td></tr><tr><th scope="row">2026-04</th><td>17,036.37</td><td>12,752.25</td><td>4,284.12</td></tr><tr><th scope="row">2026-05</th><td>17,496.61</td><td>14,310.10</td><td>3,186.51</td></tr><tr><th scope="row">2026-06</th><td>16,487.83</td><td>14,747.36</td><td>1,740.47</td></tr><tr><th scope="row">2026-07</th><td>17,657.82</td><td>13,098.23</td><td>4,559.59</td></tr><tr><th scope="row">2026-08</th><td>16,757.82</td><td>16,212.27</td><td>545.55</td></tr><tr><th scope="row">2026-09</th><td>18,102.83</td><td>13,834.19</td><td>4,268.64</td></tr><tr><th scope="row">2026-10</th><td>21,702.82</td><td>13,891.84</td><td>7,810.98</td></tr><tr><th scope="row">2026-11</th><td>18,102.82</td><td>13,302.35</td><td>4,800.47</td></tr><tr><th scope="row">2026-12</th><td>17,832.83</td><td>9,985.36</td><td>7,847.47</td></tr></tbody>
+</table>
+</div>
+</details>
   </section>
 </main>
 <footer class="site-footer">
   <div class="foot-inner">
     <p><strong>口径</strong>　收入 = 工资 + 其他收入；支出 = 其余分类带符号金额之和取反（正数报销、退款会冲减支出）；结余 = 收入 − 支出。</p>
-    <p>顶部速览截至 2026-12-19（已排除晚于该日的 23 条未来记录）；累计折线图、“月账单”与“支出分类”的 12 月按整月口径，包含当月已记录的未来账单（折线图在统计日后为虚线）。金额单位为元。</p>
-    <p>更新于 2026-12-19 22:36 · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
+    <p>顶部速览截至 2026-12-19（已排除晚于该日的 23 条未来记录）；累计折线图、支出分类与最近 15 个月结余的 12 月按整月口径，包含当月已记录的未来账单（折线图在统计日后为虚线）。金额单位为元。</p>
+    <p>更新于 2026-12-20 09:25 · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
   </div>
 </footer>
 </body>
