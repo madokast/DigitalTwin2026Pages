@@ -223,7 +223,7 @@ JSON 顶层字段：`schema_version`、`generated_at`、`count`、`date_min`、`
 - **最近 15 个月结余曲线（替换原月账单 section）**：原“月账单”整个 section（近 12 个月卡片、更早 36 个月折叠列表、合计行及相关 CSS）已删除。新 section 为单条青色（`#0f766e`）折线 + 15 个点，正结余时曲线下方有淡青色面积；横轴为 2025-10 至 2026-12，显示 2025-10 / 2026-02 / 2026-06 / 2026-12 四个标签，纵轴按数据自适应（当前 0–8000）。上方两个摘要卡展示 12 月结余 7847.47（标“含未来记录”）与 15 个月月均结余 4749.78；脚注说明结余 = 收入 − 支出、12 月整月口径包含未来账单（收入 17832.83、支出 9985.36）。折叠的“查看最近 15 个月结余数据”表列出月份、收入、支出、结余；12 月取 `months` 的整月行（含未来数据）。
 - **分类累计图（点击展开/折叠）**：每个分类用浏览器原生 `<details class="cat-disclosure"><summary>` 包裹，标题与三行进度条都在 `summary` 里，点击该区域任意位置（或键盘 Enter/Space）即可在进度条下方展开该分类的累计支出图，再次点击折叠；6 个分类可独立展开。不依赖任何 JS，页面无 `<script>`。图与页面主图共用 `_svg_chart` / `_legend_html` / `_chart_footnote_html`，同样是三色线型、12 月实线+面积并由 19 日起转虚线、统计日竖线、全月图例、同文脚注和每日累计数据表，y 轴按分类自适应。CSS 用 `[open]` 旋转箭头并做下滑淡入，支持 `prefers-reduced-motion`；世界 11 月累计为 −520 元，故其分类图 y 轴包含负区（−¥1,000 至 ¥2,000）。默认全部折叠。
 
-当前（第 54–59 轮）页面做精简显示：CSS 规则 `.eyebrow, .footnote, .data-details, .balance-summary, .site-footer, .cat-detail-title, .legend-month, .legend strong { display: none; }` 隐藏所有 section 的红色小标题（`消费节奏`、`分类`、`月度趋势`）、尾部脚注，以及主累计图的“查看每日累计数据（单位：元）”和结余图的“查看最近 15 个月结余数据（单位：元）”模块；`.data-details` 的 `border-top` 水平分割线随模块一起隐藏。第 55 轮把整个 `.site-footer` 也隐藏（口径说明、统计截止说明、更新时间三行及其顶部横线）。分类展开图内同名的眉题、脚注与数据表也一并隐藏；第 56 轮又把分类展开图的 `<h3 class="cat-detail-title">`「近三个月累计支出」标题隐藏（主图的同名 `h2` 保留，只留下右上角“每月 1 日至月末”）。DOM、统计 JSON 与分类 `<details>` 的展开交互均保留。第 57 轮又把所有图例中的 `.legend-month`「· 全月」隐藏（主图和 6 个分类展开图共 21 处），图例保留色块、月份和金额。第 58 轮又把最近 15 个月结余图上方的两张摘要卡片（“12 月结余 / 含未来记录”“15 个月月均结余”）所在的 `.balance-summary` 隐藏，图表直接接在 section 标题下方。第 59 轮隐藏所有累计图图例中的金额 `.legend strong`（主图 + 6 个分类展开图，共 21 处），并把 `.legend` 由三行/三列 grid 改为横向 `flex-wrap` 紧凑排列，图例仅保留色块与月份。
+当前（第 54–59 轮）页面做精简显示：CSS 规则 `.eyebrow, .footnote, .data-details, .balance-summary, .site-footer, .cat-detail-title, .legend-month, .legend strong { display: none; }` 隐藏所有 section 的红色小标题（`消费节奏`、`分类`、`月度趋势`）、尾部脚注，以及主累计图的“查看每日累计数据（单位：元）”和结余图的“查看最近 15 个月结余数据（单位：元）”模块；`.data-details` 的 `border-top` 水平分割线随模块一起隐藏。第 55 轮把整个 `.site-footer` 也隐藏（口径说明、统计截止说明、更新时间三行及其顶部横线）。分类展开图内同名的眉题、脚注与数据表也一并隐藏；第 56 轮又把分类展开图的 `<h3 class="cat-detail-title">`「近三个月累计支出」标题隐藏（主图的同名 `h2` 保留，只留下右上角“每月 1 日至月末”）。DOM、统计 JSON 与分类 `<details>` 的展开交互均保留。第 57 轮又把所有图例中的 `.legend-month`「· 全月」隐藏（主图和 6 个分类展开图共 21 处），图例保留色块、月份和金额。第 58 轮又把最近 15 个月结余图上方的两张摘要卡片（“12 月结余 / 含未来记录”“15 个月月均结余”）所在的 `.balance-summary` 隐藏，图表直接接在 section 标题下方。第 59 轮隐藏所有累计图图例中的金额 `.legend strong`（主图 + 6 个分类展开图，共 21 处），并把 `.legend` 由三行/三列 grid 改为横向 `flex-wrap` 紧凑排列，图例仅保留色块与月份。第 60 轮给 `.legend` 增加 `justify-content: center`，所有图例在各自图表下方水平居中。
 
 页面所有相对月份文案（本月、上月、上上月）都按实际数据渲染为具体月份名（当前为 12 月、11 月、10 月）；`stats.json` 的 `label` 与 `summary` 也返回具体月份名。页面只含汇总，不含逐笔明细或备注；`data/stats.json` 与 `index.html` 入库公开，`data/bills.json` 仍被 gitignore 忽略。已用无头 Edge 截图核对 390px 移动端（并检查 320px 无页面级横向溢出）与 1366px 桌面端。
 
@@ -672,6 +672,13 @@ git config --get core.hooksPath
 - 要求：所有累计图的图例金额（如 ¥9,985.36）都 `display: none`，并让新的图例展示更紧凑。
 - 处理：把 `.legend strong` 加入精简显示规则，现为 `.eyebrow, .footnote, .data-details, .balance-summary, .site-footer, .cat-detail-title, .legend-month, .legend strong { display: none; }`。隐藏主图和 6 个分类展开图图例中的 21 个金额；`.legend` 由 `display:grid`（移动端三行、桌面三列）改为 `display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px`，`.legend li` 改为 `inline-flex; gap:6px`，并删除 700px 媒体查询里的三列 grid 规则。图例现在仅显示色块 + 月份（12 月 / 11 月 / 10 月）。
 - 验证：以 `build.py --skip-collect --as-of 2026-12-19` 重新生成成功；Edge 390px computed style：7 个 `.legend` 均为 `display:flex`，21 个金额 `<strong>` 全部 `display:none`、`getClientRects()` 合计 0；首个图例高 19px，三个条目 `top` 都为 394（同一行），`innerText` 仅为 `12 月 11 月 10 月`。390px 截图确认图例已从三行金额列表变为图表下方一行紧凑的「色块 + 月份」；`stats.json` 仅 `generated_at` 变化。
+- 结果：`build.py`、`data/stats.json`、`index.html`、`README.md` 更新并入库；`data/bills.json` 仍被 gitignore 忽略。
+
+### 2026-12-20 · 第 60 轮
+
+- 要求：把图例横向居中。
+- 处理：在 `.legend` 的 `display:flex; flex-wrap:wrap; align-items:center` 基础上增加 `justify-content: center;`，主图和 6 个分类展开图的 7 个图例容器统一生效；图例项、间距与隐藏规则不变。
+- 验证：以 `build.py --skip-collect --as-of 2026-12-19` 重建成功；Edge 390px 读取 7 个 `.legend` 的 `justifyContent` 均为 `center`，首个图例三段仍在同一行，左右留白均为 64px；390px 截图确认图例已居中、`scrollWidth == clientWidth`；`stats.json` 仅 `generated_at` 变化。
 - 结果：`build.py`、`data/stats.json`、`index.html`、`README.md` 更新并入库；`data/bills.json` 仍被 gitignore 忽略。
 
 ## 目录结构
