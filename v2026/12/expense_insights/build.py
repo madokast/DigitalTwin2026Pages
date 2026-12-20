@@ -408,7 +408,7 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# 展示：生成移动端优先的静态 HTML（内联 CSS + 内联 SVG，无 JS、无外部依赖）
+# 展示：生成移动端优先的静态 HTML（内联 CSS + 内联 SVG + 少量原生 JS 固定图表字号，无外部依赖）
 # ---------------------------------------------------------------------------
 
 
@@ -461,10 +461,10 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .chart-svg text { font-family: inherit; }
 .chart-svg .grid { stroke: #edf0f4; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .chart-svg .grid-zero { stroke: #cbd5e1; }
-.chart-svg .axis-label { fill: #6b7280; font-size: 10px; font-variant-numeric: tabular-nums; }
+.chart-svg .axis-label { fill: #6b7280; font-size: var(--chart-label-size, 10px); font-variant-numeric: tabular-nums; }
 .chart-svg .tick { stroke: #cbd5e1; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .chart-svg .cutoff { stroke: #94a3b8; stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
-.chart-svg .cutoff-label { fill: #64748b; font-size: 9px; font-weight: 600; }
+.chart-svg .cutoff-label { fill: #64748b; font-size: var(--chart-label-size, 10px); font-weight: 600; }
 .chart-svg .series { fill: none; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .chart-svg .dot { stroke: #fff; stroke-width: 1.3; vector-effect: non-scaling-stroke; }
 .chart-svg .dot.future { stroke: #c2410c; stroke-width: 1.6; }
@@ -566,6 +566,30 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 }
 """
 
+CHART_FONT_JS = r"""
+(function () {
+  var charts = Array.prototype.slice.call(document.querySelectorAll("svg.chart-svg"));
+
+  function fitChartText(svg) {
+    var viewBox = svg.viewBox && svg.viewBox.baseVal;
+    var width = svg.getBoundingClientRect().width;
+    if (!viewBox || !viewBox.width || !width) return;
+    svg.style.setProperty("--chart-label-size", (14 * viewBox.width / width).toFixed(3) + "px");
+  }
+
+  charts.forEach(function (svg) {
+    fitChartText(svg);
+    if (typeof ResizeObserver === "function") {
+      new ResizeObserver(function () { fitChartText(svg); }).observe(svg);
+    }
+  });
+
+  window.addEventListener("resize", function () {
+    charts.forEach(fitChartText);
+  });
+})();
+"""
+
 
 def _esc(value: Any) -> str:
     return html.escape(str(value), quote=True)
@@ -644,7 +668,8 @@ def _svg_chart(pace: dict[str, Any], month_days: int, subject: str = "") -> str:
     y_max = ticks[-1]
     if y_max <= y_min:
         y_max = y_min + 1.0
-    left = 52 if y_min < 0 else 44
+    # 给固定 14px 的 Y 轴文字留出足够的左侧空间（最窄 320px 视口也完整显示）。
+    left = 82 if y_min < 0 else 78
     right, top, bottom = 10, 12, 28
     plot_w = width - left - right
     plot_h = height - top - bottom
@@ -918,7 +943,7 @@ def _balance_chart_svg(rows: list[dict[str, Any]]) -> str:
     y_min, y_max = ticks[0], ticks[-1]
     if y_max <= y_min:
         y_max = y_min + 1.0
-    left = 52 if y_min < 0 else 44
+    left = 76 if y_min < 0 else 66
     right, top, bottom = 10, 12, 28
     plot_w = width - left - right
     plot_h = height - top - bottom
@@ -952,7 +977,7 @@ def _balance_chart_svg(rows: list[dict[str, Any]]) -> str:
         parts.append(f'<text class="axis-label" x="{left - 6}" y="{y + 3.5:.1f}" text-anchor="end">{label}</text>')
 
     if n == 15:
-        tick_indices = [0, 4, 8, 14]
+        tick_indices = [0, 7, 14]
     elif n <= 1:
         tick_indices = [0]
     else:
@@ -1103,6 +1128,7 @@ def render_html(stats: dict[str, Any]) -> str:
     <p>更新于 {_esc(generated_display)} · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
   </div>
 </footer>
+<script>{CHART_FONT_JS}</script>
 </body>
 </html>
 """

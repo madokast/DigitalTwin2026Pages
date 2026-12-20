@@ -198,7 +198,7 @@ JSON 顶层字段：`schema_version`、`generated_at`、`count`、`date_min`、`
 .venv\Scripts\python.exe v2026/12/expense_insights/build.py
 ```
 
-流程：调用收集逻辑重写 `data/bills.json` → **只读该明细 JSON** 分析 → 写公开统计 `data/stats.json` → 生成 `expense_insights/index.html`（内联 CSS 与内联 SVG，无 JS、无外部依赖，可直接静态托管到 GitHub Pages）。`--skip-collect` 可跳过重新读源；`--as-of YYYY-MM-DD` 可指定统计截止日（默认当天）。
+流程：调用收集逻辑重写 `data/bills.json` → **只读该明细 JSON** 分析 → 写公开统计 `data/stats.json` → 生成 `expense_insights/index.html`（内联 CSS、内联 SVG 与少量内联原生 JS；JS 仅按容器宽度换算 SVG 文字的反向字号，使渲染字号固定为与正文一致的 14px，展开/折叠交互仍不依赖 JS；无外部依赖，可直接静态托管到 GitHub Pages）。`--skip-collect` 可跳过重新读源；`--as-of YYYY-MM-DD` 可指定统计截止日（默认当天）。
 
 口径：
 
@@ -221,9 +221,9 @@ JSON 顶层字段：`schema_version`、`generated_at`、`count`、`date_min`、`
 - 近三个月累计支出折线图：内联 SVG，三条线都画到各自月末并用颜色 + 线型区分；12 月统计日（19 日）及之前为实线并在下方保留浅橙色面积，之后为虚线（已记录的未来账单）且不填充；竖虚线标出同期对比点；可展开每日累计数据表（三个月整月）；
 - 近三个月支出分类：每个分类三行（12 月 → 11 月 → 10 月），同色的**长虚线**表示整月占比，**短实线**叠在其上，表示各月 1 日至统计截点（19 日；该月没有这一天则取全月）累计占整月总支出的比例；颜色与累计折线图一致，长度就是比例，条尾不显示百分比数字。本区三个月都按整月口径，其中 12 月累计到月末、包含已记录的未来账单（分类金额合计 9985.36）；结余曲线的 12 月同为整月口径，累计折线图 12 月统计日后为虚线。分子为负按 0，对应分母 ≤ 0 时该线长度为 0（如 11 月世界的截至日累计为 −520 元，短实线为 0，保留长虚线）。大排序按整月口径的 12 月支出从高到低：小月 → 住房 → 世界 → 三餐 → 购物 → 医疗，组内小排序为 12 月 → 11 月 → 10 月；三个月支出都低于 300 元的分类不展示（当前展示以上 6 个）；
 - **最近 15 个月结余曲线（替换原月账单 section）**：原“月账单”整个 section（近 12 个月卡片、更早 36 个月折叠列表、合计行及相关 CSS）已删除。新 section 为单条青色（`#0f766e`）折线 + 15 个点，正结余时曲线下方有淡青色面积；横轴为 2025-10 至 2026-12，显示 2025-10 / 2026-02 / 2026-06 / 2026-12 四个标签，纵轴按数据自适应（当前 0–8000）。上方两个摘要卡展示 12 月结余 7847.47（标“含未来记录”）与 15 个月月均结余 4749.78；脚注说明结余 = 收入 − 支出、12 月整月口径包含未来账单（收入 17832.83、支出 9985.36）。折叠的“查看最近 15 个月结余数据”表列出月份、收入、支出、结余；12 月取 `months` 的整月行（含未来数据）。
-- **分类累计图（点击展开/折叠）**：每个分类用浏览器原生 `<details class="cat-disclosure"><summary>` 包裹，标题与三行进度条都在 `summary` 里，点击该区域任意位置（或键盘 Enter/Space）即可在进度条下方展开该分类的累计支出图，再次点击折叠；6 个分类可独立展开。不依赖任何 JS，页面无 `<script>`。图与页面主图共用 `_svg_chart` / `_legend_html` / `_chart_footnote_html`，同样是三色线型、12 月实线+面积并由 19 日起转虚线、统计日竖线、全月图例、同文脚注和每日累计数据表，y 轴按分类自适应。CSS 用 `[open]` 旋转箭头并做下滑淡入，支持 `prefers-reduced-motion`；世界 11 月累计为 −520 元，故其分类图 y 轴包含负区（−¥1,000 至 ¥2,000）。默认全部折叠。
+- **分类累计图（点击展开/折叠）**：每个分类用浏览器原生 `<details class="cat-disclosure"><summary>` 包裹，标题与三行进度条都在 `summary` 里，点击该区域任意位置（或键盘 Enter/Space）即可在进度条下方展开该分类的累计支出图，再次点击折叠；6 个分类可独立展开。展开/折叠不依赖 JS；页面仅有一段内联原生 JS 按图表实际宽度反向换算 SVG 文字字号（使其固定为 14px），不参与该交互。图与页面主图共用 `_svg_chart` / `_legend_html` / `_chart_footnote_html`，同样是三色线型、12 月实线+面积并由 19 日起转虚线、统计日竖线、全月图例、同文脚注和每日累计数据表，y 轴按分类自适应。CSS 用 `[open]` 旋转箭头并做下滑淡入，支持 `prefers-reduced-motion`；世界 11 月累计为 −520 元，故其分类图 y 轴包含负区（−¥1,000 至 ¥2,000）。默认全部折叠。
 
-当前（第 54–61 轮）页面做精简显示：CSS 规则 `.eyebrow, .footnote, .data-details, .balance-summary, .site-footer, .cat-detail-title, .legend-month, .legend strong { display: none; }` 隐藏所有 section 的红色小标题（`消费节奏`、`分类`、`月度趋势`）、尾部脚注，以及主累计图的“查看每日累计数据（单位：元）”和结余图的“查看最近 15 个月结余数据（单位：元）”模块；`.data-details` 的 `border-top` 水平分割线随模块一起隐藏。第 55 轮把整个 `.site-footer` 也隐藏（口径说明、统计截止说明、更新时间三行及其顶部横线）。分类展开图内同名的眉题、脚注与数据表也一并隐藏；第 56 轮又把分类展开图的 `<h3 class="cat-detail-title">`「近三个月累计支出」标题隐藏（主图的同名 `h2` 保留，只留下右上角“每月 1 日至月末”）。DOM、统计 JSON 与分类 `<details>` 的展开交互均保留。第 57 轮又把所有图例中的 `.legend-month`「· 全月」隐藏（主图和 6 个分类展开图共 21 处），图例保留色块、月份和金额。第 58 轮又把最近 15 个月结余图上方的两张摘要卡片（“12 月结余 / 含未来记录”“15 个月月均结余”）所在的 `.balance-summary` 隐藏，图表直接接在 section 标题下方。第 59 轮隐藏所有累计图图例中的金额 `.legend strong`（主图 + 6 个分类展开图，共 21 处），并把 `.legend` 由三行/三列 grid 改为横向 `flex-wrap` 紧凑排列，图例仅保留色块与月份。第 60 轮给 `.legend` 增加 `justify-content: center`，所有图例在各自图表下方水平居中。第 61 轮去掉 `.chart-svg` 的 `max-width: 600px` 居中限制，改为 `width: 100%; max-width: none; margin: 0`；主累计图、6 个分类展开累计图和最近 15 个月结余图都铺满卡片内容宽度，与分类进度条所在行一样左右撑满。
+当前（第 54–62 轮）页面做精简显示：CSS 规则 `.eyebrow, .footnote, .data-details, .balance-summary, .site-footer, .cat-detail-title, .legend-month, .legend strong { display: none; }` 隐藏所有 section 的红色小标题（`消费节奏`、`分类`、`月度趋势`）、尾部脚注，以及主累计图的“查看每日累计数据（单位：元）”和结余图的“查看最近 15 个月结余数据（单位：元）”模块；`.data-details` 的 `border-top` 水平分割线随模块一起隐藏。第 55 轮把整个 `.site-footer` 也隐藏（口径说明、统计截止说明、更新时间三行及其顶部横线）。分类展开图内同名的眉题、脚注与数据表也一并隐藏；第 56 轮又把分类展开图的 `<h3 class="cat-detail-title">`「近三个月累计支出」标题隐藏（主图的同名 `h2` 保留，只留下右上角“每月 1 日至月末”）。DOM、统计 JSON 与分类 `<details>` 的展开交互均保留。第 57 轮又把所有图例中的 `.legend-month`「· 全月」隐藏（主图和 6 个分类展开图共 21 处），图例保留色块、月份和金额。第 58 轮又把最近 15 个月结余图上方的两张摘要卡片（“12 月结余 / 含未来记录”“15 个月月均结余”）所在的 `.balance-summary` 隐藏，图表直接接在 section 标题下方。第 59 轮隐藏所有累计图图例中的金额 `.legend strong`（主图 + 6 个分类展开图，共 21 处），并把 `.legend` 由三行/三列 grid 改为横向 `flex-wrap` 紧凑排列，图例仅保留色块与月份。第 60 轮给 `.legend` 增加 `justify-content: center`，所有图例在各自图表下方水平居中。第 61 轮去掉 `.chart-svg` 的 `max-width: 600px` 居中限制，改为 `width: 100%; max-width: none; margin: 0`；主累计图、6 个分类展开累计图和最近 15 个月结余图都铺满卡片内容宽度，与分类进度条所在行一样左右撑满。第 62 轮固定 SVG 字号：`body` 为 14px，`.chart-svg .axis-label` 与 `.cutoff-label` 的字号改用 CSS 变量 `--chart-label-size`，底部内联原生 JS 按 `14 × viewBox.width ÷ 实际宽度` 反向设置用户单位字号，并用 `ResizeObserver` / `resize` 在宽度变化及分类展开时重算；Y 轴左边距相应加宽（主图/分类图 78，负轴 82；结余图 66，负轴 76），结余图 X 轴标签缩为 3 个（2025-10 / 2026-05 / 2026-12）避免窄屏碰撞。
 
 页面所有相对月份文案（本月、上月、上上月）都按实际数据渲染为具体月份名（当前为 12 月、11 月、10 月）；`stats.json` 的 `label` 与 `summary` 也返回具体月份名。页面只含汇总，不含逐笔明细或备注；`data/stats.json` 与 `index.html` 入库公开，`data/bills.json` 仍被 gitignore 忽略。已用无头 Edge 截图核对 390px 移动端（并检查 320px 无页面级横向溢出）与 1366px 桌面端。
 
@@ -686,6 +686,13 @@ git config --get core.hooksPath
 - 要求：累计图与最近 15 个月结余图左右空白太多，改为和进度条一样铺满。
 - 处理：将 `.chart-svg` 的 `width: 100%; max-width: 600px; height: auto; margin: 0 auto` 改为 `width: 100%; max-width: none; height: auto; margin: 0`。主累计图、6 个分类展开累计图和最近 15 个月结余图都取消 600px 上限并去掉自动居中留白，铺满 section 的卡片内容宽度；图例仍居中，SVG 的坐标轴与线型数据不变。
 - 验证：以 `build.py --skip-collect --as-of 2026-12-19` 重建成功；1366px 下主累计 SVG 与结余 SVG 宽 746px（等于卡片内容宽度）、SVG 左右边界与卡片内容区对齐，整个页面 `clientWidth == scrollWidth == 1366`；390px 下 SVG 宽 332px（原本已小于 600px，移动端布局不变）、`clientWidth == scrollWidth == 390`。1366px 全页截图确认累计图、结余图均已铺宽，坐标轴标签与折线显示正常、无裁切；`stats.json` 仅 `generated_at` 变化。
+- 结果：`build.py`、`data/stats.json`、`index.html`、`README.md` 更新并入库；`data/bills.json` 仍被 gitignore 忽略。
+
+### 2026-12-20 · 第 62 轮
+
+- 要求：SVG 字体要固定，和正文（`body` 14px）保持一致大小，不能随图表宽度变化。
+- 处理：`.chart-svg .axis-label` / `.cutoff-label` 改用 `font-size: var(--chart-label-size, 10px)`；新增 `CHART_FONT_JS`，页面底部内联脚本按 `14 × viewBox.width ÷ 实际宽度` 为每个 SVG 设置 CSS 变量，并用 `ResizeObserver` 与 `resize` 重算（分类展开后隐藏的图也会重算）。相应加宽 Y 轴左边距（主图/分类图正轴 78、负轴 82；结余图正轴 66、负轴 76），结余图 X 轴标签改为 3 个（2025-10 / 2026-05 / 2026-12）防重叠。图表仍铺满卡片宽度，展开/折叠仍为原生 details，不依赖这段 JS。
+- 验证：以 `build.py --skip-collect --as-of 2026-12-19` 重建成功；在 Edge iframe 中于 1366/390/320px 打开全部 6 个分类 details 后读取 8 个 SVG 的所有 `.axis-label` / `.cutoff-label`：用户单位字号分别为 6.381 / 14.337 / 18.168，按 `字号 × 实际宽度 ÷ viewBox.width` 换算的渲染字号全部为 14px；文字包围盒无重叠、最小 x 均大于 0（无裁切），`clientWidth == scrollWidth`。1366px 截图字号与正文一致（原被拉大到约 20px 的坐标轴文字已缩回 14px）；`stats.json` 仅 `generated_at` 变化。
 - 结果：`build.py`、`data/stats.json`、`index.html`、`README.md` 更新并入库；`data/bills.json` 仍被 gitignore 忽略。
 
 ## 目录结构
