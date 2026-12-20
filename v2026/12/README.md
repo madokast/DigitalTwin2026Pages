@@ -223,7 +223,7 @@ JSON 顶层字段：`schema_version`、`generated_at`、`count`、`date_min`、`
 - **最近 15 个月结余曲线（替换原月账单 section）**：原“月账单”整个 section（近 12 个月卡片、更早 36 个月折叠列表、合计行及相关 CSS）已删除。新 section 为单条青色（`#0f766e`）折线 + 15 个点，正结余时曲线下方有淡青色面积；横轴为 2025-10 至 2026-12，显示 2025-10 / 2026-02 / 2026-06 / 2026-12 四个标签，纵轴按数据自适应（当前 0–8000）。上方两个摘要卡展示 12 月结余 7847.47（标“含未来记录”）与 15 个月月均结余 4749.78；脚注说明结余 = 收入 − 支出、12 月整月口径包含未来账单（收入 17832.83、支出 9985.36）。折叠的“查看最近 15 个月结余数据”表列出月份、收入、支出、结余；12 月取 `months` 的整月行（含未来数据）。
 - **分类累计图（点击展开/折叠）**：每个分类用浏览器原生 `<details class="cat-disclosure"><summary>` 包裹，标题与三行进度条都在 `summary` 里，点击该区域任意位置（或键盘 Enter/Space）即可在进度条下方展开该分类的累计支出图，再次点击折叠；6 个分类可独立展开。不依赖任何 JS，页面无 `<script>`。图与页面主图共用 `_svg_chart` / `_legend_html` / `_chart_footnote_html`，同样是三色线型、12 月实线+面积并由 19 日起转虚线、统计日竖线、全月图例、同文脚注和每日累计数据表，y 轴按分类自适应。CSS 用 `[open]` 旋转箭头并做下滑淡入，支持 `prefers-reduced-motion`；世界 11 月累计为 −520 元，故其分类图 y 轴包含负区（−¥1,000 至 ¥2,000）。默认全部折叠。
 
-当前（第 54 轮）页面做精简显示：CSS 规则 `.eyebrow, .footnote, .data-details { display: none; }` 隐藏所有 section 的红色小标题（`消费节奏`、`分类`、`月度趋势`）、尾部脚注，以及主累计图的“查看每日累计数据（单位：元）”和结余图的“查看最近 15 个月结余数据（单位：元）”模块；`.data-details` 的 `border-top` 水平分割线随模块一起隐藏。分类展开图内同名的眉题、脚注与数据表也一并隐藏；DOM、统计 JSON 与分类 `<details>` 的展开交互均保留。
+当前（第 54–55 轮）页面做精简显示：CSS 规则 `.eyebrow, .footnote, .data-details, .site-footer { display: none; }` 隐藏所有 section 的红色小标题（`消费节奏`、`分类`、`月度趋势`）、尾部脚注，以及主累计图的“查看每日累计数据（单位：元）”和结余图的“查看最近 15 个月结余数据（单位：元）”模块；`.data-details` 的 `border-top` 水平分割线随模块一起隐藏。第 55 轮把整个 `.site-footer` 也隐藏（口径说明、统计截止说明、更新时间三行及其顶部横线）。分类展开图内同名的眉题、脚注与数据表也一并隐藏；DOM、统计 JSON 与分类 `<details>` 的展开交互均保留。
 
 页面所有相对月份文案（本月、上月、上上月）都按实际数据渲染为具体月份名（当前为 12 月、11 月、10 月）；`stats.json` 的 `label` 与 `summary` 也返回具体月份名。页面只含汇总，不含逐笔明细或备注；`data/stats.json` 与 `index.html` 入库公开，`data/bills.json` 仍被 gitignore 忽略。已用无头 Edge 截图核对 390px 移动端（并检查 320px 无页面级横向溢出）与 1366px 桌面端。
 
@@ -637,6 +637,13 @@ git config --get core.hooksPath
 - 要求：每个 section 的红色小字标题和尾部小字都改为 `display: none`；第一个、第三个 section 的「查看每日累计数据（单位：元）」与「查看最近 15 个月结余数据（单位：元）」模块及其水平分割线也隐藏。
 - 处理：在 `PAGE_CSS` 增加 `.eyebrow, .footnote, .data-details { display: none; }`。9 个红色眉题（3 个 section 标题 + 6 个分类展开图内标题）、9 个 `.footnote`、8 个 `.data-details`（主累计图、结余图及分类展开图内的同款数据表）均只做 CSS 隐藏，DOM、统计 JSON 与分类 `<details>` 展开交互保留；`.data-details` 的 `border-top` 水平分割线随整个模块隐藏。
 - 验证：以 `build.py --skip-collect --as-of 2026-12-19` 重建成功，`stats.json` 仅 `generated_at` 变化；Edge 390px 读取 computed style：9 个 `.eyebrow`、9 个 `.footnote`、8 个 `.data-details` 全部 `display:none`，页面可见文本不再含「查看每日累计数据」或「查看最近 15 个月结余数据」。390px 顶部/底部截图确认：三张卡片标题上方红字消失、图表下脚注与水平分割线消失，结余图止于曲线；展开分类后 `details.open=true`、面板正常显示且内部眉题/脚注/数据表也隐藏。390/320px `scrollWidth == clientWidth`、无横向溢出。
+- 结果：`build.py`、`data/stats.json`、`index.html`、`README.md` 更新并入库；`data/bills.json` 仍被 gitignore 忽略。
+
+### 2026-12-20 · 第 55 轮
+
+- 要求：把 footer 的三段小字也 `display: none`——口径说明、统计截止说明、更新时间，以及页脚顶部的水平分割线。
+- 处理：将精简显示规则扩为 `.eyebrow, .footnote, .data-details, .site-footer { display: none; }`，整个 `<footer class="site-footer">` 隐藏；未删除其 DOM，统计口径说明仍在 README 与 `build.py` 中。
+- 验证：以 `build.py --skip-collect --as-of 2026-12-19` 重建成功；Edge computed style 读取 `.site-footer` 为 `display:none`、`getClientRects().length=0`，页面可见文本不再包含「静态页面只含汇总数据」、口径或“更新于”行；390px 底部截图止于结余曲线卡片，页脚三段文字和横线均消失；390px `clientWidth=390, scrollWidth=390`，无横向溢出；`stats.json` 仅 `generated_at` 变化。
 - 结果：`build.py`、`data/stats.json`、`index.html`、`README.md` 更新并入库；`data/bills.json` 仍被 gitignore 忽略。
 
 ## 目录结构

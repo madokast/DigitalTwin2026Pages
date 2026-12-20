@@ -134,8 +134,8 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .chart-svg .balance-dot { fill: #fff; stroke: #0f766e; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
 .chart-svg .balance-dot.last { fill: #0f766e; stroke: #fff; stroke-width: 1.4; }
 
-/* 精简显示：隐藏各 section 的红色小标题、尾部脚注，以及可展开数据模块（其 border-top 分割线随模块隐藏）。 */
-.eyebrow, .footnote, .data-details { display: none; }
+/* 精简显示：隐藏各 section 的红色小标题、尾部脚注、可展开数据模块及整个页脚（伴随的水平分割线一并隐藏）。 */
+.eyebrow, .footnote, .data-details, .site-footer { display: none; }
 
 .site-footer { width: 100%; max-width: 840px; margin: 0 auto; padding: 2px 16px 28px; color: var(--muted); font-size: 11px; line-height: 1.75; }
 .site-footer .foot-inner { padding-top: 9px; border-top: 1px solid var(--line); }
@@ -171,7 +171,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
       <h1>账单洞察</h1>
       <p class="header-sub">截至 2026-12-19 · 48 个月 · 6,403 笔</p>
     </div>
-    <p class="updated">更新于<time datetime="2026-12-20T10:13:30+08:00">2026-12-20 10:13</time></p>
+    <p class="updated">更新于<time datetime="2026-12-20T10:19:35+08:00">2026-12-20 10:19</time></p>
   </div>
 </header>
 <main>
@@ -838,7 +838,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
   <div class="foot-inner">
     <p><strong>口径</strong>　收入 = 工资 + 其他收入；支出 = 其余分类带符号金额之和取反（正数报销、退款会冲减支出）；结余 = 收入 − 支出。</p>
     <p>统计截止日为 2026-12-19（已排除晚于该日的 23 条未来记录）；累计折线图、支出分类与最近 15 个月结余的 12 月按整月口径，包含当月已记录的未来账单（折线图在统计日后为虚线）。金额单位为元。</p>
-    <p>更新于 2026-12-20 10:13 · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
+    <p>更新于 2026-12-20 10:19 · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
   </div>
 </footer>
 </body>
