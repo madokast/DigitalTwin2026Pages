@@ -569,6 +569,21 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .expense-tooltip-mark.balance { border-top-color: #0f766e; }
 .expense-tooltip-mark.average { border-top: 3px dashed #64748b; }
 .expense-tooltip-mark.difference { height: 8px; border-top: 0; background: linear-gradient(90deg, #f59e0b 0 48%, transparent 48% 52%, #60a5fa 52% 100%); }
+.expense-tooltip-mark.current { border-top-color: var(--current); }
+.expense-tooltip-mark.last { border-top: 3px dashed var(--last); }
+.expense-tooltip-mark.prev2 { border-top: 3px dotted var(--prev2); }
+.cumulative-chart { position: relative; }
+.cumulative-chart .chart-svg { cursor: crosshair; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.cumulative-chart .chart-svg:focus { outline: none; }
+.cumulative-chart.is-keyboard-focus .chart-svg:focus { outline: 2px solid var(--last); outline-offset: 3px; border-radius: 8px; }
+.cumulative-hit-area { pointer-events: all; }
+.cumulative-focus-layer { display: none; pointer-events: none; }
+.cumulative-chart.is-active .cumulative-focus-layer { display: inline; }
+.cumulative-crosshair { stroke: #94a3b8; stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.cumulative-focus-point { fill: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.cumulative-focus-point.current { stroke: var(--current); }
+.cumulative-focus-point.last { stroke: var(--last); }
+.cumulative-focus-point.prev2 { stroke: var(--prev2); }
 
 /* 精简显示：隐藏各 section 的红色小标题、尾部脚注、可展开数据模块及整个页脚（伴随的水平分割线一并隐藏）；分类展开图的 h3 标题也隐藏。 */
 .eyebrow, .footnote, .data-details, .balance-summary, .site-footer, .cat-detail-title, .legend-month, .legend strong { display: none; }
@@ -605,16 +620,16 @@ CHART_FONT_JS = r"""
     var width = svg.getBoundingClientRect().width;
     if (!viewBox || !viewBox.width || !width) return;
     svg.style.setProperty("--chart-label-size", (14 * viewBox.width / width).toFixed(3) + "px");
-    var focusLayer = svg.querySelector(".expense-focus-layer");
-    if (focusLayer) focusLayer.style.display = "none";
+    var focusLayers = svg.querySelectorAll(".expense-focus-layer, .cumulative-focus-layer");
+    Array.prototype.forEach.call(focusLayers, function (layer) { layer.style.display = "none"; });
     var box;
     try {
       box = svg.getBBox();
     } catch (error) {
-      if (focusLayer) focusLayer.style.display = "";
+      Array.prototype.forEach.call(focusLayers, function (layer) { layer.style.display = ""; });
       return;
     }
-    if (focusLayer) focusLayer.style.display = "";
+    Array.prototype.forEach.call(focusLayers, function (layer) { layer.style.display = ""; });
     if (!box.width) return;
     // 以实际墨迹包围盒（含 Y 轴标签和圆点）为中心平移 viewBox，左右留白相等。
     var shift = box.x + box.width / 2 - viewBox.width / 2;
@@ -816,6 +831,209 @@ EXPENSE_INTERACTION_JS = r"""
 })();
 """
 
+CUMULATIVE_INTERACTION_JS = r"""
+(function () {
+  var charts = document.querySelectorAll(".cumulative-chart");
+  Array.prototype.forEach.call(charts, function (wrapper) {
+    var svg = wrapper.querySelector("svg.chart-svg");
+    var tooltip = wrapper.querySelector(".cumulative-tooltip");
+    var hit = svg && svg.querySelector(".cumulative-hit-area");
+    if (!svg || !tooltip || !hit) return;
+    var monthDays = parseInt(wrapper.getAttribute("data-month-days"), 10);
+    var cutoff = parseInt(wrapper.getAttribute("data-cutoff"), 10);
+    if (!monthDays) return;
+    var dayEl = tooltip.querySelector(".cumulative-tooltip-day");
+    var vLine = svg.querySelector(".cumulative-crosshair");
+    var focusLayer = svg.querySelector(".cumulative-focus-layer");
+    var focusPoints = Array.prototype.slice.call(svg.querySelectorAll(".cumulative-focus-point"));
+    var roles = ["current", "last_month", "two_months_ago"];
+    var data = {};
+    var valueEls = {};
+    roles.forEach(function (role) {
+      var path = svg.querySelector('path.series[data-role="' + role + '"]');
+      var valueEl = tooltip.querySelector('[data-cumulative-value="' + role + '"]');
+      valueEls[role] = valueEl;
+      if (!path) return;
+      var rawValues = path.getAttribute("data-values") || "";
+      var rawPoints = path.getAttribute("data-points") || "";
+      var values = rawValues ? rawValues.split(";") : [];
+      var points = rawPoints ? rawPoints.split(";").map(function (pair) {
+        var parts = pair.split(",");
+        return [parseFloat(parts[0]), parseFloat(parts[1])];
+      }) : [];
+      data[role] = { label: path.getAttribute("data-label") || "", values: values, points: points };
+    });
+    if (!data.current || !data.current.points.length) return;
+    var currentLabel = data.current.label;
+    var state = { day: -1, pinned: false, pointerId: null, pointerType: "mouse", clientX: 0, clientY: 0 };
+    var keyboardMode = true;
+
+    function setKeyboardFocus(on) {
+      if (on) wrapper.classList.add("is-keyboard-focus");
+      else wrapper.classList.remove("is-keyboard-focus");
+    }
+
+    document.addEventListener("keydown", function () { keyboardMode = true; }, true);
+    document.addEventListener("pointerdown", function () {
+      keyboardMode = false;
+      setKeyboardFocus(false);
+    }, true);
+    svg.addEventListener("focus", function () { setKeyboardFocus(keyboardMode); });
+    svg.addEventListener("blur", function () { setKeyboardFocus(false); });
+
+    function dayFromClientX(clientX) {
+      var rect = hit.getBoundingClientRect();
+      if (!rect.width) return -1;
+      var day = Math.round((clientX - rect.left) / rect.width * monthDays);
+      return Math.max(1, Math.min(monthDays, day));
+    }
+
+    function positionTooltip() {
+      if (tooltip.hidden) return;
+      var wrapperRect = wrapper.getBoundingClientRect();
+      var tipRect = tooltip.getBoundingClientRect();
+      var tipWidth = tipRect.width;
+      var tipHeight = tipRect.height;
+      var left;
+      var top;
+      if (state.pointerType === "touch" || state.pointerType === "keyboard") {
+        var hitRect = hit.getBoundingClientRect();
+        var dayX = hitRect.left - wrapperRect.left + hitRect.width * state.day / monthDays;
+        left = dayX - tipWidth / 2;
+        top = 4;
+      } else {
+        var pointerX = state.clientX - wrapperRect.left;
+        var pointerY = state.clientY - wrapperRect.top;
+        left = pointerX + 14;
+        top = pointerY + 14;
+        if (left + tipWidth > wrapperRect.width - 4) left = pointerX - tipWidth - 14;
+        if (top + tipHeight > wrapperRect.height - 4) top = pointerY - tipHeight - 14;
+      }
+      left = Math.max(4, Math.min(left, wrapperRect.width - tipWidth - 4));
+      top = Math.max(4, Math.min(top, wrapperRect.height - tipHeight - 4));
+      tooltip.style.left = Math.round(left) + "px";
+      tooltip.style.top = Math.round(top) + "px";
+    }
+
+    function showDay(day, clientX, clientY, pointerType) {
+      state.day = day;
+      state.pointerType = pointerType;
+      state.clientX = clientX;
+      state.clientY = clientY;
+      var title = "第 " + day + " 日";
+      if (day > cutoff && currentLabel) title += " · " + currentLabel + "含未来";
+      dayEl.textContent = title;
+      roles.forEach(function (role) {
+        var item = data[role];
+        var valueEl = valueEls[role];
+        var hasValue = item && day - 1 < item.points.length;
+        if (valueEl) valueEl.textContent = hasValue ? item.values[day - 1] : "—";
+      });
+      focusPoints.forEach(function (point) {
+        var role = point.getAttribute("data-role");
+        var item = data[role];
+        var hasValue = item && day - 1 < item.points.length;
+        if (hasValue) {
+          point.setAttribute("cx", item.points[day - 1][0]);
+          point.setAttribute("cy", item.points[day - 1][1]);
+          point.style.display = "";
+        } else {
+          point.style.display = "none";
+        }
+      });
+      var x = data.current.points[day - 1][0];
+      vLine.setAttribute("x1", x);
+      vLine.setAttribute("x2", x);
+      wrapper.classList.add("is-active");
+      tooltip.hidden = false;
+      positionTooltip();
+    }
+
+    function clearSelection() {
+      state.day = -1;
+      state.pinned = false;
+      state.pointerId = null;
+      wrapper.classList.remove("is-active");
+      tooltip.hidden = true;
+      if (focusLayer) focusLayer.style.display = "";
+    }
+
+    svg.addEventListener("pointermove", function (event) {
+      if (event.pointerType === "touch" && state.pointerId !== event.pointerId) return;
+      if (state.pointerId !== null && state.pointerId !== event.pointerId) return;
+      var day = dayFromClientX(event.clientX);
+      if (day > 0) showDay(day, event.clientX, event.clientY, event.pointerType);
+    });
+
+    svg.addEventListener("pointerdown", function (event) {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      var day = dayFromClientX(event.clientX);
+      if (day < 1) return;
+      state.pointerId = event.pointerId;
+      state.pinned = true;
+      showDay(day, event.clientX, event.clientY, event.pointerType);
+      try {
+        svg.setPointerCapture(event.pointerId);
+      } catch (error) {}
+    });
+
+    function endPointer(event) {
+      if (state.pointerId === event.pointerId) state.pointerId = null;
+    }
+    svg.addEventListener("pointerup", endPointer);
+    svg.addEventListener("pointercancel", endPointer);
+    svg.addEventListener("pointerleave", function () {
+      if (state.pointerId !== null) return;
+      if (state.pinned) return;
+      clearSelection();
+    });
+
+    document.addEventListener("pointerdown", function (event) {
+      if (state.day < 0) return;
+      if (wrapper.contains(event.target)) return;
+      clearSelection();
+    });
+
+    svg.addEventListener("keydown", function (event) {
+      var key = event.key;
+      if (key === "Escape") {
+        if (state.day >= 0) {
+          event.preventDefault();
+          clearSelection();
+        }
+        return;
+      }
+      if (key !== "ArrowLeft" && key !== "ArrowRight" && key !== "Home" && key !== "End") return;
+      event.preventDefault();
+      var day = state.day;
+      if (day < 1) {
+        day = (key === "ArrowLeft" || key === "End") ? monthDays : 1;
+      } else if (key === "ArrowLeft") {
+        day = Math.max(1, day - 1);
+      } else if (key === "ArrowRight") {
+        day = Math.min(monthDays, day + 1);
+      } else if (key === "Home") {
+        day = 1;
+      } else {
+        day = monthDays;
+      }
+      state.pinned = true;
+      keyboardMode = true;
+      setKeyboardFocus(true);
+      showDay(day, 0, 0, "keyboard");
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && state.day >= 0) clearSelection();
+    });
+
+    window.addEventListener("resize", function () {
+      if (state.day >= 0) positionTooltip();
+    });
+  });
+})();
+"""
+
 
 def _esc(value: Any) -> str:
     return html.escape(str(value), quote=True)
@@ -917,10 +1135,14 @@ def _svg_chart(pace: dict[str, Any], month_days: int, subject: str = "") -> str:
         f"{last_label}全月 {series['last_month']['total']:,.2f} 元；"
         f"{prev2_label}全月 {series['two_months_ago']['total']:,.2f} 元"
     )
+    aria_label = (
+        f"{subject_prefix}近三个月累计支出折线图。"
+        f"悬停、点击、触摸滑动或方向键按日查看 {current_label}、{last_label}、{prev2_label}累计支出。"
+    )
 
     parts = [
-        f'<svg class="chart-svg" viewBox="0 0 {width} {height}" role="img" aria-label="{_esc(aria)}" xmlns="http://www.w3.org/2000/svg">',
-        f"<title>{_esc(aria)}</title>",
+        f'<svg class="chart-svg" viewBox="0 0 {width} {height}" role="img" tabindex="0" aria-label="{_esc(aria_label)}" xmlns="http://www.w3.org/2000/svg">',
+        f"<desc>{_esc(aria)}</desc>",
     ]
 
     # 刻度标签先于面积和折线写入 SVG，层级更低，允许被折线覆盖。
@@ -980,14 +1202,26 @@ def _svg_chart(pace: dict[str, Any], month_days: int, subject: str = "") -> str:
         points = [(x_at(0), y_at(0))]
         points += [(x_at(day), y_at(value)) for day, value in enumerate(item["cumulative"], start=1)]
         dash = f' stroke-dasharray="{style["dash"]}"' if style["dash"] else ""
-        parts.append(f'<path class="series" d="{_path(points)}" stroke="{style["color"]}" stroke-width="{style["width"]}"{dash}/>')
+        data_values = ";".join(_fmt_money(float(value)) for value in item["cumulative"])
+        data_points = ";".join(f"{x:.1f},{y:.1f}" for x, y in points[1:])
+        parts.append(
+            f'<path class="series" data-role="{role}" data-label="{_esc(item["label"])}" '
+            f'data-values="{_esc(data_values)}" data-points="{_esc(data_points)}" '
+            f'd="{_path(points)}" stroke="{style["color"]}" stroke-width="{style["width"]}"{dash}/>'
+        )
         end_x, end_y = points[-1]
         parts.append(f'<circle class="dot" cx="{end_x:.1f}" cy="{end_y:.1f}" r="2.4" fill="{style["color"]}"/>')
 
     # 当前月：统计日前实线（下方保留面积），统计日后（含已记录未来账单）虚线且不填充
     style = current_style
     points = current_points
-    parts.append(f'<path class="series" d="{_path(solid_points)}" stroke="{style["color"]}" stroke-width="{style["width"]}"/>')
+    current_values = ";".join(_fmt_money(float(value)) for value in current_item["cumulative"])
+    current_data_points = ";".join(f"{x:.1f},{y:.1f}" for x, y in points[1:])
+    parts.append(
+        f'<path class="series" data-role="current" data-label="{_esc(current_item["label"])}" '
+        f'data-values="{_esc(current_values)}" data-points="{_esc(current_data_points)}" '
+        f'd="{_path(solid_points)}" stroke="{style["color"]}" stroke-width="{style["width"]}"/>'
+    )
     actual_x, actual_y = solid_points[-1]
     parts.append(f'<circle class="dot" cx="{actual_x:.1f}" cy="{actual_y:.1f}" r="3.2" fill="{style["color"]}"/>')
     if actual_days < len(current_item["cumulative"]):
@@ -999,8 +1233,41 @@ def _svg_chart(pace: dict[str, Any], month_days: int, subject: str = "") -> str:
         future_x, future_y = future_points[-1]
         parts.append(f'<circle class="dot future" cx="{future_x:.1f}" cy="{future_y:.1f}" r="2.6" fill="#ffffff"/>')
 
+    parts.append(
+        f'<rect class="cumulative-hit-area" x="{left}" y="{top}" width="{plot_w}" height="{plot_h}" fill="transparent" aria-hidden="true"/>'
+        '<g class="cumulative-focus-layer" aria-hidden="true">'
+        f'<line class="cumulative-crosshair" x1="{left}" y1="{top}" x2="{left}" y2="{top + plot_h}"/>'
+        '<circle class="cumulative-focus-point current" data-role="current" cx="0" cy="0" r="4.6"/>'
+        '<circle class="cumulative-focus-point last" data-role="last_month" cx="0" cy="0" r="4.6"/>'
+        '<circle class="cumulative-focus-point prev2" data-role="two_months_ago" cx="0" cy="0" r="4.6"/>'
+        "</g>"
+    )
+
     parts.append("</svg>")
     return "\n".join(parts)
+
+
+def _cumulative_chart_html(pace: dict[str, Any], month_days: int, subject: str = "") -> str:
+    classes = {"current": "current", "last_month": "last", "two_months_ago": "prev2"}
+    by_role = {item["role"]: item for item in pace["series"]}
+    rows = []
+    for role in ("current", "last_month", "two_months_ago"):
+        item = by_role[role]
+        rows.append(
+            '<p class="expense-tooltip-row">'
+            f'<span class="expense-tooltip-mark {classes[role]}" aria-hidden="true"></span>'
+            f'<span>{_esc(item["label"])}累计</span>'
+            f'<strong data-cumulative-value="{role}"></strong>'
+            "</p>"
+        )
+    return (
+        f'<div class="cumulative-chart" data-month-days="{month_days}" data-cutoff="{int(pace["cutoff_day"])}">'
+        f'{_svg_chart(pace, month_days, subject=subject)}'
+        '<div class="expense-tooltip cumulative-tooltip" role="status" aria-live="polite" hidden>'
+        '<p class="expense-tooltip-month cumulative-tooltip-day"></p>'
+        + "".join(rows)
+        + "</div></div>"
+    )
 
 
 def _legend_html(pace: dict[str, Any]) -> str:
@@ -1128,7 +1395,7 @@ def _category_comparison_html(comparison: dict[str, Any]) -> str:
             "</div>"
             '<p class="range">每月 1 日至月末</p>'
             "</div>"
-            f'{_svg_chart(chart_pace, month_days, subject=item["category"])}'
+            f'{_cumulative_chart_html(chart_pace, month_days, subject=item["category"])}'
             f"{_legend_html(chart_pace)}"
             f"{chart_footnote}"
             f"{_daily_table_html(chart_pace, month_days)}"
@@ -1363,7 +1630,7 @@ def render_html(stats: dict[str, Any]) -> str:
       </div>
       <p class="range">每月 1 日至月末</p>
     </div>
-    {_svg_chart(pace, month_days)}
+    {_cumulative_chart_html(pace, month_days)}
     {_legend_html(pace)}
     {_chart_footnote_html(month_short, cutoff)}
     {_daily_table_html(pace, month_days)}
@@ -1421,7 +1688,8 @@ def render_html(stats: dict[str, Any]) -> str:
   </div>
 </footer>
 <script>{CHART_FONT_JS}
-{EXPENSE_INTERACTION_JS}</script>
+{EXPENSE_INTERACTION_JS}
+{CUMULATIVE_INTERACTION_JS}</script>
 </body>
 </html>
 """
