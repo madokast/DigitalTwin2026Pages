@@ -215,6 +215,11 @@ def analyze_bills(payload: dict[str, Any], as_of: date) -> dict[str, Any]:
         "includes_future": True,
     }
 
+    # 3 个月滑动平均：用当前月及之前最多 2 个月的实际结余；序列开头不足 3 个月时就只用可得的月份。
+    for index, row in enumerate(month_rows):
+        window = month_rows[max(0, index - 2): index + 1]
+        row["balance_ma3"] = round(sum(item["balance"] for item in window) / len(window), 2)
+
     # 近三个月：三条累计线都画到各自月末（当前月含已记录未来账单，绘制时段用虚线）；
     # 同期快慢对比仍取三条线在第 as_of.day 天的值。
     series: list[dict[str, Any]] = []
@@ -477,6 +482,8 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .swatch.current { border-top-color: var(--current); }
 .swatch.last { border-top: 3px dashed var(--last); }
 .swatch.prev2 { border-top: 3px dotted var(--prev2); }
+.swatch.balance { border-top-color: #0f766e; }
+.swatch.moving-average { border-top: 3px dashed #64748b; }
 .footnote { margin: 10px 0 0; font-size: 11px; line-height: 1.65; color: var(--muted); }
 .data-details { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
 .data-details summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--muted); }
@@ -946,11 +953,12 @@ def _category_comparison_html(comparison: dict[str, Any]) -> str:
 
 
 def _balance_chart_svg(rows: list[dict[str, Any]]) -> str:
-    """最近 N 个月的月结余折线图；样式沿用主图的坐标轴与 SVG 类。"""
+    """最近 N 个月的月结余折线图（含 3 月滑动平均灰色虚线）；样式沿用主图的坐标轴与 SVG 类。"""
     n = len(rows)
     balances = [float(row["balance"]) for row in rows]
+    averages = [float(row["balance_ma3"]) for row in rows]
     width, height = 340, 228
-    ticks = _axis_ticks(min(0.0, min(balances)), max(max(balances), 1.0))
+    ticks = _axis_ticks(min(0.0, min(balances + averages)), max(max(balances + averages), 1.0))
     y_min, y_max = ticks[0], ticks[-1]
     if y_max <= y_min:
         y_max = y_min + 1.0
@@ -967,9 +975,11 @@ def _balance_chart_svg(rows: list[dict[str, Any]]) -> str:
 
     current_label = _month_label(rows[-1]["month"])
     values_text = "，".join(f"{row['month']} {row['balance']:,.2f} 元" for row in rows)
+    averages_text = "，".join(f"{row['month']} {value:,.2f} 元" for row, value in zip(rows, averages))
     aria = (
         f"最近 {n} 个月结余曲线图（{rows[0]['month']} 至 {rows[-1]['month']}；"
-        f"{current_label}按整月口径，含已记录未来账单）：{values_text}"
+        f"{current_label}按整月口径，含已记录未来账单；含 3 月滑动平均灰色虚线）：{values_text}；"
+        f"3 月滑动平均：{averages_text}"
     )
     parts = [
         f'<svg class="chart-svg balance-svg" viewBox="0 0 {width} {height}" role="img" aria-label="{_esc(aria)}" xmlns="http://www.w3.org/2000/svg">',
@@ -1006,6 +1016,12 @@ def _balance_chart_svg(rows: list[dict[str, Any]]) -> str:
         area = [(points[0][0], y_at(0)), *points, (points[-1][0], y_at(0))]
         area_text = " ".join(f"{x:.1f},{y:.1f}" for x, y in area)
         parts.append(f'<polygon points="{area_text}" fill="#0f766e" fill-opacity="0.07" stroke="none"/>')
+    average_points = [(x_at(index), y_at(value)) for index, value in enumerate(averages)]
+    average_path = "M " + " L ".join(f"{x:.1f} {y:.1f}" for x, y in average_points)
+    parts.append(
+        f'<path class="series balance-average" d="{average_path}" stroke="#64748b" '
+        'stroke-width="2" stroke-dasharray="6 4"/>'
+    )
     path = "M " + " L ".join(f"{x:.1f} {y:.1f}" for x, y in points)
     parts.append(f'<path class="series" d="{path}" stroke="#0f766e" stroke-width="2.4"/>')
     for index, (x, y) in enumerate(points):
@@ -1032,6 +1048,15 @@ def _balance_table_html(rows: list[dict[str, Any]]) -> str:
         '<thead><tr><th scope="col">月份</th><th scope="col">收入</th><th scope="col">支出</th><th scope="col">结余</th></tr></thead>\n'
         f"<tbody>{''.join(body)}</tbody>\n"
         "</table>\n</div>\n</details>"
+    )
+
+
+def _balance_legend_html() -> str:
+    return (
+        '<ul class="legend balance-legend" aria-label="最近 15 个月结余图例">'
+        '<li><span class="legend-key"><span class="swatch balance" aria-hidden="true"></span>月度结余</span></li>'
+        '<li><span class="legend-key"><span class="swatch moving-average" aria-hidden="true"></span>3 个月滑动平均</span></li>'
+        "</ul>"
     )
 
 
@@ -1127,9 +1152,10 @@ def render_html(stats: dict[str, Any]) -> str:
         <span class="balance-label">{len(balance_rows)} 个月月均结余</span>
         <strong>{_fmt_money(balance_avg)}</strong>
       </div>
-    </div>
-    {_balance_chart_svg(balance_rows)}
-    <p class="footnote">结余 = 收入 − 支出；{month_short}按整月口径，包含已记录的未来账单（收入 {_fmt_money(balance_last['income'])}、支出 {_fmt_money(balance_last['expense'])}），其余月份为完整自然月。</p>
+      </div>
+      {_balance_chart_svg(balance_rows)}
+      {_balance_legend_html()}
+      <p class="footnote">结余 = 收入 − 支出；{month_short}按整月口径，包含已记录的未来账单（收入 {_fmt_money(balance_last['income'])}、支出 {_fmt_money(balance_last['expense'])}），其余月份为完整自然月。</p>
     {_balance_table_html(balance_rows)}
   </section>
 </main>
