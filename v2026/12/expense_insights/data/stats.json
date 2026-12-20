@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-20T18:42:42+08:00",
-  "as_of": "2026-12-19",
+  "generated_at": "2026-12-20T22:55:19+08:00",
+  "as_of": "2026-12-20",
   "income_categories": [
     "工资",
     "其他收入"
   ],
-  "included_count": 6403,
+  "included_count": 6417,
   "excluded_future_count": 23,
   "totals": {
     "income": 851302.01,
-    "expense": 742193.05,
-    "balance": 109108.96,
-    "count": 6408
+    "expense": 742507.74,
+    "balance": 108794.27,
+    "count": 6422
   },
   "months": [
     {
@@ -488,44 +488,44 @@
     {
       "month": "2026-12",
       "income": 17832.83,
-      "expense": 9985.36,
-      "balance": 7847.47,
-      "count": 90,
+      "expense": 10300.05,
+      "balance": 7532.78,
+      "count": 104,
       "is_partial": false,
       "includes_future": true,
-      "expense_ma3": 12393.18,
-      "expense_diff_ma3": -2407.82
+      "expense_ma3": 12498.08,
+      "expense_diff_ma3": -2198.03
     }
   ],
   "current_month": {
     "month": "2026-12",
     "income": 0.0,
-    "expense": 4930.86,
-    "balance": -4930.86,
-    "count": 85,
+    "expense": 5245.55,
+    "balance": -5245.55,
+    "count": 99,
     "is_partial": true,
-    "as_of_day": 19,
+    "as_of_day": 20,
     "days_in_month": 31,
     "expense_by_category": [
       {
         "category": "小月",
-        "expense": 3066.05,
-        "count": 15
+        "expense": 3089.05,
+        "count": 16
       },
       {
         "category": "三餐",
-        "expense": 1180.16,
-        "count": 56
+        "expense": 1409.15,
+        "count": 65
       },
       {
         "category": "购物",
-        "expense": 513.89,
-        "count": 6
+        "expense": 541.89,
+        "count": 7
       },
       {
         "category": "娱乐",
-        "expense": 78.0,
-        "count": 3
+        "expense": 108.0,
+        "count": 4
       },
       {
         "category": "学费",
@@ -539,8 +539,8 @@
       },
       {
         "category": "交通",
-        "expense": 6.79,
-        "count": 3
+        "expense": 11.49,
+        "count": 5
       }
     ]
   },
@@ -550,50 +550,50 @@
         "role": "current",
         "label": "12 月",
         "month": "2026-12",
-        "total": 9985.36,
-        "cutoff_day": 19
+        "total": 10300.05,
+        "cutoff_day": 20
       },
       {
         "role": "last_month",
         "label": "11 月",
         "month": "2026-11",
         "total": 13302.35,
-        "cutoff_day": 19
+        "cutoff_day": 20
       },
       {
         "role": "two_months_ago",
         "label": "10 月",
         "month": "2026-10",
         "total": 13891.84,
-        "cutoff_day": 19
+        "cutoff_day": 20
       }
     ],
     "categories": [
       {
         "category": "小月",
         "expense": {
-          "current": 3066.05,
+          "current": 3089.05,
           "last_month": 5577.42,
           "two_months_ago": 5899.68
         },
         "expense_to_cutoff": {
-          "current": 3066.05,
-          "last_month": 3591.0,
+          "current": 3089.05,
+          "last_month": 4443.36,
           "two_months_ago": 5195.46
         },
         "share_pct": {
-          "current": 30.71,
+          "current": 29.99,
           "last_month": 41.93,
           "two_months_ago": 42.47
         },
         "long_dash_pct": {
-          "current": 30.71,
+          "current": 29.99,
           "last_month": 41.93,
           "two_months_ago": 42.47
         },
         "short_solid_pct": {
-          "current": 30.71,
-          "last_month": 27.0,
+          "current": 29.99,
+          "last_month": 33.4,
           "two_months_ago": 37.4
         },
         "cumulative": {
@@ -616,19 +616,19 @@
             3039.38,
             3066.05,
             3066.05,
-            3066.05,
-            3066.05,
-            3066.05,
-            3066.05,
-            3066.05,
-            3066.05,
-            3066.05,
-            3066.05,
-            3066.05,
-            3066.05,
-            3066.05,
-            3066.05,
-            3066.05
+            3089.05,
+            3089.05,
+            3089.05,
+            3089.05,
+            3089.05,
+            3089.05,
+            3089.05,
+            3089.05,
+            3089.05,
+            3089.05,
+            3089.05,
+            3089.05,
+            3089.05
           ],
           "last_month": [
             616.0,
@@ -710,12 +710,12 @@
           "two_months_ago": 0.0
         },
         "share_pct": {
-          "current": 27.04,
+          "current": 26.21,
           "last_month": 20.21,
           "two_months_ago": 19.54
         },
         "long_dash_pct": {
-          "current": 27.04,
+          "current": 26.21,
           "last_month": 20.21,
           "two_months_ago": 19.54
         },
@@ -838,12 +838,12 @@
           "two_months_ago": 195.83
         },
         "share_pct": {
-          "current": 20.03,
+          "current": 19.42,
           "last_month": 8.64,
           "two_months_ago": 11.26
         },
         "long_dash_pct": {
-          "current": 20.03,
+          "current": 19.42,
           "last_month": 8.64,
           "two_months_ago": 11.26
         },
@@ -956,29 +956,29 @@
       {
         "category": "三餐",
         "expense": {
-          "current": 1180.16,
+          "current": 1409.15,
           "last_month": 2816.69,
           "two_months_ago": 2479.22
         },
         "expense_to_cutoff": {
-          "current": 1180.16,
-          "last_month": 1834.21,
-          "two_months_ago": 1502.17
+          "current": 1409.15,
+          "last_month": 1867.88,
+          "two_months_ago": 1531.07
         },
         "share_pct": {
-          "current": 11.82,
+          "current": 13.68,
           "last_month": 21.17,
           "two_months_ago": 17.85
         },
         "long_dash_pct": {
-          "current": 11.82,
+          "current": 13.68,
           "last_month": 21.17,
           "two_months_ago": 17.85
         },
         "short_solid_pct": {
-          "current": 11.82,
-          "last_month": 13.79,
-          "two_months_ago": 10.81
+          "current": 13.68,
+          "last_month": 14.04,
+          "two_months_ago": 11.02
         },
         "cumulative": {
           "current": [
@@ -998,21 +998,21 @@
             1148.16,
             1175.66,
             1180.16,
-            1180.16,
-            1180.16,
-            1180.16,
-            1180.16,
-            1180.16,
-            1180.16,
-            1180.16,
-            1180.16,
-            1180.16,
-            1180.16,
-            1180.16,
-            1180.16,
-            1180.16,
-            1180.16,
-            1180.16
+            1208.55,
+            1362.41,
+            1409.15,
+            1409.15,
+            1409.15,
+            1409.15,
+            1409.15,
+            1409.15,
+            1409.15,
+            1409.15,
+            1409.15,
+            1409.15,
+            1409.15,
+            1409.15,
+            1409.15
           ],
           "last_month": [
             57.27,
@@ -1084,27 +1084,27 @@
       {
         "category": "购物",
         "expense": {
-          "current": 513.89,
+          "current": 541.89,
           "last_month": 398.58,
           "two_months_ago": 368.8
         },
         "expense_to_cutoff": {
-          "current": 513.89,
+          "current": 541.89,
           "last_month": 398.58,
           "two_months_ago": 336.8
         },
         "share_pct": {
-          "current": 5.15,
+          "current": 5.26,
           "last_month": 3.0,
           "two_months_ago": 2.65
         },
         "long_dash_pct": {
-          "current": 5.15,
+          "current": 5.26,
           "last_month": 3.0,
           "two_months_ago": 2.65
         },
         "short_solid_pct": {
-          "current": 5.15,
+          "current": 5.26,
           "last_month": 3.0,
           "two_months_ago": 2.42
         },
@@ -1127,20 +1127,20 @@
             193.9,
             193.9,
             313.89,
-            513.89,
-            513.89,
-            513.89,
-            513.89,
-            513.89,
-            513.89,
-            513.89,
-            513.89,
-            513.89,
-            513.89,
-            513.89,
-            513.89,
-            513.89,
-            513.89
+            541.89,
+            541.89,
+            541.89,
+            541.89,
+            541.89,
+            541.89,
+            541.89,
+            541.89,
+            541.89,
+            541.89,
+            541.89,
+            541.89,
+            541.89,
+            541.89
           ],
           "last_month": [
             0.0,
@@ -1222,17 +1222,17 @@
           "two_months_ago": 386.87
         },
         "share_pct": {
-          "current": 3.74,
+          "current": 3.63,
           "last_month": 3.27,
           "two_months_ago": 4.67
         },
         "long_dash_pct": {
-          "current": 3.74,
+          "current": 3.63,
           "last_month": 3.27,
           "two_months_ago": 4.67
         },
         "short_solid_pct": {
-          "current": 0.19,
+          "current": 0.18,
           "last_month": 3.13,
           "two_months_ago": 2.78
         },
@@ -1340,27 +1340,27 @@
       {
         "category": "娱乐",
         "expense": {
-          "current": 78.0,
+          "current": 108.0,
           "last_month": 118.0,
           "two_months_ago": 170.0
         },
         "expense_to_cutoff": {
-          "current": 78.0,
+          "current": 108.0,
           "last_month": 0.0,
           "two_months_ago": 30.0
         },
         "share_pct": {
-          "current": 0.78,
+          "current": 1.05,
           "last_month": 0.89,
           "two_months_ago": 1.22
         },
         "long_dash_pct": {
-          "current": 0.78,
+          "current": 1.05,
           "last_month": 0.89,
           "two_months_ago": 1.22
         },
         "short_solid_pct": {
-          "current": 0.78,
+          "current": 1.05,
           "last_month": 0.0,
           "two_months_ago": 0.22
         },
@@ -1382,21 +1382,21 @@
             78.0,
             78.0,
             78.0,
-            78.0,
-            78.0,
-            78.0,
-            78.0,
-            78.0,
-            78.0,
-            78.0,
-            78.0,
-            78.0,
-            78.0,
-            78.0,
-            78.0,
-            78.0,
-            78.0,
-            78.0
+            108.0,
+            108.0,
+            108.0,
+            108.0,
+            108.0,
+            108.0,
+            108.0,
+            108.0,
+            108.0,
+            108.0,
+            108.0,
+            108.0,
+            108.0,
+            108.0,
+            108.0
           ],
           "last_month": [
             0.0,
@@ -1478,17 +1478,17 @@
           "two_months_ago": 9.9
         },
         "share_pct": {
-          "current": 0.67,
+          "current": 0.65,
           "last_month": 0.77,
           "two_months_ago": 0.21
         },
         "long_dash_pct": {
-          "current": 0.67,
+          "current": 0.65,
           "last_month": 0.77,
           "two_months_ago": 0.21
         },
         "short_solid_pct": {
-          "current": 0.67,
+          "current": 0.65,
           "last_month": 0.77,
           "two_months_ago": 0.07
         },
@@ -1596,27 +1596,27 @@
       {
         "category": "交通",
         "expense": {
-          "current": 6.79,
+          "current": 11.49,
           "last_month": 16.0,
           "two_months_ago": 16.7
         },
         "expense_to_cutoff": {
-          "current": 6.79,
+          "current": 11.49,
           "last_month": 16.0,
           "two_months_ago": 16.7
         },
         "share_pct": {
-          "current": 0.07,
+          "current": 0.11,
           "last_month": 0.12,
           "two_months_ago": 0.12
         },
         "long_dash_pct": {
-          "current": 0.07,
+          "current": 0.11,
           "last_month": 0.12,
           "two_months_ago": 0.12
         },
         "short_solid_pct": {
-          "current": 0.07,
+          "current": 0.11,
           "last_month": 0.12,
           "two_months_ago": 0.12
         },
@@ -1639,20 +1639,20 @@
             6.79,
             6.79,
             6.79,
-            6.79,
-            6.79,
-            6.79,
-            6.79,
-            6.79,
-            6.79,
-            6.79,
-            6.79,
-            6.79,
-            6.79,
-            6.79,
-            6.79,
-            6.79,
-            6.79
+            11.49,
+            11.49,
+            11.49,
+            11.49,
+            11.49,
+            11.49,
+            11.49,
+            11.49,
+            11.49,
+            11.49,
+            11.49,
+            11.49,
+            11.49,
+            11.49
           ],
           "last_month": [
             0.0,
@@ -1724,7 +1724,7 @@
     ]
   },
   "pace": {
-    "cutoff_day": 19,
+    "cutoff_day": 20,
     "status": "slower",
     "summary": "比 11 月、10 月同期都慢",
     "series": [
@@ -1768,7 +1768,7 @@
           13891.84
         ],
         "total": 13891.84,
-        "same_period_total": 7673.73
+        "same_period_total": 7702.63
       },
       {
         "role": "last_month",
@@ -1809,7 +1809,7 @@
           13302.35
         ],
         "total": 13302.35,
-        "same_period_total": 5838.26
+        "same_period_total": 6724.29
       },
       {
         "role": "current",
@@ -1834,24 +1834,24 @@
           4552.2,
           4579.7,
           4584.2,
-          4730.86,
-          4930.86,
-          4930.86,
-          4930.86,
-          4930.86,
-          4930.86,
-          4930.86,
-          4930.86,
-          4930.86,
-          4930.86,
-          4930.86,
-          4930.86,
-          4930.86,
-          4930.86,
-          9985.36
+          4789.25,
+          5175.81,
+          5245.55,
+          5245.55,
+          5245.55,
+          5245.55,
+          5245.55,
+          5245.55,
+          5245.55,
+          5245.55,
+          5245.55,
+          5245.55,
+          5245.55,
+          5245.55,
+          10300.05
         ],
-        "total": 9985.36,
-        "same_period_total": 4930.86
+        "total": 10300.05,
+        "same_period_total": 5245.55
       }
     ],
     "comparisons": [
@@ -1859,17 +1859,17 @@
         "role": "last_month",
         "label": "11 月同期",
         "month": "2026-11",
-        "expense": 5838.26,
-        "diff": -907.4,
-        "pct": -15.54
+        "expense": 6724.29,
+        "diff": -1478.74,
+        "pct": -21.99
       },
       {
         "role": "two_months_ago",
         "label": "10 月同期",
         "month": "2026-10",
-        "expense": 7673.73,
-        "diff": -2742.87,
-        "pct": -35.74
+        "expense": 7702.63,
+        "diff": -2457.08,
+        "pct": -31.9
       }
     ]
   }

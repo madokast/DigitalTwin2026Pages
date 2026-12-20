@@ -19,6 +19,9 @@
   --current: #c2410c;
   --last: #2563eb;
   --prev2: #0f766e;
+  --current-soft: #fdba74;
+  --last-soft: #93c5fd;
+  --prev2-soft: #5eead4;
   --neg: #b42318;
   --pos: #047857;
 }
@@ -85,7 +88,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .daily-table tbody th { font-weight: 500; color: var(--muted); }
 .daily-table th:first-child, .daily-table td:first-child { text-align: left; }
 
-/* 近三个月支出分类：长虚线=整月占比，短实线=截至统计日进度；同月同色 */
+/* 近三个月支出分类：浅色底条=整月占比，深色实线=截至统计日进度；同月同色系。.cat-dash 为历史类名，现为实心浅色。 */
 .cat-legend { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 13px; padding: 0; font-size: 11px; color: var(--muted); }
 .cat-legend-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .cat-legend-mark { display: inline-block; width: 18px; height: 5px; flex: none; border-radius: 3px; }
@@ -112,11 +115,13 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 .cat-row.last .cat-month { color: var(--last); }
 .cat-row.prev2 .cat-month { color: var(--prev2); }
 .cat-track { position: relative; display: block; height: 8px; border-radius: 999px; background: #edf1f5; overflow: hidden; }
-.cat-dash, .cat-solid { position: absolute; left: 0; top: 50%; display: block; height: 6px; transform: translateY(-50%); }
-.cat-dash { background-image: repeating-linear-gradient(90deg, currentColor 0 5px, transparent 5px 8px); }
-.cat-dash.current, .cat-solid.current { color: var(--current); }
-.cat-dash.last, .cat-solid.last { color: var(--last); }
-.cat-dash.prev2, .cat-solid.prev2 { color: var(--prev2); }
+.cat-dash, .cat-solid { position: absolute; left: 0; top: 50%; display: block; height: 6px; border-radius: 999px; transform: translateY(-50%); }
+.cat-dash.current { background-color: var(--current-soft); }
+.cat-dash.last { background-color: var(--last-soft); }
+.cat-dash.prev2 { background-color: var(--prev2-soft); }
+.cat-solid.current { color: var(--current); }
+.cat-solid.last { color: var(--last); }
+.cat-solid.prev2 { color: var(--prev2); }
 .cat-solid { border-radius: 999px; background: currentColor; }
 .cat-amount { font-size: 12px; font-weight: 600; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .cat-detail { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
@@ -207,7 +212,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
       <h1>账单洞察</h1>
       <p class="header-sub">截至 2026-12-20 · 48 个月 · 6,417 笔</p>
     </div>
-    <p class="updated">更新于<time datetime="2026-12-20T20:19:49+08:00">2026-12-20 20:19</time></p>
+    <p class="updated">更新于<time datetime="2026-12-20T22:55:19+08:00">2026-12-20 22:55</time></p>
   </div>
 </header>
 <main>
@@ -316,7 +321,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
       <p class="range">占各月支出</p>
     </div>
     <ul class="cat-legend" aria-label="分类条形图图例（组内顺序：12 月、11 月、10 月）"><li class="cat-legend-item"><span class="cat-legend-mark current" aria-hidden="true"></span>12 月</li><li class="cat-legend-item"><span class="cat-legend-mark last" aria-hidden="true"></span>11 月</li><li class="cat-legend-item"><span class="cat-legend-mark prev2" aria-hidden="true"></span>10 月</li></ul>
-<ol class="category-list" aria-label="支出分类（点击分类标题展开或折叠其累计支出图；长虚线为整月占比，短实线为截至统计日的累计进度；按 12 月整月支出从高到低排序；三个月支出都低于 300 元的分类不展示）">
+<ol class="category-list" aria-label="支出分类（点击分类标题展开或折叠其累计支出图；浅色底条为整月占比，深色实线为截至统计日的累计进度；按 12 月整月支出从高到低排序；三个月支出都低于 300 元的分类不展示）">
 <li class="cat-group"><details class="cat-disclosure"><summary class="cat-summary"><span class="cat-toggle"><span class="cat-name">小月</span><span class="cat-chevron" aria-hidden="true"></span></span><span class="cat-rows"><span class="cat-row current"><span class="cat-month">12 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash current" style="width:29.99%"></span><span class="cat-solid current" style="width:29.99%"></span></span><span class="cat-amount">¥3,089.05</span></span><span class="cat-row last"><span class="cat-month">11 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash last" style="width:41.93%"></span><span class="cat-solid last" style="width:33.40%"></span></span><span class="cat-amount">¥5,577.42</span></span><span class="cat-row prev2"><span class="cat-month">10 月</span><span class="cat-track" aria-hidden="true"><span class="cat-dash prev2" style="width:42.47%"></span><span class="cat-solid prev2" style="width:37.40%"></span></span><span class="cat-amount">¥5,899.68</span></span></span></summary><div class="cat-detail" id="cat-chart-0"><div class="cat-detail-head"><div><p class="eyebrow">消费节奏 · 小月</p><h3 class="cat-detail-title">近三个月累计支出</h3></div><p class="range">每月 1 日至月末</p></div><div class="cumulative-chart" data-month-days="31" data-cutoff="20"><svg class="chart-svg" viewBox="0 0 340 228" role="img" tabindex="0" aria-label="小月 · 近三个月累计支出折线图。悬停、点击、触摸滑动或方向键按日查看 12 月、11 月、10 月累计支出。" xmlns="http://www.w3.org/2000/svg">
 <desc>小月 · 近三个月累计支出折线图（三个月均为整月；12 月在 20 日之后为虚线，表示已记录的未来账单）：12 月截至 20 日 3,089.05 元、全月 3,089.05 元；11 月全月 5,577.42 元；10 月全月 5,899.68 元</desc>
 <line class="grid grid-zero" x1="16" y1="200.0" x2="330" y2="200.0"/>
@@ -806,7 +811,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
 </div>
 </details></div></details></li>
 </ol>
-    <p class="footnote">长虚线 = 该分类整月支出占当月整月总支出的比例；短实线 = 各月 1 日至统计截点（20 日；该月没有这一天则取全月）的分类累计占当月整月总支出的比例，叠在长虚线上。分子为负按 0，对应分母 ≤ 0 时该线长度为 0；颜色与该月累计折线一致。分类按 12 月整月支出从高到低，组内顺序为 12 月 → 11 月 → 10 月；本区与累计折线图的 12 月 都含已记录未来账单（折线图统计日后为虚线）。三个月支出都低于 300 元的分类不展示。</p>
+    <p class="footnote">浅色底条 = 该分类整月支出占当月整月总支出的比例；深色实线 = 各月 1 日至统计截点（20 日；该月没有这一天则取全月）的分类累计占当月整月总支出的比例，叠在浅色底条上。分子为负按 0，对应分母 ≤ 0 时该线长度为 0；同月同色系，与该月累计折线一致。分类按 12 月整月支出从高到低，组内顺序为 12 月 → 11 月 → 10 月；本区与累计折线图的 12 月 都含已记录未来账单（折线图统计日后为虚线）。三个月支出都低于 300 元的分类不展示。</p>
   </section>
 
   <section class="card balance-card" aria-labelledby="balance-heading">
@@ -907,7 +912,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; }
   <div class="foot-inner">
     <p><strong>口径</strong>　收入 = 工资 + 其他收入；支出 = 其余分类带符号金额之和取反（正数报销、退款会冲减支出）；结余 = 收入 − 支出。</p>
     <p>统计截止日为 2026-12-20（已排除晚于该日的 23 条未来记录）；累计折线图、支出分类与最近 15 个月支出的 12 月按整月口径，包含当月已记录的未来账单（折线图在统计日后为虚线）。金额单位为元。</p>
-    <p>更新于 2026-12-20 20:19 · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
+    <p>更新于 2026-12-20 22:55 · 静态页面只含汇总数据，不含逐笔明细或备注。</p>
   </div>
 </footer>
 <script>
