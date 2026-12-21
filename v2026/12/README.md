@@ -800,6 +800,12 @@ git config --get core.hooksPath
 - 验证：以 `build.py --skip-collect --as-of 2026-12-20` 重建（沿用本轮已从 Obsidian 收集的最新明细），`stats.json` 除 `generated_at` 外无变化，HTML 尺寸仍为 135692 字节。Edge 计算样式：320/390/1366px 的 18 条 `.cat-dash` 分别为 `rgb(220, 188, 168)`、`rgb(180, 196, 218)`、`rgb(173, 205, 198)`，`background-image: none`、高 6px、圆角 999px；三宽度均 `scrollWidth == clientWidth`，无横向溢出。截图确认底条呈灰调柔和浅色，不再有鲜亮抢眼感，深色进度与金额依然清晰。
 - 结果：`build.py`、`stats.json`、`index.html`、`README.md` 更新并入库；`bills.json` 仍被忽略。
 
+### 2026-12-21 · 第 75 轮
+
+- 要求：拉取代码。
+- 处理：执行 `git pull --ff-only origin main`，本地 `main` 从 `0d9fe44` 快进到 `b2eb148`，无冲突，拉取后工作区干净。
+- 结果：拉入远端 51 个提交，包括词云项目迁入 `wordcloud/`、新增 `expense_insights/` 账单洞察页（收集脚本、统计构建、公开数据与静态页）、`refresh.py` 一键刷新，以及账单页的多轮视觉与交互迭代。本轮未改功能代码；拉取本身不产生提交，按约定追加本条记录后提交推送。
+
 ## 目录结构
 
 ```
